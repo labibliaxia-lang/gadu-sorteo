@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+
+import { redirectLocale } from "@/src/i18n/redirect";
 import { Ticket } from "lucide-react";
 
 import { Link as LocaleLink } from "@/src/i18n/navigation";
@@ -38,7 +39,7 @@ export default async function AdminSorteosPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) return redirectLocale("/login");
 
   const { data: profile } = await supabase
     .from("profiles")

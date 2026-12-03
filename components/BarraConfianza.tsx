@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ChevronRight, ShieldCheck, ShieldQuestion } from "lucide-react";
 
@@ -156,13 +156,13 @@ export function BarraConfianza({
       )}
 
       {hrefResenas && (
-        <Link
+        <LocaleLink
           href={hrefResenas}
           className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
         >
           {t("reviewsLink")}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        </LocaleLink>
       )}
     </div>
   );

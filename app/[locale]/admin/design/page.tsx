@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+
+import { redirectLocale } from "@/src/i18n/redirect";
 import {
   CheckCircle2,
   MousePointerClick,
@@ -29,7 +30,7 @@ const swatches = [
 export default async function DesignPreviewPage() {
   const t = await getTranslations("AdminDesign");
   const actor = await requireAdminSession();
-  if (!actor) redirect("/login");
+  if (!actor) return redirectLocale("/login");
 
   const statusVariant = {
     active: "success",

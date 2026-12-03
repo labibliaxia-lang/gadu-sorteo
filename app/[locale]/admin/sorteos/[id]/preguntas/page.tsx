@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
@@ -17,7 +18,7 @@ export default async function AdminRaffleQuestionsPage({
 }) {
   const t = await getTranslations("AdminSorteosQuestions");
   const session = await requireAdminSession();
-  if (!session) redirect("/login");
+  if (!session) return redirectLocale("/login");
 
   const supabase = createClient();
 

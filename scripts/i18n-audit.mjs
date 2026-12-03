@@ -25,6 +25,8 @@ const SCAN_DIRS = ["app", "components"];
 const MESSAGES = ["es", "en", "pt"];
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "dist", "coverage"]);
 const SPANISH = /[áéíóúüñ¿¡]|\b(el|la|los|las|un|una|unos|unas|de|del|que|para|con|sin|por|tus|tu|sorteo|sorteos|número|números|pago|pagos|premio|premios|organizador|organizadores|cuenta|perfil|ayuda|seguridad|comprar|vender|cargar|guardar|error|ganador|ganadores|participar|reservar|confirmar|dirección|teléfono|nombre|correo|contraseña)\b/i;
+const CODE_NOISE =
+  /\b(?:useState|useRef|useEffect|useMemo|useCallback|const|let|return|function|import|export|=>|interface|type|as const)\b|\bnull\b|\bundefined\b/;
 const ALLOW = [
   /^GADU(\s+SORTEOS)?$/i,
   /^SHA-256$/i,
@@ -122,6 +124,7 @@ for (const file of files) {
 
   for (const match of withoutComments.matchAll(/>([^<>{}]+)</g)) {
     const text = match[1];
+    if (CODE_NOISE.test(text)) continue;
     if (!usable(text)) continue;
     jsxFindings.push({
       file: rel,

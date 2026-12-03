@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Lock, Plus, ShieldCheck } from "lucide-react";
@@ -111,12 +110,12 @@ export default async function AdminLayout({
             />
             <span>{t("mfaNudge")}</span>
           </p>
-          <Link
+          <LocaleLink
             href="/seguridad"
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             {t("enableMfa")}
-          </Link>
+          </LocaleLink>
         </div>
       )}
 

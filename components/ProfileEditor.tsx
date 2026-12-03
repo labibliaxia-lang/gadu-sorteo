@@ -1,8 +1,8 @@
 "use client";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Camera, Loader2, Save } from "lucide-react";
@@ -214,12 +214,12 @@ export function ProfileEditor({
               <p className="truncate text-sm text-muted-foreground">{email}</p>
             )}
             {isOrganizer && profile.slug && (
-              <Link
+              <LocaleLink
                 href={`/organizador/${profile.slug}`}
                 className="text-xs text-brand-800 underline-offset-4 hover:underline dark:text-brand-300"
               >
                 {t("publicProfile")}
-              </Link>
+              </LocaleLink>
             )}
           </div>
         </div>

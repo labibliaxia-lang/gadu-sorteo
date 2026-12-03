@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link as LocaleLink } from "@/src/i18n/navigation";
@@ -325,13 +324,13 @@ export default async function PlanesPage({
                         : t("hireWhatsapp")}
                     </a>
                   ) : (
-                    <Link
+                    <LocaleLink
                       href="/ayuda"
                       className={cn(buttonVariants(), "w-full")}
                     >
                       <MessageCircle className="mr-1.5 h-4 w-4" />
                       {t("talkToSales")}
-                    </Link>
+                    </LocaleLink>
                   )}
                   <p className="text-center text-[12px] text-fg-subtle">
                     {plan === "free"

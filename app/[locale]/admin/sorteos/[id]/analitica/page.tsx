@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowLeft,
@@ -44,7 +45,7 @@ export default async function RaffleAnalyticsPage({
   const tc = await getTranslations("Common");
   const locale = await getLocale();
   const session = await requireAdminSession();
-  if (!session) redirect("/login");
+  if (!session) return redirectLocale("/login");
 
   const supabase = createClient();
 

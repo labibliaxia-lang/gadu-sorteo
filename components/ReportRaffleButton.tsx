@@ -147,8 +147,7 @@ export function ReportRaffleButton({
                   {t("title")}
                 </h3>
                 <p className="mt-1 text-sm text-fg-subtle">
-                  Contanos qué pasa. La denuncia la revisa el equipo y es
-                  confidencial.
+                  {t("description")}
                 </p>
               </div>
               <button
@@ -168,7 +167,7 @@ export function ReportRaffleButton({
                   href={`/login?next=${encodeURIComponent(rafflePath)}`}
                   className={buttonVariants({ size: "sm" })}
                 >
-                  Iniciar sesión
+                  {t("login")}
                 </LocaleLink>
               </div>
             ) : (

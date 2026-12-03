@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 
@@ -20,7 +21,7 @@ export default async function SorteoNumerosPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) return redirectLocale("/login");
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -29,7 +30,7 @@ export default async function SorteoNumerosPage({
     .single();
 
   if (profile?.role !== "admin" && profile?.role !== "superadmin") {
-    redirect("/");
+    return redirectLocale("/");
   }
 
   const { data: raffle } = await supabase
@@ -42,7 +43,7 @@ export default async function SorteoNumerosPage({
 
   // El organizador solo gestiona los números de sus propios sorteos.
   if (profile.role !== "superadmin" && raffle.created_by !== user.id) {
-    redirect("/admin/sorteos");
+    return redirectLocale("/admin/sorteos");
   }
 
   return (

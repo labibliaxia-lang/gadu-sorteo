@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   BarChart3,
@@ -54,7 +55,7 @@ export default async function AdminRaffleDetailPage({
   // `raffles` es pública por diseño (la página pública lo necesita), así que la
   // pertenencia se valida acá, en el servidor.
   const actor = await requireAdminSession();
-  if (!actor) redirect("/login");
+  if (!actor) return redirectLocale("/login");
 
   const { data: actorProfile } = await supabase
     .from("profiles")

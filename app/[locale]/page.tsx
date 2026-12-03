@@ -1,5 +1,4 @@
 import Image from "next/image";
-import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRight,
@@ -382,12 +381,12 @@ export default async function HomePage() {
 
               <p className="mt-3 text-[13px] text-fg-subtle sm:mt-4">
                 {user ? (
-                  <NextLink
+                  <LocaleLink
                     href="/mis-numeros"
                     className="text-fg-muted underline-offset-4 hover:text-fg hover:underline"
                   >
                     {t("seeMyNumbers")}
-                  </NextLink>
+                  </LocaleLink>
                 ) : (
                   <>
                     {t("organizeQuestion")}{" "}

@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+
+import { redirectLocale } from "@/src/i18n/redirect";
 import { Star } from "lucide-react";
 
 import { Link } from "@/src/i18n/navigation";
@@ -17,7 +18,7 @@ export default async function AdminReviewsPage() {
   const t = await getTranslations("AdminReviews");
   const locale = await getLocale();
   const session = await requireAdminSession();
-  if (!session) redirect("/login");
+  if (!session) return redirectLocale("/login");
 
   const supabase = createClient();
 

@@ -1,7 +1,7 @@
 "use client";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlertTriangle, Clock, MessageCircle } from "lucide-react";
@@ -809,10 +809,10 @@ export function NumbersGrid({
               {reserving ? t("reserving") : t("reserveSend")}
             </Button>
           ) : (
-            <Link href={loginHref} className={buttonVariants()}>
+            <LocaleLink href={loginHref} className={buttonVariants()}>
               <MessageCircle className="mr-1.5 h-4 w-4" />
               {t("loginToJoin")}
-            </Link>
+            </LocaleLink>
           )}
 
           {MP_ENABLED && !isTransfer && (
@@ -1117,10 +1117,10 @@ export function NumbersGrid({
                 {reserving ? t("reserving") : t("reserveShort")}
               </Button>
             ) : (
-              <Link href={loginHref} className={buttonVariants()}>
+              <LocaleLink href={loginHref} className={buttonVariants()}>
                 <MessageCircle className="mr-1.5 h-4 w-4" />
                 {t("loginShort")}
-              </Link>
+              </LocaleLink>
             )}
           </div>
         </div>

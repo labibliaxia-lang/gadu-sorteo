@@ -1,5 +1,5 @@
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BadgeCheck } from "lucide-react";
 
@@ -67,7 +67,7 @@ export function OrganizerCard({
   if (!href) return card;
 
   return (
-    <Link
+    <LocaleLink
       href={href}
       className="block rounded-xl transition hover:opacity-90"
       aria-label={t("profileAria", {
@@ -75,6 +75,6 @@ export function OrganizerCard({
       })}
     >
       {card}
-    </Link>
+    </LocaleLink>
   );
 }

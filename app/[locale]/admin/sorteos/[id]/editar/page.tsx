@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 
@@ -25,7 +26,7 @@ export default async function EditarSorteoPage({
 }) {
   const t = await getTranslations("AdminSorteosForm");
   const actor = await requireAdminSession();
-  if (!actor) redirect("/login");
+  if (!actor) return redirectLocale("/login");
 
   const supabase = createClient();
   const { data } = await supabase

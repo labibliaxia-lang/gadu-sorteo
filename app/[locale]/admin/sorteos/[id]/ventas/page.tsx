@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { redirectLocale } from "@/src/i18n/redirect";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, Download, Phone } from "lucide-react";
 
@@ -37,8 +38,8 @@ export default async function SorteoVentasPage({
   const resultado = await cargarVentas(params.id);
 
   if (!resultado.ok) {
-    if (resultado.motivo === "sin-sesion") redirect("/login");
-    if (resultado.motivo === "sin-permiso") redirect("/admin/sorteos");
+    if (resultado.motivo === "sin-sesion") return redirectLocale("/login");
+    if (resultado.motivo === "sin-permiso") return redirectLocale("/admin/sorteos");
     if (resultado.motivo === "error") {
       return (
         <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-6">
