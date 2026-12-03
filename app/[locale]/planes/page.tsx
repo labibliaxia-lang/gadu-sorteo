@@ -382,7 +382,7 @@ export default async function PlanesPage({
           ) : (
             <LocaleLink
               href={
-                locale === "es"
+                locale === "en"
                   ? "/login?next=/planes"
                   : `/${locale}/login?next=/${locale}/planes`
               }

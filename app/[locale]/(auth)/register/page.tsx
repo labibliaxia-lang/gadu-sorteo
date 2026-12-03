@@ -30,7 +30,7 @@ export default async function RegisterPage({
   params: { locale: string };
 }) {
   const t = await getTranslations("Auth");
-  const next = params.locale === "es" ? null : `/${params.locale}`;
+  const next = params.locale === "en" ? null : `/${params.locale}`;
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center">

@@ -128,8 +128,8 @@ export function NumbersGrid({
   const cols = useColumnCount();
   const parentRef = useRef<HTMLDivElement>(null);
   const detailPath =
-    locale === "es" ? `/sorteos/${raffleId}` : `/${locale}/sorteos/${raffleId}`;
-  const loginBase = locale === "es" ? "/login" : `/${locale}/login`;
+    locale === "en" ? `/sorteos/${raffleId}` : `/${locale}/sorteos/${raffleId}`;
+  const loginBase = locale === "en" ? "/login" : `/${locale}/login`;
   const loginHref = `${loginBase}?next=${encodeURIComponent(detailPath)}`;
 
   const [numbers, setNumbers] = useState<Map<number, RaffleNumber>>(new Map());

@@ -103,7 +103,7 @@ export default async function VerifyPage({
   const winners = (winnerRows ?? []) as RaffleWinner[];
 
   const base = siteUrl();
-  const localePrefix = locale === "es" ? "" : `/${locale}`;
+  const localePrefix = locale === "en" ? "" : `/${locale}`;
   const verifyUrl = base
     ? `${base}${localePrefix}/sorteos/${clavePublica}/verificar`
     : `${localePrefix}/sorteos/${clavePublica}/verificar`;

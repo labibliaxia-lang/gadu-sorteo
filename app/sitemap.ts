@@ -14,8 +14,8 @@ function baseUrl(): string {
  * Sitemap público: páginas fijas + sorteos + perfiles de organizador.
  * Excluye rutas privadas (panel, perfil, pagos) a propósito.
  *
- * Usa un cliente Supabase anónimo sin cookies para que el sitemap pueda
- * cachearse y no dependa de la sesión.
+ * El inglés es el idioma raíz; ES y PT viven bajo `/es` y `/pt`. Cada entrada
+ * declara sus alternates para que Google no indexe traducciones huérfanas.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = baseUrl();
@@ -51,61 +51,76 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const now = new Date();
+  const localized = (
+    path: string,
+    meta: {
+      lastModified: Date;
+      changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+      priority: number;
+    },
+  ): MetadataRoute.Sitemap => {
+    const languages = {
+      en: `${base}${path}`,
+      es: `${base}/es${path}`,
+      pt: `${base}/pt${path}`,
+      "x-default": `${base}${path}`,
+    };
+    return [
+      { url: languages.en, ...meta, alternates: { languages } },
+      { url: languages.es, ...meta, alternates: { languages } },
+      { url: languages.pt, ...meta, alternates: { languages } },
+    ];
+  };
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    {
-      url: `${base}/ganadores`,
+    ...localized("", { lastModified: now, changeFrequency: "daily", priority: 1 }),
+    ...localized("/ganadores", {
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
-    },
-    {
-      url: `${base}/como-funciona`,
+    }),
+    ...localized("/como-funciona", {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
-    },
-    {
-      url: `${base}/planes`,
+    }),
+    ...localized("/planes", {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
-    },
-    {
-      url: `${base}/ayuda`,
+    }),
+    ...localized("/ayuda", {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
-    },
-    {
-      url: `${base}/terminos`,
+    }),
+    ...localized("/terminos", {
       lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
-    },
-    {
-      url: `${base}/privacidad`,
+    }),
+    ...localized("/privacidad", {
       lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
-    },
+    }),
   ];
 
-  const raffleRoutes: MetadataRoute.Sitemap = (raffles ?? []).map((raffle) => ({
-    url: `${base}/sorteos/${raffle.id}`,
-    lastModified: raffle.created_at ? new Date(raffle.created_at) : now,
-    changeFrequency: "daily",
-    priority: 0.8,
-  }));
-
-  const organizerRoutes: MetadataRoute.Sitemap = (organizers ?? []).map(
-    (organizer) => ({
-      url: `${base}/organizador/${organizer.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.6,
+  const raffleRoutes: MetadataRoute.Sitemap = (raffles ?? []).flatMap((raffle) =>
+    localized(`/sorteos/${raffle.id}`, {
+      lastModified: raffle.created_at ? new Date(raffle.created_at) : now,
+      changeFrequency: "daily",
+      priority: 0.8,
     }),
+  );
+
+  const organizerRoutes: MetadataRoute.Sitemap = (organizers ?? []).flatMap(
+    (organizer) =>
+      localized(`/organizador/${organizer.slug}`, {
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.6,
+      }),
   );
 
   return [...staticRoutes, ...raffleRoutes, ...organizerRoutes];

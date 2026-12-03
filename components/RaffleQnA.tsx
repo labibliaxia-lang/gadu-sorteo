@@ -253,8 +253,8 @@ export function RaffleQnA({
       {!isLoggedIn && !canAnswer && (
         <p className="text-sm text-muted-foreground">
           <a
-            href={`/login?next=${encodeURIComponent(
-              locale === "es"
+            href={`${locale === "en" ? "" : `/${locale}`}/login?next=${encodeURIComponent(
+              locale === "en"
                 ? `/sorteos/${raffleId}`
                 : `/${locale}/sorteos/${raffleId}`,
             )}`}

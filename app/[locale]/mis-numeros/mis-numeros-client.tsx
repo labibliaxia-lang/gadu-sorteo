@@ -258,7 +258,7 @@ export default function MisNumerosPage() {
     sold: number[];
     reserved: { number: number; until: string | null }[];
   }) {
-    const prefix = locale === "es" ? "" : `/${locale}`;
+    const prefix = locale === "en" ? "" : `/${locale}`;
     const url = `${window.location.origin}${prefix}/sorteos/${group.raffle.id}`;
     const allNumbers = [
       ...group.sold,

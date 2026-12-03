@@ -12,7 +12,7 @@ export default async function PlanesConfigPage() {
   const t = await getTranslations("AdminSuperPlanes");
   const locale = await getLocale();
   const inLocale = (path: string) =>
-    locale === "es" ? path : `/${locale}${path}`;
+    locale === "en" ? path : `/${locale}${path}`;
   const actor = await requireSuperadminSession();
   if (!actor) redirect(inLocale("/login"));
 

@@ -736,7 +736,7 @@ async function SuperAdminPanel({
   const locale = await getLocale();
   const nfmt = new Intl.NumberFormat(locale === "es" ? "es-AR" : locale);
   const inLocale = (path: string) =>
-    locale === "es" ? path : `/${locale}${path}`;
+    locale === "en" ? path : `/${locale}${path}`;
   const actionLabel = (action: string) => {
     const key = ACTION_LABELS[action];
     return key ? t(`actions.${key}`) : action;

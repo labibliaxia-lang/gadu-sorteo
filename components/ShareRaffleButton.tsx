@@ -87,7 +87,7 @@ export function ShareRaffleButton({
     const { origin, pathname, href } = window.location;
     const clave = (slug ?? "").trim() || raffleId;
     const localPath = `/sorteos/${clave}`;
-    const ruta = locale === "es" ? localPath : `/${locale}${localPath}`;
+    const ruta = locale === "en" ? localPath : `/${locale}${localPath}`;
     if (
       pathname === localPath ||
       pathname === ruta ||

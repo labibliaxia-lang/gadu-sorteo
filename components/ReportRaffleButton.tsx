@@ -35,7 +35,7 @@ export function ReportRaffleButton({
 }) {
   const t = useTranslations("ReportRaffle");
   const locale = useLocale();
-  const rafflePath = `${locale === "es" ? "" : `/${locale}`}/sorteos/${raffleId}`;
+  const rafflePath = `${locale === "en" ? "" : `/${locale}`}/sorteos/${raffleId}`;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | "">("");
   const [comment, setComment] = useState("");

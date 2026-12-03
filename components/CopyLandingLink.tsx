@@ -28,7 +28,7 @@ export function CopyLandingLink({
   const t = useTranslations("CopyLanding");
   const locale = useLocale();
   const path = `/sorteos/${raffleId}`;
-  const publicPath = `${locale === "es" ? "" : `/${locale}`}${path}`;
+  const publicPath = `${locale === "en" ? "" : `/${locale}`}${path}`;
   const [url, setUrl] = useState(path);
   const [copied, setCopied] = useState(false);
 

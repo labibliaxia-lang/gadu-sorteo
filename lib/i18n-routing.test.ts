@@ -58,9 +58,9 @@ function valuesByKey(value: Messages, prefix = ""): Record<string, string> {
 }
 
 describe("i18n routing", () => {
-  it("usa español sin prefijo y en/pt con prefijo", () => {
-    expect(routing.locales).toEqual(["es", "en", "pt"]);
-    expect(routing.defaultLocale).toBe("es");
+  it("usa inglés sin prefijo y es/pt con prefijo", () => {
+    expect(routing.locales).toEqual(["en", "es", "pt"]);
+    expect(routing.defaultLocale).toBe("en");
     expect(routing.localePrefix).toBe("as-needed");
     expect(routing.localeDetection).toBe(false);
   });

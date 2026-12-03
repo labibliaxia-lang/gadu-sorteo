@@ -22,7 +22,7 @@ export default async function AdminLayout({
   const t = await getTranslations("AdminLayout");
   const locale = await getLocale();
   const inLocale = (path: string) =>
-    locale === "es" ? path : `/${locale}${path}`;
+    locale === "en" ? path : `/${locale}${path}`;
   const supabase = createClient();
 
   const {
@@ -36,7 +36,7 @@ export default async function AdminLayout({
     .eq("id", user.id)
     .single();
 
-  const home = locale === "es" ? "/" : `/${locale}`;
+  const home = locale === "en" ? "/" : `/${locale}`;
   if (profile?.is_banned) redirect(home);
   if (profile?.role !== "admin" && profile?.role !== "superadmin") {
     redirect(home);

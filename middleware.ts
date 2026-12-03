@@ -42,11 +42,11 @@ function isLocalizedRoute(pathname: string): boolean {
 
 function localeFromPath(pathname: string): "es" | "en" | "pt" {
   const match = pathname.match(/^\/(es|en|pt)(?=\/|$)/);
-  return (match?.[1] as "es" | "en" | "pt" | undefined) ?? "es";
+  return (match?.[1] as "es" | "en" | "pt" | undefined) ?? "en";
 }
 
 function localizedPath(locale: "es" | "en" | "pt", path: string): string {
-  return locale === "es" ? path : `/${locale}${path}`;
+  return locale === "en" ? path : `/${locale}${path}`;
 }
 
 const ADMIN_COOKIE = "admin_verified";

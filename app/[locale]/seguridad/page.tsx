@@ -49,7 +49,7 @@ export default async function SeguridadPage({
   const t = await getTranslations("Seguridad");
   const locale = await getLocale();
   const inLocale = (path: string) =>
-    locale === "es" ? path : `/${locale}${path}`;
+    locale === "en" ? path : `/${locale}${path}`;
   const supabase = createClient();
   const {
     data: { user },

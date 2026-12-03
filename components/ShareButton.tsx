@@ -38,7 +38,7 @@ export function ShareButton({
     const { origin, pathname, href } = window.location;
     const publicPath = `/sorteos/${sorteoId}`;
     const localizedPath =
-      locale === "es" ? publicPath : `/${locale}${publicPath}`;
+      locale === "en" ? publicPath : `/${locale}${publicPath}`;
     if (
       pathname === publicPath ||
       pathname === localizedPath ||

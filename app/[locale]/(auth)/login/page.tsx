@@ -26,7 +26,7 @@ export default async function LoginPage({
 }) {
   const t = await getTranslations("Auth");
   const next =
-    searchParams.next ?? (params.locale === "es" ? null : `/${params.locale}`);
+    searchParams.next ?? (params.locale === "en" ? null : `/${params.locale}`);
   const notice =
     searchParams.error === "auth"
       ? t("authError")

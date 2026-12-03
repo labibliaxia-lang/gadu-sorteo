@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { usePathname, useRouter } from "@/src/i18n/navigation";
@@ -37,7 +37,7 @@ export function LocaleSwitcher({
   const pathname = usePathname();
   const router = useRouter();
   const [suffix, setSuffix] = useState("");
-  const [pending, setPending] = useState<LocaleCode | null>(null);
+  const pendingHash = useRef("");
 
   useEffect(() => {
     function syncUrl() {
@@ -53,6 +53,24 @@ export function LocaleSwitcher({
     };
   }, [pathname]);
 
+  // App Router puede descartar el hash al refrescar el árbol RSC. Se restaura
+  // después de que el nuevo locale quedó aplicado, sin recargar la página.
+  useEffect(() => {
+    if (!pendingHash.current) return;
+    const hash = pendingHash.current;
+    const timer = window.setTimeout(() => {
+      if (window.location.hash !== hash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}${hash}`,
+        );
+      }
+      pendingHash.current = "";
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [locale, pathname]);
+
   // En una ruta no migrada, next-intl puede devolver `/en/perfil`; se quita el
   // prefijo para no generar `/pt/en/perfil` al cambiar de idioma.
   const basePath =
@@ -63,15 +81,16 @@ export function LocaleSwitcher({
   function switchLocale(next: LocaleCode) {
     if (next === locale) return;
 
-    setPending(next);
     // Persistencia de preferencia: la URL sigue mandando, pero la cookie
     // acompaña al usuario entre visitas.
     document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    pendingHash.current = window.location.hash;
 
     // replace conserva el historial útil y cambia el árbol RSC completo.
     router.replace(href, { locale: next });
     // Fuerza a los Server Components a leer el nuevo locale en el acto.
     router.refresh();
+
     onNavigate?.();
   }
 
@@ -92,11 +111,10 @@ export function LocaleSwitcher({
             key={item.code}
             type="button"
             onClick={() => switchLocale(item.code)}
-            disabled={pending !== null && pending !== item.code}
             aria-current={active ? "page" : undefined}
             aria-label={t("switchTo", { language: t(item.key) })}
             className={cn(
-              "inline-flex items-center justify-center rounded font-mono uppercase tracking-[0.06em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-60",
+              "inline-flex items-center justify-center rounded font-mono uppercase tracking-[0.06em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               full
                 ? "min-h-11 flex-1 px-3 text-sm"
                 : "min-h-9 min-w-9 px-1.5 text-[11px]",

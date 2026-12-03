@@ -53,7 +53,7 @@ export default async function AdminDashboardPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(locale === "es" ? "/login" : `/${locale}/login`);
+    redirect(locale === "en" ? "/login" : `/${locale}/login`);
   }
 
   const { data: profile } = await supabase

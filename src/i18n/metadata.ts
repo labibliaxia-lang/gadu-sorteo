@@ -10,14 +10,14 @@ function baseUrl(): string {
 }
 
 function localizedUrl(locale: Locale, path: string): string {
-  const prefix = locale === "es" ? "" : `/${locale}`;
+  const prefix = locale === "en" ? "" : `/${locale}`;
   const cleanPath = path === "/" ? "" : path;
   return `${baseUrl()}${prefix}${cleanPath}`;
 }
 
 /**
  * Metadatos de una página localizada con canonical y alternates para SEO.
- * El español es el `x-default`.
+ * El inglés es el `x-default`.
  */
 export function pageMetadata({
   locale,
@@ -41,7 +41,7 @@ export function pageMetadata({
         es: localizedUrl("es", path),
         en: localizedUrl("en", path),
         pt: localizedUrl("pt", path),
-        "x-default": localizedUrl("es", path),
+        "x-default": localizedUrl("en", path),
       },
     },
     ...(robots ? { robots } : {}),
