@@ -213,6 +213,28 @@ function CopyChip({ value, label }: { value: string; label?: string }) {
   );
 }
 
+function SandboxNotice() {
+  const t = useTranslations("Sandbox");
+
+  return (
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100"
+    >
+      <FlaskConical
+        className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+        aria-hidden="true"
+      />
+      <div>
+        <p className="font-semibold">{t("noticeTitle")}</p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+          {t("noticeText")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function PresetChip({
   active,
   disabled,
@@ -794,6 +816,7 @@ function SandboxDrawLocal({
 
   return (
     <div className="space-y-5">
+      <SandboxNotice />
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-md bg-panel-3 text-brand-accent ring-1 ring-hairline">
           <FlaskConical className="h-4 w-4" aria-hidden="true" />
@@ -1528,6 +1551,7 @@ function SandboxDrawRemote({
 
   return (
     <div className="space-y-5">
+      <SandboxNotice />
       <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
         <p className="text-sm font-semibold">{t("remoteScenarioTitle")}</p>
 

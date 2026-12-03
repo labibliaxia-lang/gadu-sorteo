@@ -4,7 +4,7 @@ import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { AlertTriangle, Clock, MessageCircle } from "lucide-react";
+import { AlertTriangle, Clock, FlaskConical, LogIn, MessageCircle } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import { cn, formatPriceIn } from "@/lib/utils";
@@ -766,6 +766,24 @@ export function NumbersGrid({
 
   return (
     <div className={cn("space-y-4", selected.size > 0 && "pb-28 lg:pb-0")}>
+      {isDev && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <FlaskConical
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="font-semibold">{t("simulationTitle")}</p>
+            <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+              {t("simulationText")}
+            </p>
+          </div>
+        </div>
+      )}
+
       {esDueno && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
           <p className="font-semibold">{t("ownerTitle")}</p>
@@ -847,8 +865,34 @@ export function NumbersGrid({
         </div>
       </div>
 
+      {authReady && !userId && (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-xl border border-brand-500/30 bg-brand-500/[0.06] p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex min-w-0 items-start gap-2.5">
+            <LogIn
+              className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-semibold text-fg">{t("loginBannerTitle")}</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-fg-subtle">
+                {t("loginBannerText")}
+              </p>
+            </div>
+          </div>
+          <LocaleLink
+            href={loginHref}
+            className={cn(buttonVariants({ size: "sm" }), "w-full sm:w-auto")}
+          >
+            {t("loginBannerCta")}
+          </LocaleLink>
+        </div>
+      )}
+
       {isTransfer && (
-        <p className="text-[11px] leading-relaxed text-fg-subtle">
+        <p className="text-[12px] leading-relaxed text-fg-muted">
           {t.rich("transferDisclaimer", {
             strong: (chunks) => <strong>{chunks}</strong>,
           })}
@@ -891,23 +935,23 @@ export function NumbersGrid({
           </span>
         </div>
         <div
-          className="flex flex-wrap gap-x-4 gap-y-2 rounded-lg border border-hairline bg-panel-1/60 px-3 py-2 text-[11px] text-fg-subtle"
+          className="flex flex-wrap gap-x-4 gap-y-2 rounded-lg border border-hairline bg-panel-1/60 px-3 py-2 text-[12px] text-fg-muted"
           aria-label={t("legendAria")}
         >
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-[3px] border border-emerald-500/50 bg-emerald-500/15" />{" "}
+            <span className="h-3.5 w-3.5 rounded-[3px] border border-emerald-600/60 bg-emerald-500/25" />{" "}
             {t("available")}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-amber-500" />{" "}
+            <span className="h-3.5 w-3.5 rounded-full bg-amber-500" />{" "}
             {t("reserved")}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-[3px] border border-rose-500/50 bg-rose-500/20" />{" "}
+            <span className="h-3.5 w-3.5 rounded-[3px] border border-rose-600/60 bg-rose-500/25" />{" "}
             {t("sold")}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-[3px] bg-brand-500" />{" "}
+            <span className="h-3.5 w-3.5 rounded-[3px] bg-brand-500" />{" "}
             {t("yourSelection")}
           </span>
         </div>
@@ -1021,16 +1065,16 @@ export function NumbersGrid({
                         })}
                         aria-pressed={isSelected}
                         className={cn(
-                          "relative flex h-11 items-center justify-center overflow-hidden rounded-md border text-xs font-medium leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:text-[13px]",
+                          "relative flex h-11 min-h-11 w-full min-w-0 touch-manipulation select-none items-center justify-center overflow-hidden rounded-md border text-xs font-semibold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-[13px]",
                           status === "available" &&
                             !isSelected &&
-                            "border-hairline bg-panel-1 text-fg-muted hover:border-brand-500/60 hover:text-fg",
+                            "border-hairline-strong bg-panel-1 text-fg hover:border-brand-500/70 hover:bg-brand-500/[0.06]",
                           status === "sold" &&
-                            "cursor-not-allowed border-rose-500/30 bg-rose-500/10 text-rose-700 line-through dark:text-rose-300",
+                            "cursor-not-allowed border-rose-500/40 bg-rose-500/15 text-rose-800 line-through dark:text-rose-200",
                           status === "reserved" &&
-                            "cursor-not-allowed border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+                            "cursor-not-allowed border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-200",
                           isSelected &&
-                            "border-brand-500 bg-brand-500 font-semibold text-ink ring-2 ring-brand-500/30",
+                            "border-brand-500 bg-brand-500 font-bold text-ink ring-2 ring-brand-500/30",
                           highlight?.num === num &&
                             "border-amber-400 ring-2 ring-amber-400/70 ring-offset-1 ring-offset-panel-1",
                           disabled && "cursor-not-allowed",
@@ -1038,8 +1082,8 @@ export function NumbersGrid({
                       >
                         <span
                           className={cn(
-                            "absolute right-1 top-1 h-1.5 w-1.5 rounded-full",
-                            status === "available" && "bg-emerald-500/60",
+                            "absolute right-1 top-1 h-2 w-2 rounded-full",
+                            status === "available" && "bg-emerald-500",
                             status === "reserved" && "bg-amber-500",
                             status === "sold" && "bg-rose-500",
                             isSelected && "bg-ink",
@@ -1146,12 +1190,15 @@ export function NumbersGrid({
             <p className="mt-2 text-sm text-muted-foreground">
               {t("loginModalText")}
             </p>
+            <p className="mt-1 text-sm font-medium text-fg">
+              {t("loginModalBack")}
+            </p>
             <div className="mt-5 flex justify-center gap-2">
               <Button variant="outline" onClick={() => setLoginRequired(false)}>
                 {t("cancel")}
               </Button>
               <Button onClick={() => (window.location.href = loginHref)}>
-                {t("goToLogin")}
+                {t("loginWithGoogle")}
               </Button>
             </div>
           </div>

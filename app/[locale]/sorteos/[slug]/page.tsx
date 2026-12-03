@@ -6,7 +6,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   CalendarDays,
+  FlaskConical,
   Gift,
+  Info,
   ShieldCheck,
   Star,
   Ticket,
@@ -425,6 +427,23 @@ export default async function RafflePage({
     <div className="space-y-10">
       <RaffleVisitTracker raffleId={raffle.id} status={raffle.status} />
       <PageViewTracker path={`/sorteos/${raffle.id}`} />
+      {isDev && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <FlaskConical
+            className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold">{t("simulationEnvironmentTitle")}</p>
+            <p className="mt-1 leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+              {t("simulationEnvironmentText")}
+            </p>
+          </div>
+        </div>
+      )}
       <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
         <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-hairline bg-panel-2">
           {raffle.cover_image_url ? (
@@ -713,6 +732,22 @@ export default async function RafflePage({
                   <span>· {t("reviewCount", { count: ratingCount })}</span>
                 </a>
               )}
+              <div className="rounded-lg border border-amber-500/35 bg-amber-500/[0.07] p-3 text-[12px] leading-relaxed text-amber-950 dark:text-amber-100">
+                <div className="flex items-start gap-2">
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-semibold">
+                      {t("organizerResponsibilityTitle")}
+                    </p>
+                    <p className="mt-0.5 text-amber-900/90 dark:text-amber-100/90">
+                      {t("organizerResponsibilityText")}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </>
           )}
         </div>
