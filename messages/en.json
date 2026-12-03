@@ -2619,7 +2619,9 @@
         "organizerReview": "New review",
         "organizerQuestion": "New question",
         "drawReady": "Raffle ready to draw",
-        "reportPending": "Pending report"
+        "reportPending": "Pending report",
+        "superKyc": "Verification request",
+        "buyerReservationApproved": "Numbers approved"
       },
       "approve": "Approve",
       "release": "Release",
@@ -2665,7 +2667,10 @@
       "error": {
         "generic": "Couldn't complete the action. Try again.",
         "connection": "The action failed due to a connection problem. Try again."
-      }
+      },
+      "kycBody": "An organizer needs identity review.",
+      "buyerApprovedBody": "Your numbers are confirmed. You're in!",
+      "reviewBody": "A buyer left {rating, plural, one {# star} other {# stars}}."
     },
     "profile": {
       "edit": "Edit",

@@ -2619,7 +2619,9 @@
         "organizerReview": "Nova avaliação",
         "organizerQuestion": "Nova pergunta",
         "drawReady": "Sorteio pronto para sortear",
-        "reportPending": "Denúncia pendente"
+        "reportPending": "Denúncia pendente",
+        "superKyc": "Solicitação de verificação",
+        "buyerReservationApproved": "Números aprovados"
       },
       "approve": "Aprovar",
       "release": "Liberar",
@@ -2665,7 +2667,10 @@
       "error": {
         "generic": "Não foi possível concluir a ação. Tente de novo.",
         "connection": "A ação falhou por um problema de conexão. Tente de novo."
-      }
+      },
+      "kycBody": "Um organizador precisa de revisão de identidade.",
+      "buyerApprovedBody": "Seus números estão confirmados. Você já está participando!",
+      "reviewBody": "Um comprador deixou {rating, plural, one {# estrela} other {# estrelas}}."
     },
     "profile": {
       "edit": "Editar",

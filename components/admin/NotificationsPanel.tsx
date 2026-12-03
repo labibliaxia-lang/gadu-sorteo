@@ -32,6 +32,7 @@ export interface NotificationItem {
     winner_number?: number;
     total?: number | string;
     price_per_number?: number | string;
+    rating?: number;
   } | null;
   status: string;
   priority: string;
@@ -51,6 +52,8 @@ const TYPE_KEY: Record<string, string> = {
   organizer_question: "organizerQuestion",
   draw_ready: "drawReady",
   report_pending: "reportPending",
+  super_kyc: "superKyc",
+  buyer_reservation_approved: "buyerReservationApproved",
 };
 
 /** Tipos que necesitan una decisión del organizador. El resto es informativo. */
@@ -257,6 +260,14 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
     const esReserva = item.type === "reservation_pending";
     const vencida = reloj?.expired === true;
     const tipoKey = TYPE_KEY[item.type];
+    const systemBody =
+      item.type === "super_kyc"
+        ? t("kycBody")
+        : item.type === "buyer_reservation_approved"
+          ? t("buyerApprovedBody")
+          : item.type === "organizer_review"
+            ? t("reviewBody", { rating: Number(item.payload?.rating ?? 0) })
+            : null;
 
     return (
       <article
@@ -270,10 +281,14 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium">
-              {item.title ?? (tipoKey ? t(`types.${tipoKey}`) : item.type)}
+              {tipoKey ? t(`types.${tipoKey}`) : (item.title ?? item.type)}
             </p>
-            {item.message && (
-              <p className="max-w-md text-xs text-fg-subtle">{item.message}</p>
+            {systemBody ? (
+              <p className="max-w-md text-xs text-fg-subtle">{systemBody}</p>
+            ) : (
+              item.message && (
+                <p className="max-w-md text-xs text-fg-subtle">{item.message}</p>
+              )
             )}
             <p className="text-sm text-fg-muted">
               {nombre}
