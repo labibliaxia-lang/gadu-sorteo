@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 
-import { getClientIp, limitLogin } from "@/lib/ratelimit";
+import { getClientIp, limitLogin, rateLimitFailureReason } from "@/lib/ratelimit";
 
 export type LoginGateResult =
   | { ok: true }
@@ -19,7 +19,10 @@ export async function checkLoginRateLimit(): Promise<LoginGateResult> {
   if (!result.success) {
     return {
       ok: false,
-      error: "Demasiados intentos. Espera 15 minutos.",
+      error:
+        rateLimitFailureReason(result) === "unavailable"
+          ? "El servicio de inicio de sesión no está disponible. Intentá de nuevo en unos minutos."
+          : "Demasiados intentos. Espera 15 minutos.",
     };
   }
 

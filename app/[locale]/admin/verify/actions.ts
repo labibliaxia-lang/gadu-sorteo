@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireSuperadminSession } from "@/lib/auth";
-import { limitAdminVerify } from "@/lib/ratelimit";
+import { limitAdminVerify, rateLimitFailureReason } from "@/lib/ratelimit";
 
 const ADMIN_COOKIE = "admin_verified";
 const MAX_AGE_SECONDS = 30 * 60; // 30 minutos
@@ -88,7 +88,11 @@ export async function verifyAdmin(formData: FormData) {
   // Se usa el usuario (no la IP) para que no se evada rotando de red.
   const rateLimit = await limitAdminVerify(actor.id);
   if (!rateLimit.success) {
-    redirect("/admin/verify?error=rate");
+    redirect(
+      rateLimitFailureReason(rateLimit) === "unavailable"
+        ? "/admin/verify?error=unavailable"
+        : "/admin/verify?error=rate",
+    );
   }
 
   // Paso 2: hash SHA-256 de la entrada y comparación segura.

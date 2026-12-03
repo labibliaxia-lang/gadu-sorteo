@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Lock, Plus, ShieldCheck } from "lucide-react";
 
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { adminMfaRequired } from "@/lib/flags";
+import { resolveAdminNextPath } from "@/lib/admin-access";
 import { evaluateAdminMfaGate } from "@/lib/mfa";
 import { lockAdminSession } from "@/app/[locale]/admin/verify/actions";
 
@@ -55,8 +57,13 @@ export default async function AdminLayout({
   });
 
   if (gate !== "ok") {
+    const nextPath = resolveAdminNextPath(
+      headers().get("x-pathname"),
+      inLocale("/admin"),
+    );
+
     redirect(
-      `/seguridad?next=${encodeURIComponent(inLocale("/admin"))}`,
+      `${inLocale("/seguridad")}?next=${encodeURIComponent(nextPath)}`,
     );
   }
 

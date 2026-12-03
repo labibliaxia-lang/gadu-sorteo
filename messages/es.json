@@ -3135,6 +3135,7 @@
       "invalid": "Código de administrador incorrecto. Intentá de nuevo.",
       "forbidden": "Tu cuenta no tiene permisos de superadministrador.",
       "rate": "Demasiados intentos. Esperá 15 minutos.",
+      "unavailable": "El servicio de verificación no está disponible. Probá de nuevo en unos minutos.",
       "unconfigured": "El código maestro no está configurado en el servidor. Definí ADMIN_ACCESS_CODE_HASH y volvé a intentar.",
       "generic": "No se pudo verificar la sesión."
     }

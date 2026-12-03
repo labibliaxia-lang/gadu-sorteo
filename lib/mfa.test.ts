@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { resolveAdminMfaRequired } from "@/lib/flags";
 import { evaluateAdminMfaGate } from "@/lib/mfa";
 
 describe("evaluateAdminMfaGate", () => {
@@ -58,5 +59,47 @@ describe("evaluateAdminMfaGate", () => {
         nextLevel: null,
       }),
     ).toBe("enroll");
+  });
+});
+
+describe("resolveAdminMfaRequired", () => {
+  it("exige MFA en producción aunque el flag esté en false", () => {
+    expect(
+      resolveAdminMfaRequired({
+        configured: "false",
+        nodeEnv: "production",
+        vercelEnv: "production",
+      }),
+    ).toBe(true);
+  });
+
+  it("exige MFA en producción aunque falte la variable", () => {
+    expect(
+      resolveAdminMfaRequired({ nodeEnv: "production", vercelEnv: undefined }),
+    ).toBe(true);
+  });
+
+  it("exige MFA cuando VERCEL_ENV es production", () => {
+    expect(
+      resolveAdminMfaRequired({ configured: "false", vercelEnv: "production" }),
+    ).toBe(true);
+  });
+
+  it("en desarrollo queda apagado por defecto", () => {
+    expect(
+      resolveAdminMfaRequired({ configured: undefined, nodeEnv: "development" }),
+    ).toBe(false);
+  });
+
+  it("en desarrollo se activa con true explícito", () => {
+    expect(
+      resolveAdminMfaRequired({ configured: " TRUE ", nodeEnv: "development" }),
+    ).toBe(true);
+  });
+
+  it("en desarrollo un false explícito lo mantiene apagado", () => {
+    expect(
+      resolveAdminMfaRequired({ configured: "false", nodeEnv: "development" }),
+    ).toBe(false);
   });
 });

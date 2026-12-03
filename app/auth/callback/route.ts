@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { resolveAuthRedirectHost } from "@/lib/auth-callback-url";
 import { createClient } from "@/lib/supabase/server";
 import {
   TERMS_COOKIE,
@@ -35,6 +36,28 @@ export async function GET(request: NextRequest) {
   const next =
     rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 
+  // El host de vuelta no puede venir de `x-forwarded-host` sin validarlo: un
+  // proxy mal configurado o un header manipulado convertirían el login en un
+  // open redirect. Si en producción no hay un host confiable, fallamos cerrado.
+  const redirectOrigin = resolveAuthRedirectHost({
+    forwardedHost: request.headers.get("x-forwarded-host"),
+    configuredUrl: process.env.NEXT_PUBLIC_URL,
+    vercelUrl: process.env.VERCEL_URL,
+    vercelProductionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    requestOrigin: origin,
+    nodeEnv: process.env.NODE_ENV,
+  });
+
+  if (!redirectOrigin) {
+    console.error(
+      "[auth/callback] No hay un origen de retorno confiable configurado.",
+    );
+    return NextResponse.json(
+      { error: "No se pudo validar el dominio de retorno." },
+      { status: 500 },
+    );
+  }
+
   if (code) {
     const supabase = createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
@@ -63,13 +86,7 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      const forwardedHost = request.headers.get("x-forwarded-host");
-      const isLocalEnv = process.env.NODE_ENV === "development";
-
-      let destination = `${origin}${next}`;
-      if (!isLocalEnv && forwardedHost) {
-        destination = `https://${forwardedHost}${next}`;
-      }
+      const destination = new URL(next, redirectOrigin).toString();
 
       const response = NextResponse.redirect(destination);
       // La cookie de retorno es de un solo uso.
@@ -90,5 +107,5 @@ export async function GET(request: NextRequest) {
   }
 
   // Sin code o error al intercambiar: volver al login con aviso.
-  return NextResponse.redirect(`${origin}/login?error=auth`);
+  return NextResponse.redirect(`${redirectOrigin}/login?error=auth`);
 }

@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { redirectWithCookies } from "@/lib/middleware-cookies";
 import { routing } from "@/src/i18n/routing";
 
 /**
@@ -285,10 +286,19 @@ export async function middleware(request: NextRequest) {
   if (isLocalizedRoute(pathname)) {
     const intlResponse = intlMiddleware(request);
 
-    // Los redirects de next-intl (p. ej. /es → /) no renderizan página: se
-    // devuelven tal cual.
+    // Los redirects de next-intl (p. ej. /es → /) no renderizan página.
+    // Se reconstruyen para conservar las cookies que Supabase refrescó.
     if (intlResponse.status >= 300 && intlResponse.status < 400) {
-      return intlResponse;
+      const location = intlResponse.headers.get("location");
+      if (!location) return intlResponse;
+
+      return redirectWithCookies({
+        location,
+        status: intlResponse.status,
+        requestUrl: request.url,
+        intlResponse,
+        sessionResponse: supabaseResponse,
+      });
     }
 
     // Se reconstruye la respuesta con los headers originales de la petición.
@@ -296,6 +306,9 @@ export async function middleware(request: NextRequest) {
     // de sesión y de consentimiento.
     const headers = new Headers(request.headers);
     headers.set("x-next-intl-locale", localeFromPath(pathname));
+    // El layout de /admin necesita la ruta original para volver a ella
+    // después de enrolar/verificar el segundo factor.
+    headers.set("x-pathname", pathname);
     const rewrite = intlResponse.headers.get("x-middleware-rewrite");
     const response = rewrite
       ? NextResponse.rewrite(new URL(rewrite, request.url), {

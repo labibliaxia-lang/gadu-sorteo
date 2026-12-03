@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPreference } from "@/lib/mercadopago";
 import { computeAmount, sameNumberSet } from "@/lib/payments";
-import { limitCheckout, retryAfterSeconds } from "@/lib/ratelimit";
+import { limitCheckout, rateLimitFailureReason, retryAfterSeconds } from "@/lib/ratelimit";
 
 const checkoutSchema = z.object({
   raffleId: z.string().uuid("Sorteo inválido"),
@@ -90,10 +90,16 @@ export async function POST(request: NextRequest) {
 
   const rateLimit = await limitCheckout(user.id);
   if (!rateLimit.success) {
+    const unavailable =
+      rateLimitFailureReason(rateLimit) === "unavailable";
     return NextResponse.json(
-      { error: "Demasiadas solicitudes. Esperá un minuto e intentá de nuevo." },
       {
-        status: 429,
+        error: unavailable
+          ? "El servicio de pagos no está disponible en este momento. Intentá de nuevo en unos minutos."
+          : "Demasiadas solicitudes. Esperá un minuto e intentá de nuevo.",
+      },
+      {
+        status: unavailable ? 503 : 429,
         headers: { "Retry-After": String(retryAfterSeconds(rateLimit)) },
       },
     );
