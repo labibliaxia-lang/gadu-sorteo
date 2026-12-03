@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
 import { toast } from "sonner";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { marcarNotificacionLeida } from "@/app/notifications/actions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,9 @@ interface Notificacion {
  * tiempo real para cualquier rol (jugador, organizador o superadmin).
  */
 export function NotificationBell({ userId }: { userId: string | null }) {
+  const t = useTranslations("Notifications");
+  const locale = useLocale();
+  const intlLocale = locale === "es" ? "es-AR" : locale === "pt" ? "pt-BR" : "en-US";
   const supabase = createClient();
   const [items, setItems] = useState<Notificacion[]>([]);
   const [abierto, setAbierto] = useState(false);
@@ -59,7 +63,7 @@ export function NotificationBell({ userId }: { userId: string | null }) {
         },
         (payload) => {
           const nueva = payload.new as Notificacion;
-          toast(nueva.title ?? "Nueva notificación", {
+          toast(nueva.title ?? t("fallbackTitle"), {
             description: nueva.message ?? undefined,
           });
           void cargar();
@@ -80,7 +84,7 @@ export function NotificationBell({ userId }: { userId: string | null }) {
     return () => {
       void supabase.removeChannel(canal);
     };
-  }, [userId, cargar, supabase]);
+  }, [userId, cargar, supabase, t]);
 
   useEffect(() => {
     function alClick(evento: MouseEvent) {
@@ -109,7 +113,7 @@ export function NotificationBell({ userId }: { userId: string | null }) {
       <button
         type="button"
         onClick={() => setAbierto((v) => !v)}
-        aria-label={`Notificaciones${noLeidas > 0 ? `: ${noLeidas} sin leer` : ""}`}
+        aria-label={noLeidas > 0 ? `${t("label")}: ${t("unread", { count: noLeidas })}` : t("label")}
         aria-expanded={abierto}
         className="relative rounded-md px-2 py-2 text-fg-muted transition-colors hover:bg-panel-2 hover:text-fg"
       >
@@ -122,20 +126,20 @@ export function NotificationBell({ userId }: { userId: string | null }) {
       </button>
 
       {abierto && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-hairline bg-background shadow-xl">
+        <div className="absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-hairline bg-background shadow-xl">
           <div className="flex items-center justify-between border-b border-hairline px-3 py-2">
-            <p className="text-sm font-semibold">Notificaciones</p>
-            <Link
+            <p className="text-sm font-semibold">{t("label")}</p>
+            <LocaleLink
               href="/mis-numeros"
               onClick={() => setAbierto(false)}
               className="text-[11px] text-fg-subtle underline underline-offset-2"
             >
-              Ver todo
-            </Link>
+              {t("viewAll")}
+            </LocaleLink>
           </div>
 
           {items.length === 0 ? (
-            <p className="p-4 text-sm text-fg-subtle">No tenés notificaciones.</p>
+            <p className="p-4 text-sm text-fg-subtle">{t("empty")}</p>
           ) : (
             <ul className="max-h-80 divide-y divide-hairline overflow-y-auto">
               {items.map((item) => (
@@ -156,7 +160,7 @@ export function NotificationBell({ userId }: { userId: string | null }) {
                     />
                     <span className="min-w-0">
                       <span className="block text-[13px] font-medium">
-                        {item.title ?? "Aviso"}
+                        {item.title ?? t("fallbackTitle")}
                       </span>
                       {item.message && (
                         <span className="block text-xs text-fg-subtle">
@@ -164,7 +168,7 @@ export function NotificationBell({ userId }: { userId: string | null }) {
                         </span>
                       )}
                       <span className="block text-[10px] text-fg-subtle">
-                        {new Date(item.created_at).toLocaleString("es-AR", {
+                        {new Date(item.created_at).toLocaleString(intlLocale, {
                           dateStyle: "short",
                           timeStyle: "short",
                           timeZone: "America/Argentina/Buenos_Aires",

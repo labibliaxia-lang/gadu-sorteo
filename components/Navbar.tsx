@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-// eslint-disable-next-line no-restricted-imports -- rutas aún no migradas; Etapa 1 las mueve a [locale]
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -200,30 +198,30 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
                   <span className="hidden 2xl:inline">{t("organizer")}</span>
                 </LocaleLink>
               )}
-              <NextLink
+              <LocaleLink
                 href="/mis-pagos"
                 title={t("myPayments")}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 <Receipt className="h-4 w-4 2xl:mr-1.5" />
                 <span className="hidden 2xl:inline">{t("myPayments")}</span>
-              </NextLink>
-              <NextLink
+              </LocaleLink>
+              <LocaleLink
                 href="/mis-numeros"
                 title={t("myNumbers")}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 <Ticket className="h-4 w-4 2xl:mr-1.5" />
                 <span className="hidden 2xl:inline">{t("myNumbers")}</span>
-              </NextLink>
-              <NextLink
+              </LocaleLink>
+              <LocaleLink
                 href="/perfil"
                 title={t("myProfile")}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 <User className="h-4 w-4 2xl:mr-1.5" />
                 <span className="hidden 2xl:inline">{t("profile")}</span>
-              </NextLink>
+              </LocaleLink>
               {!isAdmin && !roleRequested && <RequestAdminButton />}
               <span className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1 text-[13px] text-fg-muted">
                 {avatarUrl ? (
@@ -370,27 +368,27 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
                     <LayoutDashboard className="h-4 w-4" /> {t("organizer")}
                   </LocaleLink>
                 )}
-                <NextLink
+                <LocaleLink
                   href="/mis-pagos"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-panel-2 hover:text-fg"
                 >
                   <Receipt className="h-4 w-4" /> {t("myPayments")}
-                </NextLink>
-                <NextLink
+                </LocaleLink>
+                <LocaleLink
                   href="/mis-numeros"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-panel-2 hover:text-fg"
                 >
                   <Ticket className="h-4 w-4" /> {t("myNumbers")}
-                </NextLink>
-                <NextLink
+                </LocaleLink>
+                <LocaleLink
                   href="/perfil"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-panel-2 hover:text-fg"
                 >
                   <User className="h-4 w-4" /> {t("profile")}
-                </NextLink>
+                </LocaleLink>
                 {!isAdmin && !roleRequested && <RequestAdminButton />}
                 <button
                   type="button"

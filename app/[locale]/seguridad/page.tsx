@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
+import { pageMetadata } from "@/src/i18n/metadata";
+import type { Locale } from "@/src/i18n/routing";
 import { MfaPanel } from "@/components/security/MfaPanel";
 import { PasskeysPanel } from "@/components/security/PasskeysPanel";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,11 +13,23 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Seguridad de la cuenta | Gadu Sorteos",
-  description: "Segundo factor y llaves de acceso de tu cuenta.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: Locale };
+}): Promise<Metadata> {
+  const t = await getTranslations({
+    locale: params.locale,
+    namespace: "Seguridad",
+  });
+  return pageMetadata({
+    locale: params.locale,
+    path: "/seguridad",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    robots: { index: false, follow: false },
+  });
+}
 
 /**
  * Seguridad de la cuenta: segundo factor (TOTP) y llaves de acceso.
@@ -24,17 +39,26 @@ export const metadata: Metadata = {
  * usuario sin factor quedaría encerrado en un bucle de redirecciones.
  */
 export default async function SeguridadPage({
+  params,
   searchParams,
 }: {
+  params: { locale: Locale };
   searchParams: { next?: string };
 }) {
+  setRequestLocale(params.locale);
+  const t = await getTranslations("Seguridad");
+  const locale = await getLocale();
+  const inLocale = (path: string) =>
+    locale === "es" ? path : `/${locale}${path}`;
   const supabase = createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(`/login?next=${encodeURIComponent("/seguridad")}`);
+    redirect(
+      `${inLocale("/login")}?next=${encodeURIComponent(inLocale("/seguridad"))}`,
+    );
   }
 
   const [{ data: assurance }, { data: factors }] = await Promise.all([
@@ -56,10 +80,8 @@ export default async function SeguridadPage({
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Seguridad</h1>
-        <p className="text-muted-foreground">
-          Protegé tu cuenta con un segundo factor y llaves de acceso.
-        </p>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       <MfaPanel
@@ -72,16 +94,16 @@ export default async function SeguridadPage({
 
       <div className="flex flex-wrap gap-3">
         {next && (
-          <Link href={next} className={buttonVariants()}>
-            Volver al panel
-          </Link>
+          <LocaleLink href={next} className={buttonVariants()}>
+            {t("backPanel")}
+          </LocaleLink>
         )}
-        <Link
+        <LocaleLink
           href="/perfil"
           className={buttonVariants({ variant: "outline" })}
         >
-          Ir a mi perfil
-        </Link>
+          {t("myProfile")}
+        </LocaleLink>
       </div>
     </div>
   );

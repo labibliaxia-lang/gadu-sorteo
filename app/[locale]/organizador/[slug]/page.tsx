@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
+
+import { Link as LocaleLink } from "@/src/i18n/navigation";
+import { pageMetadata } from "@/src/i18n/metadata";
+import type { Locale } from "@/src/i18n/routing";
 import { BadgeCheck, CalendarDays, Star, Trophy, Ticket } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
@@ -21,10 +25,22 @@ import {
 } from "@/lib/reviews";
 import { formatDateTime, formatNumber, formatPrice } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Organizador | Gadu Sorteos",
-  description: "Perfil público del organizador y sus sorteos.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: Locale; slug: string };
+}): Promise<Metadata> {
+  const t = await getTranslations({
+    locale: params.locale,
+    namespace: "OrganizadorPublic",
+  });
+  return pageMetadata({
+    locale: params.locale,
+    path: `/organizador/${params.slug}`,
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  });
+}
 
 export const dynamic = "force-dynamic";
 
@@ -63,8 +79,11 @@ interface PublicOrganizerRow {
 export default async function OrganizerProfilePage({
   params,
 }: {
-  params: { slug: string };
+  params: { locale: Locale; slug: string };
 }) {
+  setRequestLocale(params.locale);
+  const t = await getTranslations("OrganizadorPublic");
+  const locale = await getLocale();
   const supabase = createClient();
   let rawSlug = (params.slug ?? "").trim();
   try {
@@ -141,7 +160,7 @@ export default async function OrganizerProfilePage({
         {organizer.avatar_url ? (
           <Image
             src={organizer.avatar_url}
-            alt={organizer.full_name || "Organizador"}
+            alt={organizer.full_name || t("organizerFallback")}
             width={88}
             height={88}
             className="h-20 w-20 rounded-full object-cover"
@@ -155,17 +174,16 @@ export default async function OrganizerProfilePage({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <h1 className="font-display text-3xl font-bold tracking-tight">
-              {organizer.full_name || "Organizador"}
+              {organizer.full_name || t("organizerFallback")}
             </h1>
             {organizer.is_verified && (
               <BadgeCheck className="h-5 w-5 text-emerald-500" />
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            {active.length} sorteo{active.length === 1 ? "" : "s"} activo
-            {active.length === 1 ? "" : "s"}
+            {t("activeCount", { count: active.length })}
             {finished.length > 0
-              ? ` · ${finished.length} finalizado${finished.length === 1 ? "" : "s"}`
+              ? ` · ${t("finishedCount", { count: finished.length })}`
               : ""}
           </p>
           {reviews.length > 0 && (
@@ -173,7 +191,7 @@ export default async function OrganizerProfilePage({
               <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
               <span className="font-semibold">{formatRating(average)}</span>
               <span className="text-muted-foreground">
-                ({reviews.length} reseña{reviews.length === 1 ? "" : "s"})
+                ({t("reviewsCount", { count: reviews.length })})
               </span>
             </p>
           )}
@@ -201,7 +219,7 @@ export default async function OrganizerProfilePage({
                 rel="noopener noreferrer"
                 className="text-brand-800 underline-offset-4 hover:underline dark:text-brand-300"
               >
-                Sitio web
+                {t("website")}
               </a>
             )}
             {instagramHref && (
@@ -219,18 +237,18 @@ export default async function OrganizerProfilePage({
       )}
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Sorteos activos</h2>
+        <h2 className="text-xl font-semibold">{t("activeTitle")}</h2>
 
         {active.length === 0 ? (
           <Card className="border-dashed text-center">
             <CardContent className="space-y-2 py-10">
               <Ticket className="mx-auto h-9 w-9 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Este organizador no tiene sorteos abiertos en este momento.
+                {t("activeEmpty")}
               </p>
-              <Link href="/#sorteos" className={buttonVariants()}>
-                Ver todos los sorteos
-              </Link>
+              <LocaleLink href="/#sorteos" className={buttonVariants()}>
+                {t("viewAll")}
+              </LocaleLink>
             </CardContent>
           </Card>
         ) : (
@@ -258,30 +276,30 @@ export default async function OrganizerProfilePage({
                     <CardTitle className="text-lg leading-tight">
                       {raffle.title}
                     </CardTitle>
-                    <Badge variant="success">Activo</Badge>
+                    <Badge variant="success">{t("activeTitle")}</Badge>
                   </div>
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <CalendarDays className="h-3.5 w-3.5" />
-                    {formatDateTime(raffle.draw_date)}
+                    {formatDateTime(raffle.draw_date, locale)}
                   </p>
                 </CardHeader>
 
                 <CardContent className="mt-auto space-y-3">
                   <p className="text-sm font-semibold">
-                    {formatPrice(Number(raffle.price_per_number))}{" "}
+                    {formatPrice(Number(raffle.price_per_number), locale)}{" "}
                     <span className="text-xs font-normal text-muted-foreground">
-                      por número
+                      {t("perNumber")}
                     </span>
                   </p>
-                  <Link
+                  <LocaleLink
                     href={`/sorteos/${raffle.id}`}
                     className={buttonVariants({
                       size: "sm",
                       className: "w-full",
                     })}
                   >
-                    Ver sorteo
-                  </Link>
+                    {t("viewRaffle")}
+                  </LocaleLink>
                 </CardContent>
               </Card>
             ))}
@@ -291,10 +309,10 @@ export default async function OrganizerProfilePage({
 
       {finished.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Sorteos finalizados</h2>
+          <h2 className="text-xl font-semibold">{t("finishedTitle")}</h2>
           <div className="space-y-2">
             {finished.map((raffle) => (
-              <Link
+              <LocaleLink
                 key={raffle.id}
                 href={`/sorteos/${raffle.id}`}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 transition hover:border-amber-400"
@@ -302,13 +320,13 @@ export default async function OrganizerProfilePage({
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{raffle.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDateTime(raffle.draw_date)}
+                    {formatDateTime(raffle.draw_date, locale)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-amber-500" />
                   <span className="text-sm text-muted-foreground">
-                    Ganador Nº{" "}
+                    {t("winner")}{" "}
                     <span className="font-mono font-semibold text-foreground">
                       {raffle.winner_number != null
                         ? formatNumber(raffle.winner_number)
@@ -316,7 +334,7 @@ export default async function OrganizerProfilePage({
                     </span>
                   </span>
                 </div>
-              </Link>
+              </LocaleLink>
             ))}
           </div>
         </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarDays,
   Copy,
@@ -13,6 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ReviewFormDialog } from "@/components/ReviewSection";
 import { MisDevoluciones } from "@/components/MisDevoluciones";
@@ -58,13 +59,6 @@ interface Premio {
   raffles: { title: string; whatsapp_contact: string | null } | null;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  active: "Activo",
-  closed: "Cerrado",
-  drawn: "Sorteado",
-  cancelled: "Cancelado",
-};
-
 function whatsappHref(
   phone: string | null,
   message: string,
@@ -76,6 +70,9 @@ function whatsappHref(
 }
 
 export default function MisNumerosPage() {
+  const t = useTranslations("MisNumeros");
+  const tc = useTranslations("Common");
+  const locale = useLocale();
   const supabase = createClient();
   const [rows, setRows] = useState<NumberRow[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
@@ -155,7 +152,7 @@ export default function MisNumerosPage() {
 
       setPremios((wins as unknown as Premio[]) ?? []);
 
-      // "Invitá y ganá" solo se muestra si algún sorteo activo lo habilitó
+      // "{t("referralTitle")}" solo se muestra si algún sorteo activo lo habilitó
       // (0102). Si nadie lo habilitó, no se promete nada.
       const { data: conReferidos } = await supabase
         .from("raffles")
@@ -261,13 +258,18 @@ export default function MisNumerosPage() {
     sold: number[];
     reserved: { number: number; until: string | null }[];
   }) {
-    const url = `${window.location.origin}/sorteos/${group.raffle.id}`;
+    const prefix = locale === "es" ? "" : `/${locale}`;
+    const url = `${window.location.origin}${prefix}/sorteos/${group.raffle.id}`;
     const allNumbers = [
       ...group.sold,
       ...group.reserved.map((r) => r.number),
     ].sort((a, b) => a - b);
     const numbers = allNumbers.map(formatNumber).join(", ");
-    const text = `¡Estoy participando en el sorteo de ${group.raffle.title} en Gadu Sorteos! Mis números son ${numbers}. ¡Entra y participa! ${url}`;
+    const text = t("shareText", {
+      title: group.raffle.title,
+      numbers,
+      url,
+    });
 
     const nav = navigator as Navigator & {
       share?: (data: {
@@ -296,17 +298,17 @@ export default function MisNumerosPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Mis números</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">
-          Tus números confirmados y las reservas que están esperando el pago.
+          {t("subtitle")}
         </p>
       </header>
 
       {premios.length > 0 && (
         <section className="space-y-3 rounded-xl border border-emerald-600/40 bg-emerald-500/5 p-4">
-          <h2 className="text-lg font-semibold">🏆 ¡Saliste ganador!</h2>
+          <h2 className="text-lg font-semibold">{t("winTitle")}</h2>
           <p className="text-sm text-muted-foreground">
-            Escribile al organizador para coordinar la entrega del premio.
+            {t("winText")}
           </p>
           <ul className="space-y-2">
             {premios.map((premio) => {
@@ -324,12 +326,12 @@ export default function MisNumerosPage() {
                   className="rounded-lg border bg-card p-3 text-sm"
                 >
                   <p className="font-medium">
-                    {premio.raffles?.title ?? "Sorteo"}
+                    {premio.raffles?.title ?? t("raffleFallback")}
                   </p>
                   <p className="text-muted-foreground">
                     {premio.position === 1
-                      ? "1.er premio"
-                      : `${premio.position}º premio`}
+                      ? t("prizeFirst")
+                      : t("prizeOther", { position: premio.position })}
                     {premio.prize_title ? ` · ${premio.prize_title}` : ""} · Nº{" "}
                     {premio.number}
                   </p>
@@ -342,15 +344,15 @@ export default function MisNumerosPage() {
                         className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
                         <MessageCircle className="mr-1.5 h-4 w-4" />
-                        Escribir al organizador
+                        {t("writeOrganizer")}
                       </a>
                     )}
-                    <Link
+                    <LocaleLink
                       href={`/sorteos/${premio.raffle_id}`}
                       className={buttonVariants({ variant: "ghost", size: "sm" })}
                     >
-                      Ver sorteo
-                    </Link>
+                      {t("viewRaffle")}
+                    </LocaleLink>
                   </div>
                 </li>
               );
@@ -367,7 +369,7 @@ export default function MisNumerosPage() {
             <div className="flex items-start gap-2">
               <Gift className="mt-0.5 h-5 w-5 text-amber-500" />
               <div className="space-y-1">
-                <p className="font-semibold">Invitá y ganá</p>
+                <p className="font-semibold">{t("referralTitle")}</p>
                 <p className="text-sm text-muted-foreground">
                   En los sorteos que lo habilitan, tu amigo debe comprar al
                   menos {referralRegla.min} número
@@ -385,7 +387,7 @@ export default function MisNumerosPage() {
               </code>
               <Button variant="outline" size="sm" onClick={copyLink}>
                 <Copy className="mr-1.5 h-4 w-4" />
-                {copied ? "¡Copiado!" : "Copiar"}
+                {copied ? t("copied") : t("copy")}
               </Button>
             </div>
           </CardContent>
@@ -393,7 +395,7 @@ export default function MisNumerosPage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted-foreground">Cargando…</p>
+        <p className="py-16 text-center text-muted-foreground">{t("loading")}</p>
       ) : groups.length === 0 ? (
         <Card className="mx-auto max-w-md border-dashed text-center">
           <CardContent className="space-y-4 py-12">
@@ -402,15 +404,15 @@ export default function MisNumerosPage() {
             </div>
             <div className="space-y-1">
               <h2 className="text-xl font-semibold">
-                Aún no tenés números comprados
+                {t("emptyTitle")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Cuando compres tus números, los vas a ver acá.
+                {t("emptyText")}
               </p>
             </div>
-            <Link href="/#sorteos" className={buttonVariants()}>
-              Explorar sorteos
-            </Link>
+            <LocaleLink href="/#sorteos" className={buttonVariants()}>
+              {t("explore")}
+            </LocaleLink>
           </CardContent>
         </Card>
       ) : (
@@ -437,31 +439,30 @@ export default function MisNumerosPage() {
 
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                      🎟 Boleto digital
+                      {t("digitalTicket")}
                     </p>
                     <CardTitle className="text-lg leading-tight">
                       {g.raffle.title}
                     </CardTitle>
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       <CalendarDays className="h-4 w-4" />
-                      {formatDateTime(g.raffle.draw_date)}
+                      {formatDateTime(g.raffle.draw_date, locale)}
                     </p>
                     <Badge variant="secondary">
-                      {STATUS_LABEL[g.raffle.status] ?? g.raffle.status}
+                      {tc(`status.${g.raffle.status}`)}
                     </Badge>
                     {g.reserved.length > 0 && (
-                      <Badge variant="warning">Pago pendiente</Badge>
+                      <Badge variant="warning">{t("pendingPayment")}</Badge>
                     )}
                     {g.premios.length > 0 && (
                       <Badge variant="warning">
-                        🎁 Bono de Referido · Nº {g.premios.join(", ")}
+                        {t("bonus", { numbers: g.premios.join(", ") })}
                       </Badge>
                     )}
 
                     {g.raffle.status === "cancelled" && (
                       <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-                        Sorteo cancelado. Contactá al organizador para
-                        coordinar la devolución de tus números pagados.
+                        {t("cancelled")}
                       </p>
                     )}
 
@@ -470,8 +471,10 @@ export default function MisNumerosPage() {
                         <div className="flex items-center gap-2 rounded-lg border bg-secondary/50 p-2 text-sm">
                           <Trophy className="h-4 w-4 text-amber-500" />
                           <span>
-                            Ganador: {g.raffle.winner_name ?? "Anónimo"} — Nº{" "}
-                            {g.raffle.winner_number}
+                            {t("winnerLine", {
+                              name: g.raffle.winner_name ?? t("anonymous"),
+                              number: g.raffle.winner_number,
+                            })}
                           </span>
                         </div>
                       )}
@@ -486,11 +489,11 @@ export default function MisNumerosPage() {
                   <div className="space-y-3">
                     <div>
                       <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Tus números
+                        {t("yourNumbers")}
                       </p>
                       {g.sold.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Todavía no hay números confirmados.
+                          {t("noConfirmed")}
                         </p>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
@@ -509,7 +512,7 @@ export default function MisNumerosPage() {
                     {g.reserved.length > 0 && (
                       <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5">
                         <p className="text-xs font-semibold text-amber-800 dark:text-amber-200">
-                          Reservados · pendiente de pago
+                          {t("reserved")}
                         </p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {g.reserved.map((r) => (
@@ -523,23 +526,26 @@ export default function MisNumerosPage() {
                         </div>
                         {g.reserved[0]?.until && (
                           <p className="mt-2 text-xs text-muted-foreground">
-                            La reserva vence{" "}
-                            {formatDateTime(g.reserved[0].until)}.
+                            {t("expires", {
+                              date: formatDateTime(g.reserved[0].until, locale),
+                            })}
                           </p>
                         )}
                         {whatsappHref(
                           g.raffle.whatsapp_contact,
-                          `Hola! Envié el comprobante de la reserva en "${g.raffle.title}" por los números: ${g.reserved
-                            .map((r) => r.number)
-                            .join(", ")}.`,
+                          t("receiptMessage", {
+                            title: g.raffle.title,
+                            numbers: g.reserved.map((r) => r.number).join(", "),
+                          }),
                         ) && (
                           <a
                             href={
                               whatsappHref(
                                 g.raffle.whatsapp_contact,
-                                `Hola! Envié el comprobante de la reserva en "${g.raffle.title}" por los números: ${g.reserved
-                                  .map((r) => r.number)
-                                  .join(", ")}.`,
+                                t("receiptMessage", {
+                            title: g.raffle.title,
+                            numbers: g.reserved.map((r) => r.number).join(", "),
+                          }),
                               ) ?? "#"
                             }
                             target="_blank"
@@ -551,14 +557,14 @@ export default function MisNumerosPage() {
                             })}
                           >
                             <MessageCircle className="mr-1.5 h-4 w-4" />
-                            Enviar comprobante
+                            {t("sendReceipt")}
                           </a>
                         )}
                       </div>
                     )}
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Link
+                    <LocaleLink
                       href={`/sorteos/${g.raffle.id}`}
                       className={buttonVariants({
                         variant: "outline",
@@ -566,8 +572,8 @@ export default function MisNumerosPage() {
                         className: "w-full",
                       })}
                     >
-                      Ver sorteo
-                    </Link>
+                      {t("viewRaffle")}
+                    </LocaleLink>
                     <Button
                       variant="outline"
                       size="sm"
@@ -575,13 +581,13 @@ export default function MisNumerosPage() {
                       onClick={() => shareTicket(g)}
                     >
                       <Share2 className="mr-1.5 h-4 w-4" />
-                      Compartir mis números
+                      {t("share")}
                     </Button>
 
                     {g.raffle.status === "drawn" && g.sold.length > 0 && (
                       reviewedRaffles.has(g.raffle.id) ? (
                         <p className="text-center text-xs text-emerald-700 dark:text-emerald-400">
-                          ✓ Reseña enviada
+                          {t("reviewSent")}
                         </p>
                       ) : (
                         <Button
@@ -590,7 +596,7 @@ export default function MisNumerosPage() {
                           onClick={() => setReviewTarget(g.raffle.id)}
                         >
                           <Star className="mr-1.5 h-4 w-4" />
-                          Calificar organizador
+                          {t("rate")}
                         </Button>
                       )
                     )}
@@ -605,7 +611,7 @@ export default function MisNumerosPage() {
       <ReviewFormDialog
         open={reviewTarget !== null}
         raffleId={reviewTarget ?? ""}
-        organizerName="este organizador"
+        organizerName={t("organizerFallback")}
         onClose={() => setReviewTarget(null)}
         onSaved={() => {
           if (reviewTarget) {

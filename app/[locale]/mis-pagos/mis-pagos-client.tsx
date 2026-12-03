@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Receipt, Ticket, Wallet } from "lucide-react";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,14 +47,6 @@ interface TransferGroup {
   reserved: { number: number; until: string | null }[];
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Pendiente",
-  approved: "Aprobado",
-  rejected: "Rechazado",
-  cancelled: "Cancelado",
-  expired: "Expirado",
-};
-
 const STATUS_VARIANT: Record<
   string,
   "warning" | "success" | "destructive" | "secondary"
@@ -66,6 +59,8 @@ const STATUS_VARIANT: Record<
 };
 
 export default function MisPagosPage() {
+  const t = useTranslations("MisPagos");
+  const locale = useLocale();
   const supabase = createClient();
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [transferRows, setTransferRows] = useState<TransferNumberRow[]>([]);
@@ -156,21 +151,21 @@ export default function MisPagosPage() {
     transferSoldCount;
 
   const stats = [
-    { icon: Wallet, label: "Total gastado", value: formatPrice(totalSpent) },
+    { icon: Wallet, label: t("totalSpent"), value: formatPrice(totalSpent, locale) },
     {
       icon: CalendarDays,
-      label: "Sorteos participados",
+      label: t("rafflesCount"),
       value: String(rafflesCount),
     },
-    { icon: Ticket, label: "Boletos comprados", value: String(ticketsCount) },
+    { icon: Ticket, label: t("ticketsCount"), value: String(ticketsCount) },
   ];
 
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Mis pagos</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">
-          Resumen de tus participaciones y comprobantes.
+          {t("subtitle")}
         </p>
       </header>
 
@@ -194,7 +189,7 @@ export default function MisPagosPage() {
       </div>
 
       {loading ? (
-        <p className="py-16 text-center text-muted-foreground">Cargando…</p>
+        <p className="py-16 text-center text-muted-foreground">{t("loading")}</p>
       ) : payments.length === 0 && transfers.length === 0 ? (
         <EmptyState />
       ) : (
@@ -203,12 +198,11 @@ export default function MisPagosPage() {
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">
-                  Transferencias y reservas
+                  {t("transfersTitle")}
                 </h2>
                 {transferReservedCount > 0 && (
                   <Badge variant="warning">
-                    {transferReservedCount} pendiente
-                    {transferReservedCount === 1 ? "" : "s"} de confirmar
+                    {t("pendingCount", { count: transferReservedCount })}
                   </Badge>
                 )}
               </div>
@@ -228,50 +222,53 @@ export default function MisPagosPage() {
                         </CardTitle>
                         <div className="flex flex-wrap gap-1.5">
                           {confirmed && (
-                            <Badge variant="success">Pago confirmado</Badge>
+                            <Badge variant="success">{t("confirmed")}</Badge>
                           )}
                           {pending && (
-                            <Badge variant="warning">Pendiente de pago</Badge>
+                            <Badge variant="warning">{t("pending")}</Badge>
                           )}
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-2 text-sm text-muted-foreground">
                       <p>
-                        Números confirmados:{" "}
+                        {t("confirmedNumbers")}{" "}
                         <span className="font-medium text-foreground">
                           {group.sold.length > 0
                             ? group.sold.map((n) => formatNumber(n)).join(", ")
-                            : "ninguno todavía"}
+                            : t("noneYet")}
                         </span>
                       </p>
 
                       {pending && (
                         <p>
-                          Reservados esperando confirmación:{" "}
+                          {t("reservedNumbers")}{" "}
                           <span className="font-medium text-foreground">
                             {group.reserved
                               .map((r) => formatNumber(r.number))
                               .join(", ")}
                           </span>
                           {group.reserved[0]?.until
-                            ? ` · vence ${formatDateTime(
-                                group.reserved[0].until,
-                              )}`
+                            ? t("expires", {
+                                date: formatDateTime(
+                                  group.reserved[0].until,
+                                  locale,
+                                ),
+                              })
                             : ""}
                         </p>
                       )}
 
                       <p className="text-base font-bold text-foreground">
-                        {formatPrice(amount)}
+                        {formatPrice(amount, locale)}
                       </p>
 
-                      <Link
+                      <LocaleLink
                         href={`/sorteos/${group.raffleId}`}
                         className="inline-block text-xs text-amber-700 underline-offset-4 hover:underline dark:text-amber-400"
                       >
-                        Ver sorteo y datos de pago
-                      </Link>
+                        {t("viewRaffle")}
+                      </LocaleLink>
                     </CardContent>
                   </Card>
                 );
@@ -281,7 +278,7 @@ export default function MisPagosPage() {
 
           {payments.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-lg font-semibold">Pagos registrados</h2>
+              <h2 className="text-lg font-semibold">{t("paymentsTitle")}</h2>
               <div className="space-y-3">
                 {payments.map((p) => (
                   <PaymentCard key={p.id} payment={p} />
@@ -296,6 +293,7 @@ export default function MisPagosPage() {
 }
 
 function EmptyState() {
+  const t = useTranslations("MisPagos");
   return (
     <Card className="mx-auto max-w-md border-dashed text-center">
       <CardContent className="space-y-4 py-12">
@@ -304,22 +302,23 @@ function EmptyState() {
         </div>
         <div className="space-y-1">
           <h2 className="text-xl font-semibold">
-            Aún no tenés pagos registrados
+            {t("emptyTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Cuando compres tus números, acá vas a ver los comprobantes y el
-            estado de cada pago.
+            {t("emptyText")}
           </p>
         </div>
-        <Link href="/#sorteos" className={buttonVariants()}>
-          Explorar sorteos
-        </Link>
+        <LocaleLink href="/#sorteos" className={buttonVariants()}>
+          {t("explore")}
+        </LocaleLink>
       </CardContent>
     </Card>
   );
 }
 
 function PaymentCard({ payment }: { payment: PaymentRow }) {
+  const t = useTranslations("MisPagos");
+  const locale = useLocale();
   const variant = STATUS_VARIANT[payment.status] ?? "secondary";
 
   return (
@@ -327,26 +326,26 @@ function PaymentCard({ payment }: { payment: PaymentRow }) {
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">
-            {payment.raffles?.title ?? "Sorteo"}
+            {payment.raffles?.title ?? t("raffleFallback")}
           </CardTitle>
           <Badge variant={variant}>
-            {STATUS_LABEL[payment.status] ?? payment.status}
+            {t(`status.${payment.status}`)}
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-2 text-sm text-muted-foreground">
         <p className="flex items-center gap-2">
           <Receipt className="h-4 w-4" />
-          {formatDateTime(payment.created_at)}
+          {formatDateTime(payment.created_at, locale)}
         </p>
         <p>
-          Números:{" "}
+          {t("numbersLabel")}{" "}
           <span className="font-medium text-foreground">
             {payment.numbers.map((n) => formatNumber(n)).join(", ")}
           </span>
         </p>
         <p className="text-base font-bold text-foreground">
-          {formatPrice(Number(payment.amount))}
+          {formatPrice(Number(payment.amount), locale)}
         </p>
       </CardContent>
     </Card>

@@ -20,6 +20,14 @@ const LOCALIZED_PREFIXES = [
   "/terminos",
   "/privacidad",
   "/admin",
+  "/ayuda",
+  "/organizador",
+  "/pago",
+  "/devolucion",
+  "/perfil",
+  "/mis-numeros",
+  "/mis-pagos",
+  "/seguridad",
 ];
 
 function isLocalizedRoute(pathname: string): boolean {

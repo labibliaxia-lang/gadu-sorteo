@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
+
+import { usePathname, useRouter } from "@/src/i18n/navigation";
 
 import { DeliveryAddressForm } from "@/components/DeliveryAddressForm";
 
@@ -48,7 +50,10 @@ export function ProfileCompletionGate({
   initialPostalCode: string;
   initialCountry: string;
 }) {
-  const pathname = usePathname();
+  const t = useTranslations("ProfileGate");
+  const rawPathname = usePathname();
+  const pathname =
+    rawPathname?.replace(/^\/(?:es|en|pt)(?=\/|$)/, "") || rawPathname;
   const router = useRouter();
   const [done, setDone] = useState(!missing);
 
@@ -84,12 +89,11 @@ export function ProfileCompletionGate({
         <div className="flex items-center gap-2">
           <MapPin className="h-5 w-5 text-brand-600" />
           <h2 id="delivery-gate-title" className="text-lg font-semibold">
-            Dirección de recepción de premios
+            {t("title")}
           </h2>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Necesitamos una dirección para enviarte un premio si ganás. Es
-          privada: no se muestra en tu perfil público.
+          {t("description")}
         </p>
 
         <DeliveryAddressForm

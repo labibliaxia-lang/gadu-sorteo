@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { CreditCard, Mail, ShieldCheck, Ticket } from "lucide-react";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -40,6 +41,8 @@ interface ProfileData {
 }
 
 export default function PerfilPage() {
+  const t = useTranslations("Perfil");
+  const locale = useLocale();
   const supabase = createClient();
   const [user, setUser] = useState<{
     id: string;
@@ -128,16 +131,16 @@ export default function PerfilPage() {
   }
 
   if (loading) {
-    return <p className="text-muted-foreground">Cargando…</p>;
+    return <p className="text-muted-foreground">{t("loading")}</p>;
   }
 
   if (!user) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-muted-foreground">No estás autenticado.</p>
-        <Link href="/login" className={buttonVariants()}>
-          Ingresar
-        </Link>
+        <p className="text-muted-foreground">{t("unauthenticated")}</p>
+        <LocaleLink href="/login" className={buttonVariants()}>
+          {t("login")}
+        </LocaleLink>
       </div>
     );
   }
@@ -148,8 +151,8 @@ export default function PerfilPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Mi perfil</h1>
-        <p className="text-muted-foreground">Tu información de cuenta.</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       <ProfileEditor
@@ -184,10 +187,9 @@ export default function PerfilPage() {
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div className="min-w-0">
-              <p className="font-semibold">Verificación de identidad (KYC)</p>
+              <p className="font-semibold">{t("kycTitle")}</p>
               <p className="text-xs text-muted-foreground">
-                Es obligatoria para publicar sorteos. Cargá nombre, teléfono,
-                ubicación y DNI, y esperá la aprobación de identidad.
+                {t("kycText")}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -206,12 +208,12 @@ export default function PerfilPage() {
                     ? "Rechazada"
                     : "Pendiente"}
               </Badge>
-              <Link
+              <LocaleLink
                 href="/admin/verificacion"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                Gestionar
-              </Link>
+                {t("manage")}
+              </LocaleLink>
             </div>
           </CardContent>
         </Card>
@@ -222,22 +224,21 @@ export default function PerfilPage() {
           <div className="flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="font-semibold">¿Querés organizar sorteos?</p>
+              <p className="font-semibold">{t("organizerTitle")}</p>
               <p className="text-sm text-muted-foreground">
-                Mirá los planes mensuales y elegí el que te sirva. El pago es
-                por transferencia y te enviamos tu código de activación.
+                {t("organizerText")}
               </p>
               {isAdmin ? (
                 <p className="text-sm text-emerald-700 dark:text-emerald-400">
-                  ✓ Ya sos organizador.
+                  {t("alreadyOrganizer")}
                 </p>
               ) : (
-                <Link
+                <LocaleLink
                   href="/planes"
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
-                  Ver planes y precios
-                </Link>
+                  {t("seePlans")}
+                </LocaleLink>
               )}
             </div>
           </div>
@@ -249,22 +250,26 @@ export default function PerfilPage() {
           <div className="flex items-start gap-2">
             <Mail className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="font-semibold">Avisos por email</p>
+              <p className="font-semibold">{t("emailTitle")}</p>
               <p className="text-sm text-muted-foreground">
-                Te avisamos cuando reservás números, cuando el organizador
-                confirma tu pago y si ganás un sorteo. No los usamos para otra
-                cosa. Al activarlos aceptás los{" "}
-                <Link href="/terminos" className="underline underline-offset-4">
-                  Términos
-                </Link>{" "}
-                y la{" "}
-                <Link
-                  href="/privacidad"
-                  className="underline underline-offset-4"
-                >
-                  Política de Privacidad
-                </Link>
-                .
+                {t.rich("emailText", {
+                  terms: (chunks) => (
+                    <LocaleLink
+                      href="/terminos"
+                      className="underline underline-offset-4"
+                    >
+                      {chunks}
+                    </LocaleLink>
+                  ),
+                  privacy: (chunks) => (
+                    <LocaleLink
+                      href="/privacidad"
+                      className="underline underline-offset-4"
+                    >
+                      {chunks}
+                    </LocaleLink>
+                  ),
+                })}
               </p>
               <p
                 className={
@@ -273,31 +278,30 @@ export default function PerfilPage() {
                     : "text-xs font-medium text-muted-foreground"
                 }
               >
-                {profile?.email_opt_in ? "Activados" : "Desactivados"}
+                {profile?.email_opt_in ? t("emailEnabled") : t("emailDisabled")}
               </p>
 
               <div className="rounded-lg border bg-muted/30 p-3">
                 <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                   <ShieldCheck className="h-4 w-4 text-amber-700 dark:text-amber-300" />
-                  Términos aceptados
+                  {t("termsAccepted")}
                   {profile?.terms_accepted_at &&
                     profile.terms_version === TERMS_VERSION && (
                       <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                        · Al día
+                        {t("upToDate")}
                       </span>
                     )}
                 </p>
                 {profile?.terms_accepted_at ? (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Versión{" "}
-                    <strong className="text-foreground">
-                      {profile.terms_version ?? "1.0"}
-                    </strong>{" "}
-                    · {formatDateTime(profile.terms_accepted_at)}
+                    {t("termsVersion", {
+                      version: profile.terms_version ?? "1.0",
+                      date: formatDateTime(profile.terms_accepted_at, locale),
+                    })}
                   </p>
                 ) : (
                   <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
-                    Todavía no registramos tu aceptación.
+                    {t("noAcceptance")}
                   </p>
                 )}
 
@@ -306,8 +310,8 @@ export default function PerfilPage() {
                   <div className="mt-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-2">
                     <p className="text-xs text-amber-900 dark:text-amber-200">
                       {profile?.terms_accepted_at
-                        ? `Actualizamos los Términos a la versión ${TERMS_VERSION}. Volvé a aceptarlos para seguir al día.`
-                        : "Falta registrar tu aceptación para continuar al día."}
+                        ? t("termsUpdated", { version: TERMS_VERSION })
+                        : t("termsMissing")}
                     </p>
                     <Button
                       size="sm"
@@ -316,8 +320,8 @@ export default function PerfilPage() {
                       disabled={savingTerms}
                     >
                       {savingTerms
-                        ? "Guardando…"
-                        : `Aceptar versión ${TERMS_VERSION}`}
+                        ? t("saving")
+                        : t("acceptVersion", { version: TERMS_VERSION })}
                     </Button>
                     {termsError && (
                       <p className="mt-1 text-xs text-destructive">
@@ -328,20 +332,20 @@ export default function PerfilPage() {
                 )}
 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Versión vigente: {TERMS_VERSION}.{" "}
-                  <Link
+                  {t("currentVersion", { version: TERMS_VERSION })}{" "}
+                  <LocaleLink
                     href="/terminos"
                     className="underline underline-offset-4"
                   >
-                    Ver Términos
-                  </Link>{" "}
+                    {t("viewTerms")}
+                  </LocaleLink>{" "}
                   ·{" "}
-                  <Link
+                  <LocaleLink
                     href="/privacidad"
                     className="underline underline-offset-4"
                   >
-                    Privacidad
-                  </Link>
+                    {t("privacy")}
+                  </LocaleLink>
                 </p>
               </div>
               {emailError && (
@@ -354,10 +358,10 @@ export default function PerfilPage() {
                 disabled={savingEmail}
               >
                 {savingEmail
-                  ? "Guardando…"
+                  ? t("saving")
                   : profile?.email_opt_in
-                    ? "Desactivar avisos"
-                    : "Activar avisos"}
+                    ? t("deactivate")
+                    : t("activate")}
               </Button>
             </div>
           </div>
@@ -365,28 +369,28 @@ export default function PerfilPage() {
       </Card>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/mis-pagos" className={buttonVariants({ variant: "outline" })}>
+        <LocaleLink href="/mis-pagos" className={buttonVariants({ variant: "outline" })}>
           <CreditCard className="mr-1.5 h-4 w-4" />
-          Mis pagos
-        </Link>
-        <Link
+          {t("myPayments")}
+        </LocaleLink>
+        <LocaleLink
           href="/mis-numeros"
           className={buttonVariants({ variant: "outline" })}
         >
           <Ticket className="mr-1.5 h-4 w-4" />
-          Mis números
-        </Link>
-        <Link
+          {t("myNumbers")}
+        </LocaleLink>
+        <LocaleLink
           href="/seguridad"
           className={buttonVariants({ variant: "outline" })}
         >
           <ShieldCheck className="mr-1.5 h-4 w-4" />
-          Seguridad
-        </Link>
+          {t("security")}
+        </LocaleLink>
         {isAdmin && (
-          <Link href="/admin" className={buttonVariants()}>
-            Panel admin
-          </Link>
+          <LocaleLink href="/admin" className={buttonVariants()}>
+            {t("adminPanel")}
+          </LocaleLink>
         )}
       </div>
 

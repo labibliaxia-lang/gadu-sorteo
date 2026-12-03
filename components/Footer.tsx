@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-// eslint-disable-next-line no-restricted-imports -- rutas aún no migradas; Etapa 1 las mueve a [locale]
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Instagram, MessageCircle, ShieldCheck } from "lucide-react";
@@ -90,19 +88,19 @@ export function Footer() {
           <h3 className="eyebrow mb-3">{t("account")}</h3>
           <ul className="space-y-2">
             <li>
-              <NextLink href="/mis-numeros" className={linkClass}>
+              <LocaleLink href="/mis-numeros" className={linkClass}>
                 {t("myNumbers")}
-              </NextLink>
+              </LocaleLink>
             </li>
             <li>
-              <NextLink href="/mis-pagos" className={linkClass}>
+              <LocaleLink href="/mis-pagos" className={linkClass}>
                 {t("myPayments")}
-              </NextLink>
+              </LocaleLink>
             </li>
             <li>
-              <NextLink href="/perfil" className={linkClass}>
+              <LocaleLink href="/perfil" className={linkClass}>
                 {t("myProfile")}
-              </NextLink>
+              </LocaleLink>
             </li>
             <li>
               <LocaleLink href="/login" className={linkClass}>
@@ -134,9 +132,9 @@ export function Footer() {
           <h3 className="eyebrow mb-3">{t("contact")}</h3>
           <ul className="space-y-2">
             <li>
-              <NextLink href="/ayuda" className={linkClass}>
+              <LocaleLink href="/ayuda" className={linkClass}>
                 {t("help")}
-              </NextLink>
+              </LocaleLink>
             </li>
             <li>
               <a
