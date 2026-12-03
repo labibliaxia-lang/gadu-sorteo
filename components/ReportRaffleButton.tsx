@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Flag, Loader2, X } from "lucide-react";
 
 import { reportRaffle } from "@/app/sorteos/report-actions";
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -32,6 +33,9 @@ export function ReportRaffleButton({
   raffleId: string;
   isLoggedIn: boolean;
 }) {
+  const t = useTranslations("ReportRaffle");
+  const locale = useLocale();
+  const rafflePath = `${locale === "es" ? "" : `/${locale}`}/sorteos/${raffleId}`;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | "">("");
   const [comment, setComment] = useState("");
@@ -68,7 +72,7 @@ export function ReportRaffleButton({
 
   async function submit() {
     if (!reason) {
-      setError("Elegí un motivo de denuncia.");
+      setError(t("errorReason"));
       return;
     }
 
@@ -80,7 +84,7 @@ export function ReportRaffleButton({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("errorSubmit"));
       return;
     }
 
@@ -99,7 +103,7 @@ export function ReportRaffleButton({
         className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300"
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-        Denuncia enviada. El equipo la va a revisar.
+        {t("sent")}
       </p>
     );
   }
@@ -116,10 +120,10 @@ export function ReportRaffleButton({
           setOpen(true);
         }}
         aria-haspopup="dialog"
-        aria-label="Denunciar este sorteo"
+        aria-label={t("trigger")}
       >
         <Flag className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-        Denunciar este sorteo
+        {t("trigger")}
       </Button>
 
       {open && (
@@ -140,7 +144,7 @@ export function ReportRaffleButton({
                   id="report-dialog-title"
                   className="font-display text-lg font-semibold"
                 >
-                  Denunciar este sorteo
+                  {t("title")}
                 </h3>
                 <p className="mt-1 text-sm text-fg-subtle">
                   Contanos qué pasa. La denuncia la revisa el equipo y es
@@ -150,7 +154,7 @@ export function ReportRaffleButton({
               <button
                 type="button"
                 onClick={closeDialog}
-                aria-label="Cerrar"
+                aria-label={t("close")}
                 className="rounded-md p-1 text-fg-muted transition hover:bg-panel-2 hover:text-fg"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -159,13 +163,13 @@ export function ReportRaffleButton({
 
             {!isLoggedIn ? (
               <div className="mt-4 space-y-3">
-                <p className="text-sm">Iniciá sesión para denunciar.</p>
-                <Link
-                  href={`/login?next=${encodeURIComponent(`/sorteos/${raffleId}`)}`}
+                <p className="text-sm">{t("loginPrompt")}</p>
+                <LocaleLink
+                  href={`/login?next=${encodeURIComponent(rafflePath)}`}
                   className={buttonVariants({ size: "sm" })}
                 >
                   Iniciar sesión
-                </Link>
+                </LocaleLink>
               </div>
             ) : (
               <div className="mt-4 space-y-3">
@@ -174,7 +178,7 @@ export function ReportRaffleButton({
                     htmlFor="report-reason"
                     className="block text-sm font-medium"
                   >
-                    Motivo
+                    {t("reason")}
                   </label>
                   <select
                     id="report-reason"
@@ -187,11 +191,11 @@ export function ReportRaffleButton({
                     className="flex h-10 w-full rounded-lg border border-hairline bg-panel-1 px-3 py-2 text-sm text-fg focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="" disabled>
-                      Elegí un motivo…
+                      {t("reasonPlaceholder")}
                     </option>
                     {REPORT_REASONS.map((value) => (
                       <option key={value} value={value}>
-                        {REPORT_REASON_LABELS[value]}
+                        {t(`reasons.${value}`)}
                       </option>
                     ))}
                   </select>
@@ -202,7 +206,7 @@ export function ReportRaffleButton({
                     htmlFor="report-comment"
                     className="block text-sm font-medium"
                   >
-                    Comentario (opcional)
+                    {t("commentLabel")}
                   </label>
                   <Textarea
                     id="report-comment"
@@ -211,7 +215,7 @@ export function ReportRaffleButton({
                     maxLength={REPORT_COMMENT_MAX_LENGTH}
                     rows={3}
                     disabled={busy}
-                    placeholder="Contá qué pasó (opcional)."
+                    placeholder={t("commentPlaceholder")}
                   />
                   <p className="text-right font-mono text-[11px] text-fg-subtle">
                     {comment.length}/{REPORT_COMMENT_MAX_LENGTH}
@@ -235,7 +239,7 @@ export function ReportRaffleButton({
                     onClick={closeDialog}
                     disabled={busy}
                   >
-                    Cancelar
+                    {t("cancel")}
                   </Button>
                   <Button
                     type="button"
@@ -254,7 +258,7 @@ export function ReportRaffleButton({
                         aria-hidden="true"
                       />
                     )}
-                    {busy ? "Enviando…" : "Enviar denuncia"}
+                    {busy ? t("submitting") : t("submit")}
                   </Button>
                 </div>
               </div>

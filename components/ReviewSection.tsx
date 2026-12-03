@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, MessageCircle, Star, X } from "lucide-react";
 
 import {
@@ -45,15 +46,17 @@ export function ReviewSection({
   reviews: PublicReview[];
   organizerName?: string;
 }) {
+  const t = useTranslations("Reviews");
+  const locale = useLocale();
   const average = averageRating(reviews);
 
   return (
     <section id="resenas" className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-xl font-semibold">Reseñas</h2>
+          <h2 className="text-xl font-semibold">{t("title")}</h2>
           <p className="text-sm text-muted-foreground">
-            Solo compradores con números pagados en sorteos finalizados.
+            {t("subtitle")}
           </p>
         </div>
         {reviews.length > 0 && (
@@ -63,7 +66,7 @@ export function ReviewSection({
               {formatRating(average)}
             </span>
             <span className="text-xs text-muted-foreground">
-              ({reviews.length} reseña{reviews.length === 1 ? "" : "s"})
+              ({t("count", { count: reviews.length })})
             </span>
           </div>
         )}
@@ -71,7 +74,7 @@ export function ReviewSection({
 
       {reviews.length === 0 ? (
         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Todavía no hay reseñas de {organizerName || "este organizador"}.
+          {t("empty", { name: organizerName || t("organizerFallback") })}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -80,10 +83,10 @@ export function ReviewSection({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">
-                    {review.user_name || "Comprador"}
+                    {review.user_name || t("buyer")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDateTime(review.created_at)}
+                    {formatDateTime(review.created_at, locale)}
                   </p>
                 </div>
                 <Stars value={review.rating} />
@@ -97,7 +100,7 @@ export function ReviewSection({
                 <div className="mt-3 rounded-lg border-l-2 border-amber-500 bg-muted/40 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <MessageCircle className="h-3.5 w-3.5" />
-                    Respuesta del organizador
+                    {t("replyLabel")}
                   </p>
                   <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
                     {review.reply}
@@ -126,6 +129,7 @@ export function ReviewFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const t = useTranslations("Reviews");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
@@ -159,11 +163,11 @@ export function ReviewFormDialog({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("errorSubmit"));
       return;
     }
 
-    setMessage(result.message ?? "Reseña publicada.");
+    setMessage(t("published"));
     onSaved();
   }
 
@@ -182,30 +186,30 @@ export function ReviewFormDialog({
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 id="review-dialog-title" className="text-lg font-semibold">
-              Calificar a {organizerName}
+              {t("rateTitle", { name: organizerName })}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Solo compradores verificados de este sorteo pueden opinar.
+              {t("rateSubtitle")}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("close")}
             className="rounded-md p-1 text-muted-foreground hover:bg-accent"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 flex items-center gap-1" role="radiogroup" aria-label="Calificación">
+        <div className="mt-4 flex items-center gap-1" role="radiogroup" aria-label={t("ratingAria")}>
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
               type="button"
               role="radio"
               aria-checked={rating === star}
-              aria-label={`${star} estrella${star === 1 ? "" : "s"}`}
+              aria-label={t("stars", { count: star })}
               onClick={() => setRating(star)}
               className="rounded-md p-1"
             >
@@ -223,14 +227,14 @@ export function ReviewFormDialog({
 
         <label className="mt-4 block text-sm">
           <span className="mb-1 block text-xs text-muted-foreground">
-            Comentario (máximo 500 caracteres)
+            {t("commentLabel")}
           </span>
           <Textarea
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             maxLength={500}
             rows={4}
-            placeholder="Contá cómo fue tu experiencia…"
+            placeholder={t("commentPlaceholder")}
           />
         </label>
         <p className="mt-1 text-right text-xs text-muted-foreground">
@@ -250,7 +254,7 @@ export function ReviewFormDialog({
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancelar
+            {t("cancel")}
           </Button>
           <Button
             onClick={() => void submit()}
@@ -261,7 +265,7 @@ export function ReviewFormDialog({
             ) : (
               <Star className="mr-1.5 h-4 w-4" />
             )}
-            Publicar reseña
+            {t("publish")}
           </Button>
         </div>
       </div>
@@ -279,6 +283,7 @@ export function ReviewReplyForm({
   initialReply: string | null;
   onSaved?: () => void;
 }) {
+  const t = useTranslations("Reviews");
   const [reply, setReply] = useState(initialReply ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -293,11 +298,11 @@ export function ReviewReplyForm({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("errorSubmit"));
       return;
     }
 
-    setMessage(result.message ?? "Respuesta guardada.");
+    setMessage(t("saved"));
     onSaved?.();
   }
 
@@ -308,8 +313,8 @@ export function ReviewReplyForm({
         onChange={(event) => setReply(event.target.value)}
         maxLength={500}
         rows={3}
-        placeholder="Respondé públicamente a esta reseña…"
-        aria-label="Respuesta del organizador"
+        placeholder={t("replyPlaceholder")}
+        aria-label={t("replyLabel")}
       />
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -322,7 +327,7 @@ export function ReviewReplyForm({
           ) : (
             <MessageCircle className="mr-1.5 h-4 w-4" />
           )}
-          {initialReply ? "Actualizar respuesta" : "Responder"}
+          {initialReply ? t("updateReply") : t("reply")}
         </Button>
         {message && (
           <span className="text-xs text-emerald-700 dark:text-emerald-400">

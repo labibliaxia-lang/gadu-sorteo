@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"valid\": true,\n  \"errors\": [],\n  \"stats\": {\n    \"total\": 1875,\n    \"withInterpolation\": 183,\n    \"withPlural\": 39,\n    \"withSelect\": 0,\n    \"withRichText\": 49\n  }\n}"
+    }
+  ]
+}

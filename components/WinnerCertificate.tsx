@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Download, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ export function WinnerCertificate({
   verifyUrl,
   prizeLabel,
 }: WinnerCertificateProps) {
+  const t = useTranslations("Certificate");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +76,7 @@ export function WinnerCertificate({
       const ctx = canvas.getContext("2d");
 
       if (!ctx) {
-        setError("El navegador no pudo generar la imagen.");
+        setError(t("errorBrowser"));
         return;
       }
 
@@ -94,14 +96,14 @@ export function WinnerCertificate({
       ctx.fillStyle = "#111827";
       ctx.font = "bold 40px Arial";
       ctx.fillText(
-        prizeLabel ? `Certificado · ${prizeLabel}` : "Certificado de ganador",
+        prizeLabel ? t("titlePrize", { prize: prizeLabel }) : t("title"),
         120,
         210,
       );
 
       ctx.fillStyle = "#6b7280";
       ctx.font = "20px Arial";
-      ctx.fillText("Se certifica que el número ganador del sorteo", 120, 260);
+      ctx.fillText(t("certifies"), 120, 260);
 
       ctx.fillStyle = "#111827";
       ctx.font = "bold 30px Arial";
@@ -109,7 +111,7 @@ export function WinnerCertificate({
 
       ctx.fillStyle = "#6b7280";
       ctx.font = "20px Arial";
-      ctx.fillText("fue", 120, 390);
+      ctx.fillText(t("was"), 120, 390);
 
       ctx.fillStyle = "#b45309";
       ctx.font = "bold 96px Arial";
@@ -117,23 +119,23 @@ export function WinnerCertificate({
 
       ctx.fillStyle = "#111827";
       ctx.font = "bold 26px Arial";
-      ctx.fillText(`Ganador: ${winnerName}`, 120, 545);
+      ctx.fillText(t("winner", { name: winnerName }), 120, 545);
 
       ctx.fillStyle = "#6b7280";
       ctx.font = "18px Arial";
       if (drawnAt) {
-        ctx.fillText(`Fecha del sorteo: ${drawnAt}`, 120, 585);
+        ctx.fillText(t("drawDate", { date: drawnAt }), 120, 585);
       }
 
       ctx.fillStyle = "#374151";
       ctx.font = "14px monospace";
-      ctx.fillText("Hash de verificación (SHA-256):", 120, 625);
+      ctx.fillText(t("hashLabel"), 120, 625);
       ctx.font = "13px monospace";
       wrapText(ctx, verificationHash, 120, 650, 960, 20);
 
       ctx.fillStyle = "#6b7280";
       ctx.font = "14px Arial";
-      wrapText(ctx, `Verificable en: ${verifyUrl}`, 120, 705, 960, 20);
+      wrapText(ctx, t("verifiable", { url: verifyUrl }), 120, 705, 960, 20);
 
       const prizeSlug = (prizeLabel ?? "ganador")
         .normalize("NFD")
@@ -147,7 +149,7 @@ export function WinnerCertificate({
       link.href = canvas.toDataURL("image/png");
       link.click();
     } catch {
-      setError("No se pudo generar el certificado.");
+      setError(t("errorGenerate"));
     } finally {
       setBusy(false);
     }
@@ -165,7 +167,7 @@ export function WinnerCertificate({
         ) : (
           <Download className="mr-1.5 h-4 w-4 shrink-0" />
         )}
-        Descargar certificado{prizeLabel ? ` · ${prizeLabel}` : " (PNG)"}
+        {prizeLabel ? `${t("button")} · ${prizeLabel}` : t("buttonPng")}
       </Button>
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,10 @@ export function DownloadWinnerCard({
   winnerName: string | null;
   winnerNumber: number;
 }) {
+  const t = useTranslations("DownloadCard");
   function nombreCorto(fullName: string | null): string {
     const partes = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
-    if (partes.length === 0) return "Ganador";
+    if (partes.length === 0) return t("fallbackWinner");
     if (partes.length === 1) return partes[0];
     return `${partes[0]} ${partes[partes.length - 1][0]}.`;
   }
@@ -49,25 +51,25 @@ export function DownloadWinnerCard({
 
     ctx.fillStyle = "#f59e0b";
     ctx.font = "700 56px system-ui, sans-serif";
-    ctx.fillText("¡TENEMOS GANADOR!", ancho / 2, 300);
+    ctx.fillText(t("heading"), ancho / 2, 300);
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "800 92px system-ui, sans-serif";
     ctx.fillText(nombreCorto(winnerName), ancho / 2, 450);
 
     ctx.font = "500 40px system-ui, sans-serif";
-    const lineas = envolver(`Ganó «${title}»`, ancho - 160, ctx);
+    const lineas = envolver(t("won", { title }), ancho - 160, ctx);
     lineas.forEach((linea, i) => {
       ctx.fillText(linea, ancho / 2, 560 + i * 52);
     });
 
     ctx.fillStyle = "#f59e0b";
     ctx.font = "700 72px system-ui, sans-serif";
-    ctx.fillText(`Número ${winnerNumber}`, ancho / 2, 760);
+    ctx.fillText(t("number", { number: winnerNumber }), ancho / 2, 760);
 
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "400 30px system-ui, sans-serif";
-    ctx.fillText("Resultado verificable · hash público", ancho / 2, 1220);
+    ctx.fillText(t("verified"), ancho / 2, 1220);
 
     const enlace = document.createElement("a");
     enlace.download = `ganador-${winnerNumber}.png`;
@@ -99,7 +101,7 @@ export function DownloadWinnerCard({
   return (
     <Button type="button" variant="outline" onClick={descargar}>
       <Download className="mr-1.5 h-4 w-4" />
-      Descargar imagen de ganador
+      {t("button")}
     </Button>
   );
 }

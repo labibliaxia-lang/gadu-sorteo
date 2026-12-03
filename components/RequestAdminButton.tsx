@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Phone, ShieldCheck, X } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -12,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 type RequestStatus = "none" | "pending" | "approved" | "rejected";
 
 export function RequestAdminButton() {
+  const t = useTranslations("RequestAdmin");
   const supabase = createClient();
   const [status, setStatus] = useState<RequestStatus | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -69,7 +71,7 @@ export function RequestAdminButton() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      setError("No estás autenticado.");
+      setError(t("notAuthenticated"));
       setSubmitting(false);
       return;
     }
@@ -104,7 +106,7 @@ export function RequestAdminButton() {
   if (isAdmin || status === "approved") {
     return (
       <p className="text-sm text-emerald-700 dark:text-emerald-400">
-        ✓ Ya sos organizador.
+        {t("already")}
       </p>
     );
   }
@@ -114,10 +116,10 @@ export function RequestAdminButton() {
       <div className="space-y-2">
         <Button variant="outline" size="sm" disabled>
           <ShieldCheck className="mr-1.5 h-4 w-4" />
-          Solicitud enviada
+          {t("sent")}
         </Button>
         <p className="rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
-          Tu solicitud está pendiente de revisión por el Superadmin.
+          {t("pending")}
         </p>
       </div>
     );
@@ -128,7 +130,7 @@ export function RequestAdminButton() {
       <div className="space-y-1">
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           <ShieldCheck className="mr-1.5 h-4 w-4" />
-          Quiero ser Organizador
+          {t("cta")}
         </Button>
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
@@ -145,18 +147,16 @@ export function RequestAdminButton() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-lg font-semibold">
-                  Quiero ser Organizador
+                  {t("modalTitle")}
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Contanos quién sos, qué vas a sortear y dónde podemos verte.
-                  El Superadmin revisa la solicitud y, si se aprueba, después
-                  hay que completar el KYC (DNI + selfie).
+                  {t("modalText")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Cerrar"
+                aria-label={t("close")}
                 className="rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -165,23 +165,23 @@ export function RequestAdminButton() {
 
             <div className="mt-4 space-y-3">
               <div className="space-y-2">
-                <Label htmlFor="realName">Nombre y apellido real</Label>
+                <Label htmlFor="realName">{t("name")}</Label>
                 <Input
                   id="realName"
-                  placeholder="Ej: Jacinto Pérez"
+                  placeholder={t("namePlaceholder")}
                   value={realName}
                   onChange={(e) => setRealName(e.target.value)}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="wa">Teléfono / WhatsApp</Label>
+                <Label htmlFor="wa">{t("phone")}</Label>
                 <div className="relative">
                   <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="wa"
                     className="pl-9"
-                    placeholder="Ej: 5491123456789"
+                    placeholder={t("phonePlaceholder")}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
@@ -189,22 +189,22 @@ export function RequestAdminButton() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="msg">Mensaje / Propuesta (opcional)</Label>
+                <Label htmlFor="msg">{t("message")}</Label>
                 <Textarea
                   id="msg"
                   rows={3}
-                  placeholder="Contá qué querés sortear, comisiones, etc."
+                  placeholder={t("messagePlaceholder")}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="tools">¿Qué vas a sortear?</Label>
+                <Label htmlFor="tools">{t("tools")}</Label>
                 <Textarea
                   id="tools"
                   rows={2}
-                  placeholder="Ej: celulares, electrodomésticos, indumentaria…"
+                  placeholder={t("toolsPlaceholder")}
                   value={tools}
                   onChange={(e) => setTools(e.target.value)}
                 />
@@ -212,11 +212,11 @@ export function RequestAdminButton() {
 
               <div className="space-y-2">
                 <Label htmlFor="social">
-                  Instagram / Facebook (para que podamos verte)
+                  {t("social")}
                 </Label>
                 <Input
                   id="social"
-                  placeholder="Ej: @mitienda o link del perfil"
+                  placeholder={t("socialPlaceholder")}
                   value={social}
                   onChange={(e) => setSocial(e.target.value)}
                 />
@@ -230,7 +230,7 @@ export function RequestAdminButton() {
                 onClick={submitRequest}
                 disabled={submitting}
               >
-                {submitting ? "Enviando…" : "Enviar solicitud"}
+                {submitting ? t("submitting") : t("submit")}
               </Button>
             </div>
           </div>

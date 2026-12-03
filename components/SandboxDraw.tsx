@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
   CheckCircle2,
@@ -158,14 +159,23 @@ function randomHex(bytes: number): string {
     .join("");
 }
 
-function localPrizeLabel(position: number, names: string[]): string {
+type SandboxTranslator = ReturnType<typeof useTranslations<"Sandbox">>;
+
+function localPrizeLabel(
+  position: number,
+  names: string[],
+  t: SandboxTranslator,
+): string {
   const custom = names[position - 1]?.trim();
   if (custom) return custom;
-  return position === 1 ? "1.er premio" : `${position}º premio`;
+  return position === 1
+    ? t("prizeLabelFirst")
+    : t("prizeLabelN", { position });
 }
 
 /** Copia un hash o una semilla sin salir de la mesa de pruebas. */
-function CopyChip({ value, label = "Copiar" }: { value: string; label?: string }) {
+function CopyChip({ value, label }: { value: string; label?: string }) {
+  const t = useTranslations("Sandbox");
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -198,7 +208,7 @@ function CopyChip({ value, label = "Copiar" }: { value: string; label?: string }
       ) : (
         <Copy className="h-3 w-3" aria-hidden="true" />
       )}
-      {copied ? "Copiado" : label}
+      {copied ? t("copied") : (label ?? t("copy"))}
     </button>
   );
 }
@@ -255,14 +265,14 @@ function ActionChip({
 const DEMO_TABS = [
   {
     id: "animacion",
-    label: "Mirá la animación",
-    hint: "Vista previa",
+    label: "tabAnimation",
+    hint: "tabAnimationHint",
     icon: Play,
   },
   {
     id: "simulador",
-    label: "Probalo vos mismo",
-    hint: "Interactivo",
+    label: "tabSandbox",
+    hint: "tabSandboxHint",
     icon: FlaskConical,
   },
 ] as const;
@@ -281,6 +291,7 @@ export function DrawDemoTabs({
   sandbox: ReactNode;
 }) {
   const [active, setActive] = useState<DemoTabId>("animacion");
+  const t = useTranslations("Sandbox");
 
   function focusTab(id: DemoTabId) {
     setActive(id);
@@ -297,7 +308,7 @@ export function DrawDemoTabs({
     <div>
       <div
         role="tablist"
-        aria-label="Cómo probar el sorteo"
+        aria-label={t("tabsAria")}
         className="grid gap-1 rounded-xl border border-hairline bg-panel-2/70 p-1 sm:grid-cols-2"
       >
         {DEMO_TABS.map((tab) => {
@@ -343,7 +354,7 @@ export function DrawDemoTabs({
                 )}
                 aria-hidden="true"
               />
-              {tab.label}
+              {t(tab.label)}
               <span
                 className={cn(
                   "rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em]",
@@ -352,7 +363,7 @@ export function DrawDemoTabs({
                     : "border-hairline text-fg-faint",
                 )}
               >
-                {tab.hint}
+                {t(tab.hint)}
               </span>
             </button>
           );
@@ -389,6 +400,7 @@ export function DrawDemoTabs({
  * esos ganadores exactos.
  */
 export function DemoExperience() {
+  const t = useTranslations("Sandbox");
   const [scenario, setScenario] = useState<LocalScenario>(
     initialLocalScenario,
   );
@@ -420,10 +432,10 @@ export function DemoExperience() {
     return resultado.winners.map((winner) => ({
       position: winner.position,
       number: winner.number,
-      name: "Participante simulado",
-      prizeTitle: localPrizeLabel(winner.position, resultado.prizeNames),
+      name: t("simulatedParticipant"),
+      prizeTitle: localPrizeLabel(winner.position, resultado.prizeNames, t),
     }));
-  }, [resultado]);
+  }, [resultado, t]);
 
   const listoParaAnimar =
     soldNumbers.length > 0 && soldNumbers.length >= scenario.prizeCount;
@@ -435,10 +447,10 @@ export function DemoExperience() {
           {listoParaAnimar ? (
             <>
               <p className="mb-4 text-center font-mono text-[10px] uppercase tracking-[0.1em] text-fg-subtle">
-                Ceremonia con {soldNumbers.length.toLocaleString("es-AR")}{" "}
-                número{soldNumbers.length === 1 ? "" : "s"} y{" "}
-                {scenario.prizeCount} premio
-                {scenario.prizeCount === 1 ? "" : "s"} de tu escenario
+                {t("ceremonyLine", {
+                  numbers: soldNumbers.length,
+                  prizes: scenario.prizeCount,
+                })}
               </p>
               <LiveDrawAnimation
                 key={`demo-${revision}`}
@@ -461,13 +473,13 @@ export function DemoExperience() {
                 aria-hidden="true"
               />
               <p className="mt-3 text-[13px] font-semibold text-fg">
-                Primero armá el escenario
+                {t("emptyTitle")}
               </p>
               <p className="mx-auto mt-1 max-w-sm text-[12px] leading-relaxed text-fg-subtle">
-                En «Probalo vos mismo» elegí al menos {scenario.prizeCount}{" "}
-                número{scenario.prizeCount === 1 ? "" : "s"} vendido
-                {scenario.prizeCount === 1 ? "" : "s"} para ver la ceremonia
-                con tus premios.
+                {t("emptyText", {
+                  tab: t("tabSandbox"),
+                  count: scenario.prizeCount,
+                })}
               </p>
             </div>
           )}
@@ -505,6 +517,8 @@ function SandboxDrawLocal({
   updateScenario: ScenarioUpdater;
   onResult?: (result: LocalResultSnapshot) => void;
 }) {
+  const t = useTranslations("Sandbox");
+  const locale = useLocale();
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const { numberCount, prizeCount, prizeNames, sold } = scenario;
 
@@ -721,9 +735,7 @@ function SandboxDrawLocal({
       setResult(null);
       setPhase("committed");
     } catch {
-      setError(
-        "No se pudo calcular el hash en este navegador. Probá desde https o localhost.",
-      );
+      setError(t("hashError"));
     } finally {
       setBusy(false);
     }
@@ -764,9 +776,7 @@ function SandboxDrawLocal({
         setBusy(false);
       });
     } catch {
-      setError(
-        "No se pudo revelar el resultado. Revisá que el navegador permita SHA-256.",
-      );
+      setError(t("revealError"));
       setPhase("committed");
       setBusy(false);
     }
@@ -790,25 +800,24 @@ function SandboxDrawLocal({
         </span>
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">
-            Mesa de pruebas
+            {t("testBench")}
           </p>
           <p className="text-[13px] font-semibold text-fg">
-            Armá el escenario y verificá el resultado
+            {t("title")}
           </p>
         </div>
         <Badge variant="outline" className="ml-auto">
           <Sparkles className="h-3 w-3" />
-          100% navegador
+          {t("browserBadge")}
         </Badge>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="space-y-5">
           <div>
-            <p className="eyebrow">Escenario</p>
+            <p className="eyebrow">{t("scenarioLabel")}</p>
             <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
-              Elegí cuántos números hay, cuántos premios se juegan y cuáles están
-              vendidos. El sorteo solo puede elegir entre los vendidos.
+              {t("scenarioHelp")}
             </p>
           </div>
 
@@ -817,7 +826,7 @@ function SandboxDrawLocal({
               htmlFor="sandbox-number-count"
               className="text-[11px] font-medium text-fg-muted"
             >
-              Números disponibles
+              {t("numberCountLabel")}
             </label>
             <Input
               id="sandbox-number-count"
@@ -838,7 +847,7 @@ function SandboxDrawLocal({
                   disabled={frozen}
                   onClick={() => applyNumberCount(preset)}
                 >
-                  {preset.toLocaleString("es-AR")}
+                  {preset.toLocaleString(locale)}
                 </PresetChip>
               ))}
             </div>
@@ -849,14 +858,14 @@ function SandboxDrawLocal({
               htmlFor="sandbox-prize-count"
               className="text-[11px] font-medium text-fg-muted"
             >
-              Premios
+              {t("prizeCountLabel")}
             </label>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Un premio menos"
+                aria-label={t("prizeRemoveAria")}
                 disabled={frozen || prizeCount <= 1}
                 onClick={() => applyPrizeCount(prizeCount - 1)}
               >
@@ -877,7 +886,7 @@ function SandboxDrawLocal({
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Un premio más"
+                aria-label={t("prizeAddAria")}
                 disabled={
                   frozen || prizeCount >= Math.min(MAX_LOCAL_PRIZES, numberCount)
                 }
@@ -904,8 +913,10 @@ function SandboxDrawLocal({
 
           <div className="space-y-2">
             <p className="text-[11px] font-medium text-fg-muted">
-              Nombres de los premios{" "}
-              <span className="font-normal text-fg-faint">(opcional)</span>
+              {t("prizeNamesLabel")}{" "}
+              <span className="font-normal text-fg-faint">
+                {t("prizeNamesOptional")}
+              </span>
             </p>
             <div className="grid grid-cols-2 gap-1.5">
               {Array.from({ length: prizeCount }, (_, index) => (
@@ -918,7 +929,9 @@ function SandboxDrawLocal({
                     onChange={(event) =>
                       updatePrizeName(index, event.target.value)
                     }
-                    placeholder={`Premio ${index + 1}`}
+                    placeholder={t("prizeNamePlaceholder", {
+                      position: index + 1,
+                    })}
                     maxLength={40}
                     disabled={frozen}
                     className="h-8 w-full min-w-0 rounded-md border border-hairline bg-panel-1 px-2 text-[11px] text-fg placeholder:text-fg-faint focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-50"
@@ -932,26 +945,29 @@ function SandboxDrawLocal({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] font-medium text-fg-muted">
-              Números vendidos
+              {t("soldNumbersLabel")}
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-fg-subtle">
-              <span className="text-brand-accent">
-                {sold.size.toLocaleString("es-AR")}
-              </span>{" "}
-              / {numberCount.toLocaleString("es-AR")} en juego
+              {t.rich("soldOfTotal", {
+                sold: sold.size.toLocaleString(locale),
+                total: numberCount.toLocaleString(locale),
+                accent: (chunks) => (
+                  <span className="text-brand-accent">{chunks}</span>
+                ),
+              })}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <ActionChip disabled={frozen} onClick={sellAll}>
-              Todos
+              {t("sellAll")}
             </ActionChip>
             <ActionChip disabled={frozen} onClick={sellNone}>
-              Ninguno
+              {t("sellNone")}
             </ActionChip>
             <ActionChip disabled={frozen} onClick={sellRandom}>
               <Dices className="h-3 w-3" aria-hidden="true" />
-              Al azar 60%
+              {t("sellRandom")}
             </ActionChip>
           </div>
 
@@ -961,7 +977,10 @@ function SandboxDrawLocal({
                 <div
                   key={decena[0]}
                   role="group"
-                  aria-label={`Números ${decena[0]} a ${decena[decena.length - 1]}`}
+                  aria-label={t("numbersRangeAria", {
+                    from: decena[0],
+                    to: decena[decena.length - 1],
+                  })}
                   className={cn(
                     "grid grid-cols-5 gap-1 rounded-md px-1 py-1 sm:grid-cols-10",
                     index % 2 === 1 && "bg-panel-2/60",
@@ -978,14 +997,17 @@ function SandboxDrawLocal({
                         onClick={() => toggleNumber(number)}
                         disabled={frozen}
                         aria-pressed={isSold}
-                        aria-label={`Número ${number}${
-                          isSold ? ", vendido" : ", fuera del sorteo"
-                        }`}
+                        aria-label={
+                          isSold
+                            ? t("numberSoldAria", { number })
+                            : t("numberNotSoldAria", { number })
+                        }
                         title={
                           winner && commitment
                             ? localPrizeLabel(
                                 winner.position,
                                 commitment.prizeNames,
+                                t,
                               )
                             : undefined
                         }
@@ -1009,15 +1031,15 @@ function SandboxDrawLocal({
           </div>
 
           <p className="text-[11px] leading-relaxed text-fg-subtle">
-            Tocá la grilla para sumar o sacar números. Para armar tu propio
-            cartón, tocá «Ninguno» y elegí los tuyos. El sistema solo puede
-            elegir entre los que quedan vendidos.
+            {t("gridHelp")}
           </p>
 
           {sold.size < prizeCount && (
             <p className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-              Necesitás al menos {prizeCount} números vendidos para sortear{" "}
-              {prizeCount} premio{prizeCount === 1 ? "" : "s"}.
+              {t("notEnoughSold", {
+                count: prizeCount,
+                prizes: prizeCount,
+              })}
             </p>
           )}
         </div>
@@ -1031,17 +1053,17 @@ function SandboxDrawLocal({
         <div className="relative">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-accent">
-              Mesa de pruebas
+              {t("testBench")}
             </p>
             <span
               className="h-1 w-1 rounded-full bg-hairline-strong"
               aria-hidden="true"
             />
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-subtle">
-              {phase === "idle" && "Lista para sortear"}
-              {phase === "committed" && "Compromiso publicado"}
-              {phase === "revealing" && "Revelando ganador"}
-              {phase === "revealed" && "Resultado revelado"}
+              {phase === "idle" && t("statusIdle")}
+              {phase === "committed" && t("statusCommitted")}
+              {phase === "revealing" && t("statusRevealing")}
+              {phase === "revealed" && t("statusRevealed")}
             </p>
           </div>
 
@@ -1057,15 +1079,13 @@ function SandboxDrawLocal({
 
           <p className="mt-3 text-[12px] leading-relaxed text-fg-subtle">
             {phase === "idle" &&
-              `${sold.size.toLocaleString("es-AR")} números vendidos · ${prizeCount} premio${
-                prizeCount === 1 ? "" : "s"
-              } · el hash se calcula en tu navegador`}
-            {phase === "committed" &&
-              "El compromiso ya está fijado. La semilla sigue oculta: nadie puede cambiar el resultado sin que el hash deje de coincidir."}
-            {phase === "revealing" &&
-              "Recalculando el resultado con la semilla comprometida…"}
-            {phase === "revealed" &&
-              "El resultado se deriva del compromiso. Verificá abajo que todo coincide."}
+              t("statusIdleText", {
+                sold: sold.size,
+                prizes: prizeCount,
+              })}
+            {phase === "committed" && t("statusCommittedText")}
+            {phase === "revealing" && t("statusRevealingText")}
+            {phase === "revealed" && t("statusRevealedText")}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -1076,7 +1096,7 @@ function SandboxDrawLocal({
                 ) : (
                   <Lock className="mr-2 h-5 w-5" />
                 )}
-                {busy ? "Calculando hash…" : "Sortear"}
+                {busy ? t("drawingHash") : t("draw")}
               </Button>
             )}
 
@@ -1088,7 +1108,7 @@ function SandboxDrawLocal({
                   ) : (
                     <Unlock className="mr-2 h-5 w-5" />
                   )}
-                  {busy ? "Revelando…" : "Revelar ganador"}
+                  {busy ? t("revealing") : t("revealWinner")}
                 </Button>
                 <Button
                   variant="secondary"
@@ -1097,7 +1117,7 @@ function SandboxDrawLocal({
                   disabled={busy}
                 >
                   <RotateCcw className="mr-2 h-4 w-4" />
-                  Reiniciar
+                  {t("restart")}
                 </Button>
               </>
             )}
@@ -1105,14 +1125,14 @@ function SandboxDrawLocal({
             {phase === "revealing" && (
               <Button size="lg" disabled>
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Revelando…
+                {t("revealing")}
               </Button>
             )}
 
             {phase === "revealed" && (
               <Button variant="secondary" size="lg" onClick={reset}>
                 <RotateCcw className="mr-2 h-4 w-4" />
-                Otra simulación
+                {t("anotherSimulation")}
               </Button>
             )}
           </div>
@@ -1120,8 +1140,8 @@ function SandboxDrawLocal({
           {phase === "idle" && !canDraw && (
             <p className="mt-3 text-[11px] text-brand-accent">
               {sold.size < prizeCount
-                ? `Elegí al menos ${prizeCount} números vendidos para sortear.`
-                : "Calculando…"}
+                ? t("pickAtLeastSold", { count: prizeCount })
+                : t("calculating")}
             </p>
           )}
 
@@ -1141,7 +1161,7 @@ function SandboxDrawLocal({
               aria-hidden="true"
             />
             <p className="text-sm font-semibold">
-              Paso 1 · Compromiso publicado
+              {t("stepCommitmentTitle")}
             </p>
             <Badge variant="success" className="ml-auto">
               <ShieldCheck className="h-3 w-3" />
@@ -1150,15 +1170,15 @@ function SandboxDrawLocal({
           </div>
 
           <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
-            Este hash quedó fijado{" "}
-            <strong className="text-fg">antes</strong> de revelar el ganador. Si
-            alguien cambiara la semilla o el listado, el hash no coincidiría.
+            {t.rich("commitmentText", {
+              strong: (chunks) => <strong className="text-fg">{chunks}</strong>,
+            })}
           </p>
 
           <div className="mt-3 rounded-lg border border-hairline bg-panel-1/70 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-subtle">
-                Compromiso
+                {t("commitmentLabel")}
               </p>
               <CopyChip value={commitment.hash} />
             </div>
@@ -1169,19 +1189,19 @@ function SandboxDrawLocal({
 
           <div className="mt-3 grid gap-2 text-[11px] sm:grid-cols-3">
             <p className="text-fg-subtle">
-              Simulación{" "}
+              {t("simulationLabel")}{" "}
               <span className="font-mono text-fg-muted">
                 {commitment.runId}
               </span>
             </p>
             <p className="text-fg-subtle">
-              Números{" "}
+              {t("numbersLabel")}{" "}
               <span className="font-mono text-fg-muted">
-                {commitment.numbers.length.toLocaleString("es-AR")}
+                {commitment.numbers.length.toLocaleString(locale)}
               </span>
             </p>
             <p className="text-fg-subtle">
-              Premios{" "}
+              {t("prizesLabel")}{" "}
               <span className="font-mono text-fg-muted">
                 {commitment.prizes}
               </span>
@@ -1191,7 +1211,7 @@ function SandboxDrawLocal({
           {phase === "committed" && (
             <p className="mt-3 flex items-center gap-1.5 text-[11px] text-fg-subtle">
               <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-              Semilla oculta. Se revela junto con el resultado.
+              {t("seedHidden")}
             </p>
           )}
         </div>
@@ -1206,11 +1226,11 @@ function SandboxDrawLocal({
                 aria-hidden="true"
               />
               <h3 className="font-display text-lg font-semibold">
-                Resultado de la simulación
+                {t("resultTitle")}
               </h3>
               <Badge variant="success" className="ml-auto">
                 <CheckCircle2 className="h-3 w-3" />
-                Semilla revelada
+                {t("seedRevealedBadge")}
               </Badge>
             </div>
 
@@ -1222,7 +1242,11 @@ function SandboxDrawLocal({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[12px] font-semibold">
-                      {localPrizeLabel(winner.position, commitment.prizeNames)}
+                      {localPrizeLabel(
+                        winner.position,
+                        commitment.prizeNames,
+                        t,
+                      )}
                     </p>
                     <p className="font-mono text-2xl font-bold tabular-nums text-brand-accent">
                       {pad4(winner.number)}
@@ -1238,7 +1262,7 @@ function SandboxDrawLocal({
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-subtle">
-                  Semilla revelada
+                  {t("seedRevealedLabel")}
                 </p>
                 <div className="mt-1 flex items-start gap-2">
                   <code className="block min-w-0 flex-1 break-all rounded-md border border-hairline bg-panel-1/70 p-2 font-mono text-[10px] text-fg-muted">
@@ -1249,7 +1273,7 @@ function SandboxDrawLocal({
               </div>
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-subtle">
-                  Huellas
+                  {t("fingerprintsLabel")}
                 </p>
                 <dl className="mt-1 space-y-1.5 text-[10px]">
                   <div>
@@ -1282,8 +1306,8 @@ function SandboxDrawLocal({
                 <Hash className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               {commitmentOk
-                ? "El compromiso publicado coincide con la semilla revelada."
-                : "El compromiso no coincide: esta simulación no sería verificable."}
+                ? t("commitmentOkText")
+                : t("commitmentMismatchText")}
             </p>
 
             <details className="mt-3 rounded-lg border border-hairline bg-panel-1/50 p-3">
@@ -1292,50 +1316,33 @@ function SandboxDrawLocal({
                   className="h-3.5 w-3.5 text-brand-accent"
                   aria-hidden="true"
                 />
-                Cómo se calculó, paso a paso
+                {t("howCalculated")}
               </summary>
               <div className="mt-3 space-y-3 text-[11px] leading-relaxed text-fg-subtle">
                 <ol className="list-decimal space-y-1.5 pl-4">
+                  <li>{t("howStep1")}</li>
+                  <li>{t("howStep2")}</li>
+                  <li>{t("howStep3")}</li>
                   <li>
-                    Se genera una semilla secreta y se publica su hash: el
-                    compromiso.
+                    {t.rich("howStep4", {
+                      code: (chunks) => (
+                        <code className="font-mono">{chunks}</code>
+                      ),
+                    })}
                   </li>
-                  <li>
-                    Se canonicaliza el listado de números vendidos: ascendente,
-                    sin repetidos, separado por comas.
-                  </li>
-                  <li>
-                    Se calcula el hash de la semilla junto con el listado. Los
-                    primeros 15 caracteres hex se pasan a entero y se dividen
-                    por la cantidad de números; el resto es la posición del
-                    ganador.
-                  </li>
-                  <li>
-                    Para los premios siguientes se repite con los números
-                    restantes y el prefijo{" "}
-                    <code className="font-mono">|prize:i|</code>, así nunca se
-                    repite un ganador.
-                  </li>
-                  <li>
-                    Se publica la semilla. Cualquiera puede recalcular el
-                    compromiso y comprobar que coincide.
-                  </li>
+                  <li>{t("howStep5")}</li>
                 </ol>
 
                 <div className="rounded-md border border-hairline bg-panel-1/70 p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-faint">
-                    Cadena del 1.er premio
+                    {t("firstPrizeChain")}
                   </p>
                   <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-fg-muted">
                     {`${DRAW_DOMAIN}|raffle:${commitment.runId}|seed:${commitment.seed}|numbers:${result.list}`}
                   </pre>
                 </div>
 
-                <p>
-                  El simulador usa la misma fórmula que el motor real. La única
-                  diferencia es dónde corre: acá todo se calcula en tu navegador,
-                  sin consultar la base.
-                </p>
+                <p>{t("howOutro")}</p>
               </div>
             </details>
           </div>
@@ -1353,7 +1360,7 @@ function SandboxDrawLocal({
       )}
 
       <p className="text-center font-mono text-[10px] uppercase tracking-[0.08em] text-fg-subtle">
-        No toca sorteos reales · hash calculado en tu navegador
+        {t("footerNote")}
       </p>
     </div>
   );
@@ -1374,6 +1381,8 @@ function SandboxDrawRemote({
   /** URL que se imprime en los certificados descargables. */
   verifyUrl?: string;
 }) {
+  const t = useTranslations("Sandbox");
+  const locale = useLocale();
   const supabase = useRef(createClient()).current;
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -1455,7 +1464,7 @@ function SandboxDrawRemote({
       | null;
 
     if (!row?.run_id) {
-      setError("La simulación no pudo crear el compromiso.");
+      setError(t("remoteCommitmentError"));
       return;
     }
 
@@ -1486,7 +1495,7 @@ function SandboxDrawRemote({
       | null;
 
     if (!row?.winning_number) {
-      setError("La simulación no devolvió un ganador.");
+      setError(t("remoteWinnerError"));
       return;
     }
 
@@ -1512,13 +1521,15 @@ function SandboxDrawRemote({
   const visibleNumbers = Math.min(activeNumbers, VISIBLE_NUMBERS);
 
   function prizeLabel(position: number): string {
-    return position === 1 ? "1.er premio" : `${position}º premio`;
+    return position === 1
+      ? t("prizeLabelFirst")
+      : t("prizeLabelN", { position });
   }
 
   return (
     <div className="space-y-5">
       <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
-        <p className="text-sm font-semibold">Escenario de la simulación</p>
+        <p className="text-sm font-semibold">{t("remoteScenarioTitle")}</p>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Números */}
@@ -1527,7 +1538,9 @@ function SandboxDrawRemote({
               htmlFor="sandbox-numbers"
               className="text-xs font-medium text-muted-foreground"
             >
-              Cantidad de números (1 a 10.000)
+              {t("remoteNumberCountLabel", {
+                max: MAX_NUMBERS.toLocaleString(locale),
+              })}
             </label>
             <Input
               id="sandbox-numbers"
@@ -1556,7 +1569,7 @@ function SandboxDrawRemote({
                       : "border-hairline text-muted-foreground hover:text-fg",
                   )}
                 >
-                  {preset.toLocaleString("es-AR")}
+                  {preset.toLocaleString(locale)}
                 </button>
               ))}
             </div>
@@ -1568,14 +1581,16 @@ function SandboxDrawRemote({
               htmlFor="sandbox-prizes"
               className="text-xs font-medium text-muted-foreground"
             >
-              Cantidad de premios (1 a 50, sin repetir ganador)
+              {t("remotePrizeCountLabel", {
+                max: MAX_PRIZES.toLocaleString(locale),
+              })}
             </label>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Un premio menos"
+                aria-label={t("prizeRemoveAria")}
                 disabled={phase !== "idle" || prizeCount <= 1}
                 onClick={() => setPrizeCount((current) => Math.max(1, current - 1))}
               >
@@ -1598,7 +1613,7 @@ function SandboxDrawRemote({
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Un premio más"
+                aria-label={t("prizeAddAria")}
                 disabled={
                   phase !== "idle" ||
                   prizeCount >= Math.min(MAX_PRIZES, safeNumbers)
@@ -1632,15 +1647,18 @@ function SandboxDrawRemote({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Escenario aislado: {activeNumbers.toLocaleString("es-AR")} números y{" "}
-          {activePrizes} premio{activePrizes === 1 ? "" : "s"}. No toca sorteos
-          reales ni números en venta.
+          {t("remoteIsolatedScenario", {
+            numbers: activeNumbers,
+            prizes: activePrizes,
+          })}
         </p>
 
         {visibleNumbers < activeNumbers && (
           <p className="text-xs text-muted-foreground">
-            Se muestran los primeros {VISIBLE_NUMBERS} números de{" "}
-            {activeNumbers.toLocaleString("es-AR")}.
+            {t("remoteVisibleNote", {
+              visible: VISIBLE_NUMBERS.toLocaleString(locale),
+              total: activeNumbers.toLocaleString(locale),
+            })}
           </p>
         )}
 
@@ -1671,7 +1689,7 @@ function SandboxDrawRemote({
       <div className="relative rounded-2xl border border-white/10 bg-ink p-6 text-center text-white">
         <div className="pointer-events-none absolute inset-0 blueprint-grid opacity-20" />
         <p className="relative text-xs uppercase tracking-[0.3em] text-brand-accent">
-          Simulador de sorteo
+          {t("simulatorTitle")}
         </p>
         <p className="relative mt-3 font-mono text-5xl font-black tabular-nums sm:text-6xl">
           {display != null ? String(display).padStart(4, "0") : "----"}
@@ -1680,25 +1698,24 @@ function SandboxDrawRemote({
           {phase === "idle" && (
             <Button onClick={() => void publishCommitment()} disabled={busy}>
               <Lock className="mr-2 h-4 w-4" />
-              {busy ? "Publicando…" : "1. Publicar compromiso"}
+              {busy ? t("publishing") : t("publishCommitment")}
             </Button>
           )}
           {phase === "committed" && (
             <Button onClick={() => void executeDraw()} disabled={busy}>
               <Play className="mr-2 h-4 w-4" />
-              {busy ? "Sorteando…" : "2. Ejecutar sorteo"}
+              {busy ? t("drawing") : t("executeDraw")}
             </Button>
           )}
           {phase === "done" && (
             <>
               <p className="flex items-center gap-2 rounded-md bg-white/10 px-3 py-1.5 text-sm">
                 <Trophy className="h-4 w-4 text-brand-accent" />
-                {activePrizes} premio{activePrizes === 1 ? "" : "s"} sorteado
-                {activePrizes === 1 ? "" : "s"}
+                {t("prizesDrawn", { count: activePrizes })}
               </p>
               <Button variant="secondary" onClick={reset}>
                 <RotateCcw className="mr-2 h-4 w-4" />
-                Otra simulación
+                {t("anotherSimulation")}
               </Button>
             </>
           )}
@@ -1714,15 +1731,13 @@ function SandboxDrawRemote({
         <div className="space-y-2 rounded-xl border border-brand-500/30 bg-brand-500/5 p-5">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <KeyRound className="h-4 w-4 text-brand-800 dark:text-brand-300" />
-            Paso 1 completado: compromiso publicado
+            {t("remoteCommitmentDoneTitle")}
           </p>
           <p className="text-xs text-muted-foreground">
-            La semilla está guardada y nadie la ve todavía. El hash ya quedó
-            fijo para todos los premios: cuando se ejecute, cualquier cambio en
-            la semilla o en los números haría que los hashes no coincidan.
+            {t("remoteCommitmentDoneText")}
           </p>
           <div>
-            <p className="text-xs font-medium">Compromiso (hash de la semilla)</p>
+            <p className="text-xs font-medium">{t("commitmentHashLabel")}</p>
             <code className="mt-1 block break-all rounded-md bg-muted/60 p-3 font-mono text-xs">
               {commitment.commitment}
             </code>
@@ -1734,11 +1749,11 @@ function SandboxDrawRemote({
         <div className="space-y-4 rounded-xl border p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold">
-              Resultado de la simulación
+              {t("resultTitle")}
             </h2>
             <span className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="h-4 w-4" />
-              Semilla revelada y verificable
+              {t("seedRevealedVerifiable")}
             </span>
           </div>
 
@@ -1765,11 +1780,13 @@ function SandboxDrawRemote({
 
           <dl className="grid gap-3 text-xs sm:grid-cols-2">
             <div>
-              <dt className="text-muted-foreground">Compromiso</dt>
+              <dt className="text-muted-foreground">{t("commitmentLabel")}</dt>
               <dd className="break-all font-mono">{result.commitment}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Semilla revelada</dt>
+              <dt className="text-muted-foreground">
+                {t("seedRevealedLabel")}
+              </dt>
               <dd className="break-all font-mono">{result.seed}</dd>
             </div>
             <div>
@@ -1778,23 +1795,20 @@ function SandboxDrawRemote({
             </div>
             <div>
               <dt className="text-muted-foreground">
-                result_hash (1.er premio)
+                {t("resultHashFirstPrize")}
               </dt>
               <dd className="break-all font-mono">{result.result_hash}</dd>
             </div>
             <div className="sm:col-span-2">
               <dt className="text-muted-foreground">
-                results_hash (todos los premios)
+                {t("resultsHashAllPrizes")}
               </dt>
               <dd className="break-all font-mono">{result.results_hash}</dd>
             </div>
           </dl>
 
           <p className="text-xs text-muted-foreground">
-            Fórmula: premio 1 con la misma selección del motor real; premios
-            siguientes con SHA-256 sobre los números restantes (sin repetir
-            ganador). Cada premio guarda su hash y el conjunto tiene un
-            results_hash.
+            {t("remoteFormula")}
           </p>
 
           <MultiPrizeVerifier
@@ -1808,7 +1822,7 @@ function SandboxDrawRemote({
           />
 
           <div className="space-y-3">
-            <p className="text-sm font-semibold">Certificados por premio</p>
+            <p className="text-sm font-semibold">{t("certificatesTitle")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {result.winners.map((winner) => (
                 <div
@@ -1824,11 +1838,13 @@ function SandboxDrawRemote({
                     </p>
                   </div>
                   <WinnerCertificate
-                    raffleTitle={`Simulación de ${result.numbers_count} números`}
+                    raffleTitle={t("certificateRaffleTitle", {
+                      count: result.numbers_count,
+                    })}
                     prizeLabel={prizeLabel(winner.position)}
-                    winnerName="Participante simulado"
+                    winnerName={t("simulatedParticipant")}
                     winnerNumber={winner.number}
-                    drawnAt={new Date().toLocaleString("es-AR")}
+                    drawnAt={new Date().toLocaleString(locale)}
                     verificationHash={winner.hash}
                     verifyUrl={verifyUrl}
                   />

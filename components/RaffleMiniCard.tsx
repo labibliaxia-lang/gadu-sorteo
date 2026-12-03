@@ -18,7 +18,7 @@ export function RaffleMiniCard({ raffle }: { raffle: Raffle }) {
   return (
     <LocaleLink
       href={`/sorteos/${raffle.id}`}
-      className="group flex gap-3 rounded-xl border border-hairline bg-panel-1 p-3 transition-colors hover:border-hairline-strong"
+      className="group flex min-w-0 w-full gap-3 overflow-hidden rounded-xl border border-hairline bg-panel-1 p-3 transition-colors hover:border-hairline-strong"
     >
       <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-hairline bg-panel-2">
         {raffle.cover_image_url ? (

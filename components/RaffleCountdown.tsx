@@ -40,7 +40,7 @@ export function RaffleCountdown({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 font-mono text-[11px] text-fg-subtle",
+          "inline-flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] text-fg-subtle",
           className,
         )}
       >
@@ -57,7 +57,7 @@ export function RaffleCountdown({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-500",
+          "inline-flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] text-amber-500",
           className,
         )}
       >
@@ -70,7 +70,7 @@ export function RaffleCountdown({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono text-[11px]",
+        "inline-flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px]",
         compact ? "text-fg-subtle" : "text-fg",
         className,
       )}

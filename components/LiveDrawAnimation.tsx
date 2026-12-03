@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ExternalLink, Play, Trophy, Volume2, VolumeX } from "lucide-react";
 
 import { drawWinner } from "@/app/[locale]/admin/sorteos/[id]/actions";
+import { Link } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -492,9 +493,9 @@ const CEREMONIA_CSS = `
   }
 `;
 
-function nombreCorto(fullName: string | null): string {
+function nombreCorto(fullName: string | null, fallback: string): string {
   const partes = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return "Participante";
+  if (partes.length === 0) return fallback;
   if (partes.length === 1) return partes[0];
   return `${partes[0]} ${partes[partes.length - 1][0]}.`;
 }
@@ -507,6 +508,8 @@ function nombreCorto(fullName: string | null): string {
 function generarGanadoresDemo(
   sampleNumbers: number[],
   prizeNames: string[],
+  fallbackParticipant: string,
+  fallbackPrizeTitle: (position: number) => string,
 ): LiveWinner[] {
   const pool = [...new Set(sampleNumbers)].filter(
     (number) => Number.isFinite(number) && number > 0,
@@ -522,8 +525,8 @@ function generarGanadoresDemo(
   return Array.from({ length: total }, (_, index) => ({
     position: index + 1,
     number: pool[index],
-    name: "Participante simulado",
-    prizeTitle: prizeNames[index]?.trim() || `Premio ${index + 1}`,
+    name: fallbackParticipant,
+    prizeTitle: prizeNames[index]?.trim() || fallbackPrizeTitle(index + 1),
   }));
 }
 
@@ -552,6 +555,7 @@ export function LiveDrawAnimation({
   simulatedWinners = [],
   demoPrizeNames = [],
 }: LiveDrawAnimationProps) {
+  const t = useTranslations("LiveDraw");
   const supabase = useRef(createClient()).current;
   const animated = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -604,8 +608,13 @@ export function LiveDrawAnimation({
     () =>
       simulatedWinners.length > 0
         ? simulatedWinners
-        : generarGanadoresDemo(sampleNumbers, demoPrizeNames),
-    [simulatedWinners, sampleNumbers, demoPrizeNames],
+        : generarGanadoresDemo(
+            sampleNumbers,
+            demoPrizeNames,
+            t("simulatedParticipant"),
+            (position) => t("prizeFallback", { position }),
+          ),
+    [simulatedWinners, sampleNumbers, demoPrizeNames, t],
   );
 
   /** Crea o reanuda el AudioContext: siempre después de un gesto del usuario. */
@@ -945,7 +954,7 @@ export function LiveDrawAnimation({
       const resultado = await drawWinner(raffleId);
 
       if (!resultado.ok) {
-        setError(resultado.error);
+        setError(t("errorStartDraw"));
         return;
       }
 
@@ -957,12 +966,12 @@ export function LiveDrawAnimation({
 
       const number = Number(resultado.winningNumber ?? 0);
       if (!number) {
-        setError("El sorteo se ejecutó pero no se pudo leer el ganador.");
+        setError(t("errorNoWinner"));
         return;
       }
       runSingle(number);
     } catch {
-      setError("No se pudo ejecutar el sorteo. Probá de nuevo.");
+      setError(t("errorStartDraw"));
     } finally {
       setBusy(false);
     }
@@ -971,11 +980,12 @@ export function LiveDrawAnimation({
   const numberLabel =
     display != null ? String(display).padStart(4, "0") : "----";
   const enJuego = currentPrize
-    ? currentPrize.prizeTitle ?? `Premio ${currentPrize.position}`
+    ? currentPrize.prizeTitle ??
+      t("prizeFallback", { position: currentPrize.position })
     : null;
 
   return (
-    <div className="ceremonia-stage relative isolate space-y-5">
+    <div className="ceremonia-stage relative isolate space-y-5 overflow-x-clip">
       {/* dangerouslySetInnerHTML evita que React compare el texto del CSS
           entre servidor y cliente: el SSR escapaba las comillas y la
           hidratación se rompía con "Text content did not match". */}
@@ -1006,17 +1016,17 @@ export function LiveDrawAnimation({
           <div className="flex items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-fg-subtle">
               {phase === "done"
-                ? "Sorteo finalizado"
+                ? t("statusFinished")
                 : phase === "countdown"
-                  ? "Comenzando"
-                  : "Sorteo en vivo"}
+                  ? t("statusStarting")
+                  : t("statusLive")}
             </span>
             <button
               type="button"
               onClick={alternarSonido}
-              aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+              aria-label={muted ? t("soundOn") : t("soundOff")}
               aria-pressed={muted}
-              title={muted ? "Activar sonido" : "Silenciar sonido"}
+              title={muted ? t("soundOn") : t("soundOff")}
               className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-panel-2 text-fg-subtle transition-colors hover:border-hairline-strong hover:text-fg"
             >
               {muted ? (
@@ -1030,12 +1040,12 @@ export function LiveDrawAnimation({
 
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-accent">
           {phase === "done"
-            ? "Resultado final"
+            ? t("resultFinal")
             : phase === "countdown"
-              ? "Preparando el sorteo"
+              ? t("preparingDraw")
               : enJuego
-                ? `Sorteando · ${enJuego}`
-                : "Sorteo en vivo"}
+                ? t("drawingPrize", { prize: enJuego })
+                : t("statusLive")}
         </p>
 
         <div className="relative mx-auto mt-4 flex h-[7.5rem] items-center justify-center sm:h-[10rem]">
@@ -1048,7 +1058,7 @@ export function LiveDrawAnimation({
                 {countdown}
               </span>
               <span className="mt-3 font-mono text-[10px] uppercase tracking-[0.24em] text-fg-subtle">
-                El sorteo comienza
+                {t("countdownLabel")}
               </span>
             </div>
           ) : (
@@ -1093,30 +1103,29 @@ export function LiveDrawAnimation({
           <div className="mt-4 space-y-1">
             <p className="flex items-center justify-center gap-2 text-lg font-semibold">
               <Trophy className="h-5 w-5 text-brand-accent" />
-              {podium.length > 1 ? "Ganadores confirmados" : "Número ganador"}
+              {podium.length > 1 ? t("winnersConfirmed") : t("winningNumber")}
             </p>
             <p className="text-[13px] text-fg-subtle">
-              {soldCount} números vendidos participaron.
+              {t("soldParticipated", { count: soldCount })}
             </p>
           </div>
         ) : phase === "spinning" ? (
           <p className="mt-4 text-[13px] text-fg-subtle">
             {revealed
-              ? "Número revelado. Preparando el siguiente premio…"
+              ? t("spinningRevealed")
               : holding
-                ? "El número está por salir…"
+                ? t("spinningHolding")
                 : slowPhase
-                  ? "Últimos números: la ruleta está frenando…"
-                  : "Mezclando los números vendidos…"}
+                  ? t("spinningSlow")
+                  : t("spinningMixing")}
           </p>
         ) : phase === "countdown" ? (
           <p className="mt-4 text-[13px] text-fg-subtle">
-            Luces encendidas: la ceremonia arranca en instantes.
+            {t("countdownHint")}
           </p>
         ) : (
           <p className="mt-4 text-[13px] text-fg-subtle">
-            {soldCount} número{soldCount === 1 ? "" : "s"} vendido
-            {soldCount === 1 ? "" : "s"} en juego.
+            {t("soldInPlay", { count: soldCount })}
           </p>
         )}
 
@@ -1131,32 +1140,32 @@ export function LiveDrawAnimation({
               }}
             >
               <Play className="mr-2 h-5 w-5" />
-              Iniciar Simulación
+              {t("startSimulation")}
             </Button>
           )}
 
           {!isDemo && phase === "idle" && canDraw && hasCommitment && soldCount > 0 && (
             <Button size="lg" onClick={() => void startDraw()} disabled={busy}>
               <Play className="mr-2 h-5 w-5" />
-              {busy ? "Iniciando…" : "Iniciar sorteo"}
+              {busy ? t("starting") : t("startDraw")}
             </Button>
           )}
 
           {phase === "idle" && canDraw && !hasCommitment && (
             <p className="text-[13px] text-brand-accent">
-              Falta publicar el compromiso del sorteo antes de sortear.
+              {t("missingCommitment")}
             </p>
           )}
 
           {phase === "idle" && canDraw && hasCommitment && soldCount === 0 && (
             <p className="text-[13px] text-brand-accent">
-              Necesitás al menos un número vendido para sortear.
+              {t("needSoldNumber")}
             </p>
           )}
 
           {!isDemo && phase === "idle" && !canDraw && (
             <p className="text-[13px] text-fg-subtle">
-              Esperando que el organizador inicie el sorteo.
+              {t("waitingOrganizer")}
             </p>
           )}
 
@@ -1164,7 +1173,7 @@ export function LiveDrawAnimation({
             (isDemo ? (
               <Button variant="secondary" size="lg" onClick={reiniciarDemo}>
                 <Play className="mr-2 h-4 w-4" />
-                Repetir simulación
+                {t("repeatSimulation")}
               </Button>
             ) : (
               <>
@@ -1173,13 +1182,13 @@ export function LiveDrawAnimation({
                   className={buttonVariants({ variant: "default" })}
                 >
                   <Trophy className="mr-2 h-4 w-4" />
-                  Ver Resultados Oficiales
+                  {t("officialResults")}
                 </Link>
                 <Link
                   href={`/sorteos/${raffleId}/verificar`}
                   className={buttonVariants({ variant: "secondary" })}
                 >
-                  Ver verificación y certificado
+                  {t("verifyCertificate")}
                   <ExternalLink className="ml-2 h-4 w-4" />
                 </Link>
               </>
@@ -1198,10 +1207,10 @@ export function LiveDrawAnimation({
         <div className="relative overflow-hidden rounded-xl border border-hairline bg-panel-1/60 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand-accent">
-              {phase === "done" ? "Podio final" : "Podio en vivo"}
+              {phase === "done" ? t("podiumFinal") : t("podiumLive")}
             </p>
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fg-subtle">
-              {podium.length} {podium.length === 1 ? "premio" : "premios"}
+              {t("prizesCount", { count: podium.length })}
             </span>
           </div>
           <ul className="mt-4 space-y-2">
@@ -1229,11 +1238,11 @@ export function LiveDrawAnimation({
                       : "bg-brand-accent/15 text-brand-accent";
 
                 const etiqueta = primero
-                  ? "Oro"
+                  ? t("medalGold")
                   : segundo
-                    ? "Plata"
+                    ? t("medalSilver")
                     : tercero
-                      ? "Bronce"
+                      ? t("medalBronze")
                       : null;
 
                 return (
@@ -1260,7 +1269,9 @@ export function LiveDrawAnimation({
                             }`}
                           >
                             {ganador.prizeTitle ??
-                              `Premio ${ganador.position}`}
+                              t("prizeFallback", {
+                                position: ganador.position,
+                              })}
                           </span>
                           {etiqueta && (
                             <span
@@ -1273,7 +1284,10 @@ export function LiveDrawAnimation({
                           )}
                         </span>
                         <span className="mt-0.5 block text-[12px] text-fg-subtle">
-                          {nombreCorto(ganador.name)}
+                          {nombreCorto(
+                            ganador.name,
+                            t("participantFallback"),
+                          )}
                         </span>
                       </span>
                     </span>
@@ -1288,7 +1302,9 @@ export function LiveDrawAnimation({
                           aria-hidden="true"
                         />
                       )}
-                      Nº {String(ganador.number).padStart(4, "0")}
+                      {t("numberShort", {
+                        number: String(ganador.number).padStart(4, "0"),
+                      })}
                     </span>
                   </li>
                 );
@@ -1298,9 +1314,7 @@ export function LiveDrawAnimation({
       )}
 
       <p className="text-center text-xs text-muted-foreground">
-        {isDemo
-          ? "Demo educativa: la ceremonia usa solo los números vendidos y los premios de tu escenario. No toca sorteos reales."
-          : "Los ganadores se calculan en la base con la semilla comprometida antes del sorteo. La animación solo los muestra: no los elige."}
+        {isDemo ? t("demoNote") : t("verifiableNote")}
       </p>
     </div>
   );

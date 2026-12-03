@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Ticket } from "lucide-react";
 
 import {
@@ -21,6 +22,7 @@ export function RaffleLanding({
   blocks: LandingBlock[];
   showCta: boolean;
 }) {
+  const t = useTranslations("RaffleLanding");
   const [gridVisible, setGridVisible] = useState(false);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export function RaffleLanding({
             <figure key={block.id} className="space-y-2">
               <Image
                 src={block.url}
-                alt={block.alt || "Imagen del sorteo"}
+                alt={block.alt || t("imageAlt")}
                 width={1200}
                 height={675}
                 sizes="(max-width: 768px) 100vw, 768px"
@@ -94,7 +96,7 @@ export function RaffleLanding({
             {embed ? (
               <iframe
                 src={embed}
-                title="Video del sorteo"
+                title={t("videoTitle")}
                 className="aspect-video w-full"
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -102,7 +104,7 @@ export function RaffleLanding({
               />
             ) : (
               <p className="p-4 text-sm text-muted-foreground">
-                El video no está disponible.
+                {t("videoUnavailable")}
               </p>
             )}
           </div>
@@ -116,7 +118,7 @@ export function RaffleLanding({
           className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-card transition-colors hover:bg-primary-hover lg:bottom-6"
         >
           <Ticket className="h-4 w-4" />
-          Participar y elegir mis números
+          {t("cta")}
         </button>
       )}
     </section>

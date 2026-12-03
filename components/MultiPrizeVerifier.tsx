@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Loader2, ShieldCheck, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,10 +13,6 @@ import {
 interface Check {
   label: string;
   ok: boolean;
-}
-
-function prizeLabel(position: number): string {
-  return position === 1 ? "1.er premio" : `${position}º premio`;
 }
 
 /**
@@ -39,6 +36,7 @@ export function MultiPrizeVerifier({
   winners: MultiPrizeWinner[];
   resultsHash: string;
 }) {
+  const t = useTranslations("Verifier");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checks, setChecks] = useState<Check[] | null>(null);
@@ -72,29 +70,29 @@ export function MultiPrizeVerifier({
 
       setChecks([
         {
-          label: "La semilla coincide con el compromiso publicado",
+          label: t("seed"),
           ok: computed.commitment === commitment,
         },
         {
-          label: "El listado coincide con numbers_hash",
+          label: t("numbersHash"),
           ok: computed.numbersHash === numbersHash,
         },
         {
-          label: "Los ganadores y sus hashes coinciden uno por uno",
+          label: t("winnersHash"),
           ok: [...prizeMatches.values()].every(Boolean),
         },
         {
-          label: "El results_hash combinado coincide",
+          label: t("resultsHash"),
           ok: computed.resultsHash === resultsHash,
         },
         {
-          label: "No hay ganadores repetidos",
+          label: t("noDuplicates"),
           ok: new Set(winners.map((winner) => winner.number)).size === winners.length,
         },
       ]);
     } catch {
       setError(
-        "No se pudo verificar en este navegador. Probá desde una conexión segura (https).",
+        t("error"),
       );
     } finally {
       setBusy(false);
@@ -108,11 +106,10 @@ export function MultiPrizeVerifier({
       <div>
         <h3 className="flex items-center gap-2 font-semibold">
           <ShieldCheck className="h-4 w-4 text-brand-600" />
-          Verificador de todos los premios
+          {t("heading")}
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Recalcula en tu navegador la semilla, el listado, el ganador y el hash
-          de cada premio, más el results_hash combinado.
+          {t("description")}
         </p>
       </div>
 
@@ -127,22 +124,22 @@ export function MultiPrizeVerifier({
             >
               <div className="min-w-0">
                 <p className="text-xs font-semibold">
-                  {prizeLabel(winner.position)}
+                  {winner.position === 1 ? t("prizeFirst") : t("prizeOther", { position: winner.position })}
                 </p>
                 <p className="font-mono text-sm">
-                  Nº {String(winner.number).padStart(4, "0")}
+                  {t("number", { number: String(winner.number).padStart(4, "0") })}
                 </p>
               </div>
               {checked &&
                 (ok ? (
                   <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="h-4 w-4" />
-                    Coincide
+                    {t("match")}
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-xs text-destructive">
                     <XCircle className="h-4 w-4" />
-                    No coincide
+                    {t("noMatch")}
                   </span>
                 ))}
             </li>
@@ -159,7 +156,7 @@ export function MultiPrizeVerifier({
           disabled={busy}
         >
           {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-          {busy ? "Verificando…" : `Verificar los ${winners.length} premio(s)`}
+          {busy ? t("verifying") : t("verify", { count: winners.length })}
         </Button>
         {checks && (
           <span
@@ -170,8 +167,8 @@ export function MultiPrizeVerifier({
             }
           >
             {allOk
-              ? "✓ Todos los premios coinciden"
-              : "✗ Algún premio no coincide"}
+              ? t("allOk")
+              : t("someFail")}
           </span>
         )}
       </div>
