@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Check, Copy, Loader2, MessageCircle } from "lucide-react";
 
 import { markRefundPaid } from "@/app/[locale]/admin/sorteos/[id]/actions";
@@ -27,6 +28,8 @@ export function RefundRow({
   confirmed: boolean;
   token: string;
 }) {
+  const t = useTranslations("SuperRefunds");
+  const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [origin, setOrigin] = useState("");
@@ -46,16 +49,12 @@ export function RefundRow({
       setCopiado(true);
       window.setTimeout(() => setCopiado(false), 2000);
     } catch {
-      setError("No se pudo copiar: usá el botón de WhatsApp o copiá el enlace a mano.");
+      setError(t("copyError"));
     }
   }
 
   function marcarPagada() {
-    if (
-      !window.confirm(
-        "¿Marcar esta devolución como pagada? Hacelo solo si ya le devolviste el dinero.",
-      )
-    ) {
+    if (!window.confirm(t("confirmPaid"))) {
       return;
     }
 
@@ -63,7 +62,7 @@ export function RefundRow({
     startTransition(async () => {
       const res = await markRefundPaid(refundId);
       if (!res.ok) {
-        setError(res.error ?? "No se pudo marcar como pagada.");
+        setError(t("error.generic"));
         return;
       }
       router.refresh();
@@ -71,7 +70,7 @@ export function RefundRow({
   }
 
   const mensaje = encodeURIComponent(
-    `Hola ${nombre}, te devolvimos el dinero de la compra. Confirmá que la recibiste acá: ${link}`,
+    t("whatsappMessage", { name: nombre, link }),
   );
 
   return (
@@ -79,9 +78,9 @@ export function RefundRow({
       <div>
         <p className="font-medium">{nombre}</p>
         <p className="text-xs text-muted-foreground">
-          {formatPrice(amount)} ·{" "}
-          {status === "paid" ? "pagada" : "pendiente de pago"}
-          {confirmed ? " · el comprador avisó que la recibió" : ""}
+          {formatPrice(amount, locale)} ·{" "}
+          {status === "paid" ? t("paid") : t("pending")}
+          {confirmed ? ` · ${t("receivedNote")}` : ""}
         </p>
         {error && <p className="mt-1 text-[11px] text-destructive">{error}</p>}
       </div>
@@ -93,7 +92,7 @@ export function RefundRow({
           ) : (
             <Copy className="mr-1.5 h-4 w-4" />
           )}
-          {copiado ? "Copiado" : "Copiar enlace"}
+          {copiado ? t("copied") : t("copyLink")}
         </Button>
 
         <a
@@ -109,7 +108,7 @@ export function RefundRow({
         {status !== "paid" && (
           <Button size="sm" onClick={marcarPagada} disabled={pending}>
             {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-            Marcar pagada
+            {t("markPaid")}
           </Button>
         )}
       </div>

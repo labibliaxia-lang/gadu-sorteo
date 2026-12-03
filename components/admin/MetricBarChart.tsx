@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Coins, Users, type LucideIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
@@ -21,27 +22,26 @@ export interface MetricBarPoint {
   value: number;
 }
 
-const nf = new Intl.NumberFormat("es-AR");
+const INTL_LOCALES: Record<string, string> = {
+  es: "es-AR",
+  en: "en-US",
+  pt: "pt-BR",
+};
 
-function shortDay(day: string): string {
+function shortDay(day: string, locale: string): string {
   const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(day);
-  return match ? `${match[2]}/${match[1]}` : day;
+  if (!match) return day;
+  return locale === "en"
+    ? `${match[2]}/${match[3]}`
+    : `${match[3]}/${match[2]}`;
 }
 
-function longDay(day: string): string {
+function longDay(day: string, locale: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : day;
-}
-
-/** Eje de pesos: compacto para que no coma ancho en mobile. */
-function compactArs(value: number): string {
-  if (value >= 1_000_000) {
-    return `$${(value / 1_000_000).toLocaleString("es-AR", {
-      maximumFractionDigits: 1,
-    })}M`;
-  }
-  if (value >= 1_000) return `$${Math.round(value / 1_000)}k`;
-  return `$${Math.round(value)}`;
+  if (!match) return day;
+  return locale === "en"
+    ? `${match[2]}/${match[3]}/${match[1]}`
+    : `${match[3]}/${match[2]}/${match[1]}`;
 }
 
 type Tone = "gold" | "amber";
@@ -92,8 +92,12 @@ export function MetricBarChart({
   valueType,
   empty,
 }: Props) {
+  const t = useTranslations("SuperCharts");
+  const locale = useLocale();
+  const intlLocale = INTL_LOCALES[locale] ?? locale;
   const { resolvedTheme } = useTheme();
   const color = resolvedTheme === "light" ? TONES[tone].light : TONES[tone].dark;
+  const nf = new Intl.NumberFormat(intlLocale);
 
   const total = data.reduce((sum, point) => sum + (Number(point.value) || 0), 0);
 
@@ -107,18 +111,31 @@ export function MetricBarChart({
     );
   }
 
+  /** Eje de pesos: compacto para que no coma ancho en mobile. */
+  function compactArs(value: number): string {
+    if (value >= 1_000_000) {
+      return `$${(value / 1_000_000).toLocaleString(intlLocale, {
+        maximumFractionDigits: 1,
+      })}M`;
+    }
+    if (value >= 1_000) return `$${Math.round(value / 1_000)}k`;
+    return `$${Math.round(value)}`;
+  }
+
   const formatValue =
     valueType === "ars"
-      ? (value: number) => formatPrice(value)
+      ? (value: number) => formatPrice(value, locale)
       : (value: number) => nf.format(value);
   const formatAxis =
     valueType === "ars"
       ? (value: number) => compactArs(value)
       : (value: number) => nf.format(value);
 
-  const summary = `${label}: ${formatValue(total)} en los últimos ${
-    data.length
-  } días.`;
+  const summary = t("metricSummary", {
+    label,
+    value: formatValue(total),
+    days: data.length,
+  });
 
   return (
     <div
@@ -139,7 +156,7 @@ export function MetricBarChart({
           />
           <XAxis
             dataKey="day"
-            tickFormatter={shortDay}
+            tickFormatter={(value) => shortDay(String(value), locale)}
             tick={{ fontSize: 11, fill: "var(--fg-subtle)" }}
             tickLine={false}
             axisLine={{ stroke: "var(--hairline)" }}
@@ -165,7 +182,7 @@ export function MetricBarChart({
             }}
             labelStyle={{ color: "var(--fg-muted)", marginBottom: 4 }}
             itemStyle={{ color: "var(--fg)" }}
-            labelFormatter={(value) => longDay(String(value))}
+            labelFormatter={(value) => longDay(String(value), locale)}
             formatter={(value) => [formatValue(Number(value) || 0), label]}
           />
           <Bar

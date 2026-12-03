@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, ExternalLink } from "lucide-react";
 
+import { Link } from "@/src/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -24,13 +25,16 @@ export function CopyLandingLink({
   showOpen?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("CopyLanding");
+  const locale = useLocale();
   const path = `/sorteos/${raffleId}`;
+  const publicPath = `${locale === "es" ? "" : `/${locale}`}${path}`;
   const [url, setUrl] = useState(path);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setUrl(`${window.location.origin}${path}`);
-  }, [path]);
+    setUrl(`${window.location.origin}${publicPath}`);
+  }, [publicPath]);
 
   async function copy() {
     try {
@@ -52,14 +56,14 @@ export function CopyLandingLink({
         variant="outline"
         size="sm"
         onClick={copy}
-        aria-label="Copiar enlace de la landing"
+        aria-label={t("copyAria")}
       >
         {copied ? (
           <Check className="mr-1.5 h-4 w-4 text-emerald-500" />
         ) : (
           <Copy className="mr-1.5 h-4 w-4" />
         )}
-        {copied ? "¡Copiado!" : "Copiar enlace"}
+        {copied ? t("copied") : t("copy")}
       </Button>
       {showOpen && (
         <Link
@@ -69,7 +73,7 @@ export function CopyLandingLink({
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <ExternalLink className="mr-1.5 h-4 w-4" />
-          Ver landing
+          {t("view")}
         </Link>
       )}
     </div>

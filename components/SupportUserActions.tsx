@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Ban, Loader2, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export function SupportUserActions({
   isBanned: boolean;
   email: string | null;
 }) {
+  const t = useTranslations("SuperSupport");
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,7 +35,7 @@ export function SupportUserActions({
     setBusy(false);
 
     if (!result.ok) {
-      setMessage(result.error ?? "No se pudo completar la acción.");
+      setMessage(t("error.generic"));
       return;
     }
 
@@ -48,7 +50,11 @@ export function SupportUserActions({
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (!window.confirm(`¿Levantar la suspensión de ${email ?? "esta cuenta"}?`)) {
+            if (
+              !window.confirm(
+                t("confirmUnban", { email: email ?? t("thisAccount") }),
+              )
+            ) {
               return;
             }
             void run(() => unbanUser(userId));
@@ -59,7 +65,7 @@ export function SupportUserActions({
           ) : (
             <RotateCcw className="mr-1.5 h-4 w-4" />
           )}
-          Levantar suspensión
+          {t("unban")}
         </Button>
         {message && <p className="text-xs text-destructive">{message}</p>}
       </div>
@@ -72,22 +78,22 @@ export function SupportUserActions({
         <Input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder="Motivo de la suspensión"
+          placeholder={t("reasonPlaceholder")}
           maxLength={300}
           className="max-w-sm"
-          aria-label="Motivo de la suspensión"
+          aria-label={t("reasonAria")}
         />
         <Button
           variant="destructive"
           disabled={busy}
           onClick={() => {
             if (reason.trim().length < 3) {
-              setMessage("Escribí un motivo (mínimo 3 caracteres).");
+              setMessage(t("error.reasonTooShort"));
               return;
             }
             if (
               !window.confirm(
-                `¿Suspender la cuenta de ${email ?? "este usuario"}? No va a poder iniciar sesión ni reservar números.`,
+                t("confirmBan", { email: email ?? t("thisUser") }),
               )
             ) {
               return;
@@ -100,7 +106,7 @@ export function SupportUserActions({
           ) : (
             <Ban className="mr-1.5 h-4 w-4" />
           )}
-          Suspender cuenta
+          {t("suspend")}
         </Button>
       </div>
       {message && <p className="text-xs text-destructive">{message}</p>}

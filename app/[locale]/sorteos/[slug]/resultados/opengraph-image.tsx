@@ -1,16 +1,19 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
+
+import type { Locale } from "@/src/i18n/routing";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverColumna } from "@/lib/raffle-slug";
 
 export const runtime = "edge";
-export const alt = "Resultados oficiales del sorteo";
+export const alt = "Gadu Sorteos";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-function nombreCorto(fullName: string | null): string {
+function nombreCorto(fullName: string | null, fallback: string): string {
   const partes = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return "un participante";
+  if (partes.length === 0) return fallback;
   if (partes.length === 1) return partes[0];
   return `${partes[0]} ${partes[partes.length - 1][0]}.`;
 }
@@ -18,8 +21,9 @@ function nombreCorto(fullName: string | null): string {
 export default async function OpengraphImage({
   params,
 }: {
-  params: { slug: string };
+  params: { locale: Locale; slug: string };
 }) {
+  const t = await getTranslations({ locale: params.locale, namespace: "OgImage" });
   const admin = createAdminClient();
   const { data: raffle } = await admin
     .from("raffles")
@@ -79,7 +83,7 @@ export default async function OpengraphImage({
               fontWeight: 700,
             }}
           >
-            RESULTADOS OFICIALES
+            {t("resultsOfficial")}
           </div>
         </div>
 
@@ -91,7 +95,7 @@ export default async function OpengraphImage({
           }}
         >
           <div style={{ display: "flex", fontSize: 32, opacity: 0.75 }}>
-            {principal ? "¡Tenemos ganador!" : (raffle?.title ?? "Resultados")}
+            {principal ? t("winner") : (raffle?.title ?? t("results"))}
           </div>
           {principal && (
             <div
@@ -102,19 +106,19 @@ export default async function OpengraphImage({
                 lineHeight: 1.05,
               }}
             >
-              {nombreCorto(principal.nombre)}
+              {nombreCorto(principal.nombre, t("participant"))}
             </div>
           )}
           <div style={{ display: "flex", fontSize: 32, opacity: 0.9 }}>
             {principal
-              ? `ganó «${principal.premio ?? raffle?.title}» con el número ${principal.numero}`
-              : "Resultado verificable"}
+              ? t("won", { title: principal.premio ?? raffle?.title ?? "Gadu Sorteos", number: principal.numero })
+              : t("verified")}
           </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div style={{ fontSize: 26, opacity: 0.7 }}>
-            Podio final · resultado verificable
+            {t("podium")}
           </div>
           <div style={{ fontSize: 26, opacity: 0.7 }}>gadu sorteos</div>
         </div>

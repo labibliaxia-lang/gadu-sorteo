@@ -1,16 +1,19 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
+
+import type { Locale } from "@/src/i18n/routing";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverColumna } from "@/lib/raffle-slug";
 
 export const runtime = "edge";
-export const alt = "Resultado del sorteo en Gadu Sorteos";
+export const alt = "Gadu Sorteos";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-function nombreCorto(fullName: string | null): string {
+function nombreCorto(fullName: string | null, fallback: string): string {
   const partes = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return "un participante";
+  if (partes.length === 0) return fallback;
   if (partes.length === 1) return partes[0];
   return `${partes[0]} ${partes[partes.length - 1][0]}.`;
 }
@@ -23,8 +26,9 @@ function nombreCorto(fullName: string | null): string {
 export default async function OpengraphImage({
   params,
 }: {
-  params: { slug: string };
+  params: { locale: Locale; slug: string };
 }) {
+  const t = await getTranslations({ locale: params.locale, namespace: "OgImage" });
   const admin = createAdminClient();
   const { data: raffle } = await admin
     .from("raffles")
@@ -57,10 +61,10 @@ export default async function OpengraphImage({
             GADU SORTEOS
           </div>
           <div style={{ fontSize: 64, fontWeight: 700, marginTop: 24 }}>
-            {raffle?.title ?? "Sorteo verificable"}
+            {raffle?.title ?? "Gadu Sorteos"}
           </div>
           <div style={{ fontSize: 30, marginTop: 20, opacity: 0.8 }}>
-            Resultado verificable · hash público
+            {t("verified")}
           </div>
         </div>
       ),
@@ -97,25 +101,25 @@ export default async function OpengraphImage({
               fontWeight: 700,
             }}
           >
-            RESULTADO OFICIAL
+            {t("official")}
           </div>
         </div>
 
         <div
           style={{ display: "flex", flexDirection: "column", gap: 12 }}
         >
-          <div style={{ fontSize: 34, opacity: 0.75 }}>¡Tenemos ganador!</div>
+          <div style={{ fontSize: 34, opacity: 0.75 }}>{t("winner")}</div>
           <div style={{ fontSize: 88, fontWeight: 800, lineHeight: 1.05 }}>
-            {nombreCorto(raffle?.winner_name ?? null)}
+            {nombreCorto(raffle?.winner_name ?? null, t("participant"))}
           </div>
           <div style={{ fontSize: 36, opacity: 0.9 }}>
-            ganó «{raffle?.title}» con el número {raffle?.winner_number}
+            {t("won", { title: raffle?.title ?? "Gadu Sorteos", number: raffle?.winner_number ?? "" })}
           </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div style={{ fontSize: 26, opacity: 0.7 }}>
-            Resultado verificable · hash público
+            {t("verified")}
           </div>
           <div style={{ fontSize: 26, opacity: 0.7 }}>gadu sorteos</div>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function FeatureRaffleButton({
   featured: boolean;
   status: string;
 }) {
+  const t = useTranslations("SuperReports");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function FeatureRaffleButton({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.feature"));
       return;
     }
 
@@ -52,17 +54,17 @@ export function FeatureRaffleButton({
         size="sm"
         onClick={toggle}
         disabled={busy || (!featured && !selectable)}
-        title={
-          !featured && !selectable
-            ? "Solo un sorteo activo puede destacarse"
-            : undefined
-        }
+        title={!featured && !selectable ? t("feature.onlyActive") : undefined}
       >
         <Star
           className={featured ? "mr-1.5 h-3.5 w-3.5 fill-current" : "mr-1.5 h-3.5 w-3.5"}
           aria-hidden="true"
         />
-        {busy ? "Guardando…" : featured ? "Quitar destacado" : "Destacar"}
+        {busy
+          ? t("feature.saving")
+          : featured
+            ? t("feature.remove")
+            : t("feature.add")}
       </Button>
       {error && (
         <p className="max-w-[220px] text-xs text-destructive">{error}</p>

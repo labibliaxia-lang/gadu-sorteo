@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/src/i18n/navigation";
 import { publishDrawCommitment } from "@/app/[locale]/admin/sorteos/[id]/actions";
 
 /**
@@ -13,6 +14,7 @@ import { publishDrawCommitment } from "@/app/[locale]/admin/sorteos/[id]/actions
  * lado.
  */
 export function PublishCommitmentButton({ raffleId }: { raffleId: string }) {
+  const t = useTranslations("AdminRaffleActions");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export function PublishCommitmentButton({ raffleId }: { raffleId: string }) {
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("publishError"));
       return;
     }
 
@@ -36,7 +38,7 @@ export function PublishCommitmentButton({ raffleId }: { raffleId: string }) {
   return (
     <div className="space-y-1">
       <Button type="button" size="sm" onClick={publish} disabled={busy}>
-        {busy ? "Publicando…" : "Publicar compromiso"}
+        {busy ? t("publishing") : t("publish")}
       </Button>
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>

@@ -1,14 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Loader2, ShieldAlert } from "lucide-react";
 
 import { cancelAccountDeletion, requestAccountDeletion } from "@/app/perfil/deletion-actions";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
-import { STATUS_LABELS, type DeletionStatus } from "@/lib/account-deletion";
+import { BLOCKER_MESSAGES, type DeletionStatus } from "@/lib/account-deletion";
 
 type Fila = { status: DeletionStatus; requested_at: string };
+
+/** Zona del producto, fija para que el servidor y el navegador coincidan. */
+const AR_TZ = "America/Argentina/Buenos_Aires";
+
+/** Los bloqueos llegan como texto ya armado; se vuelven a mapear a su código. */
+const BLOCKER_CODE_BY_MESSAGE: Record<string, string> = Object.fromEntries(
+  Object.entries(BLOCKER_MESSAGES).map(([code, message]) => [message, code]),
+);
+
+function blockerKey(message: string): string {
+  const code = BLOCKER_CODE_BY_MESSAGE[message];
+  return code ? `blockers.${code}` : "blockers.unknown";
+}
 
 /**
  * Baja de cuenta: pedirla y cancelarla.
@@ -17,6 +31,8 @@ type Fila = { status: DeletionStatus; requested_at: string };
  * intención, y se avisa por qué todavía no se puede.
  */
 export function AccountDeletionPanel() {
+  const t = useTranslations("AccountDeletion");
+  const locale = useLocale();
   const supabase = createClient();
   const [cargando, setCargando] = useState(true);
   const [solicitud, setSolicitud] = useState<Fila | null>(null);
@@ -61,13 +77,13 @@ export function AccountDeletionPanel() {
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
-      setBloqueos(result.blockers ?? []);
+      setError("errors.request");
+      setBloqueos((result.blockers ?? []).map(blockerKey));
       return;
     }
 
     setConfirmando(false);
-    setAviso("Solicitud registrada. Te contactamos para confirmarla.");
+    setAviso("requestDone");
     await cargar();
   }
 
@@ -78,10 +94,10 @@ export function AccountDeletionPanel() {
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError("errors.cancel");
       return;
     }
-    setAviso("La solicitud quedó cancelada.");
+    setAviso("cancelDone");
     await cargar();
   }
 
@@ -92,52 +108,51 @@ export function AccountDeletionPanel() {
       <div className="flex items-start gap-2">
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-fg-subtle" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-2">
-          <h2 className="font-semibold">Baja de cuenta</h2>
+          <h2 className="font-semibold">{t("title")}</h2>
 
           {solicitud ? (
             <>
               <p className="text-sm text-fg-subtle">
-                Tu solicitud está <strong>{STATUS_LABELS[solicitud.status].toLowerCase()}</strong>{" "}
-                desde el{" "}
-                {new Date(solicitud.requested_at).toLocaleDateString("es-AR", {
-                  timeZone: "America/Argentina/Buenos_Aires",
+                {t.rich("pendingSince", {
+                  status: t(`status.${solicitud.status}`),
+                  date: new Date(solicitud.requested_at).toLocaleDateString(
+                    locale,
+                    { timeZone: AR_TZ },
+                  ),
+                  strong: (chunks) => <strong>{chunks}</strong>,
                 })}
-                . Se resuelve en hasta 10 días hábiles.
               </p>
               <Button variant="outline" onClick={() => void cancelar()} disabled={busy}>
                 {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                Cancelar la solicitud
+                {t("cancelRequest")}
               </Button>
             </>
           ) : (
             <>
-              <p className="text-sm text-fg-subtle">
-                Si pedís la baja, eliminamos tus datos personales y tus documentos de
-                identidad. Tus pagos y devoluciones quedan registrados, sin tu nombre,
-                por obligación contable.
-              </p>
+              <p className="text-sm text-fg-subtle">{t("intro")}</p>
 
               {!confirmando ? (
                 <Button variant="outline" onClick={() => setConfirmando(true)}>
-                  Pedir la baja de mi cuenta
+                  {t("request")}
                 </Button>
               ) : (
                 <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
                   <p className="text-sm">
-                    <strong>Esto no se puede deshacer.</strong> ¿Confirmás que querés pedir
-                    la baja?
+                    {t.rich("confirmRich", {
+                      strong: (chunks) => <strong>{chunks}</strong>,
+                    })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button onClick={() => void pedir()} disabled={busy}>
                       {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                      Sí, pedir la baja
+                      {t("confirmYes")}
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => setConfirmando(false)}
                       disabled={busy}
                     >
-                      No, dejarlo
+                      {t("confirmNo")}
                     </Button>
                   </div>
                 </div>
@@ -146,19 +161,19 @@ export function AccountDeletionPanel() {
           )}
 
           {aviso && (
-            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{aviso}</p>
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{t(aviso)}</p>
           )}
 
           {error && (
             <div role="alert" className="space-y-1 rounded-md bg-destructive/10 p-2">
               <p className="flex items-center gap-1.5 text-xs text-destructive">
                 <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                {error}
+                {t(error)}
               </p>
               {bloqueos.length > 0 && (
                 <ul className="ml-4 list-disc text-xs text-destructive">
                   {bloqueos.map((m) => (
-                    <li key={m}>{m}</li>
+                    <li key={m}>{t(m)}</li>
                   ))}
                 </ul>
               )}

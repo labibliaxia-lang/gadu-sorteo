@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Lock } from "lucide-react";
 
 import { guardarPlanes, type PlanConfigInput } from "@/app/[locale]/admin/super/planes/actions";
@@ -12,23 +13,34 @@ export interface PlanConfigRow extends PlanConfigInput {
   label: string;
 }
 
+const INTL_LOCALES: Record<string, string> = {
+  es: "es-AR",
+  en: "en-US",
+  pt: "pt-BR",
+};
+
 const CAMPOS: {
   key: keyof PlanConfigInput;
-  label: string;
+  labelKey: string;
   min?: number;
   max?: number;
 }[] = [
-  { key: "max_raffles", label: "Sorteos activos", min: 0, max: 1000 },
-  { key: "max_numbers", label: "Números", min: 10, max: 10000 },
-  { key: "max_prizes", label: "Premios", min: 1, max: 30 },
-  { key: "max_referrals_per_raffle", label: "Referidos (0 = sin tope)", min: 0, max: 1000 },
+  { key: "max_raffles", labelKey: "fields.maxRaffles", min: 0, max: 1000 },
+  { key: "max_numbers", labelKey: "fields.maxNumbers", min: 10, max: 10000 },
+  { key: "max_prizes", labelKey: "fields.maxPrizes", min: 1, max: 30 },
+  {
+    key: "max_referrals_per_raffle",
+    labelKey: "fields.maxReferrals",
+    min: 0,
+    max: 1000,
+  },
 ];
 
-const TOGGLES: { key: keyof PlanConfigInput; label: string }[] = [
-  { key: "allow_referrals", label: "Referidos" },
-  { key: "allow_landing", label: "Landing" },
-  { key: "allow_mp", label: "Mercado Pago" },
-  { key: "allow_auto_draw", label: "Auto-sorteo" },
+const TOGGLES: { key: keyof PlanConfigInput; labelKey: string }[] = [
+  { key: "allow_referrals", labelKey: "toggles.referrals" },
+  { key: "allow_landing", labelKey: "toggles.landing" },
+  { key: "allow_mp", labelKey: "toggles.mp" },
+  { key: "allow_auto_draw", labelKey: "toggles.autoDraw" },
 ];
 
 export function PlanConfigEditor({
@@ -40,6 +52,9 @@ export function PlanConfigEditor({
   rates?: Partial<Record<"ARS" | "MXN" | "COP" | "CLP", number>>;
   ratesUpdatedAt?: string | null;
 }) {
+  const t = useTranslations("SuperPlans");
+  const locale = useLocale();
+  const intlLocale = INTL_LOCALES[locale] ?? locale;
   const [filas, setFilas] = useState<PlanConfigRow[]>(inicial);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -60,11 +75,14 @@ export function PlanConfigEditor({
     setGuardando(false);
 
     if (!res.ok) {
-      setError(res.error);
+      setError(t("error.config"));
       return;
     }
-    setMensaje("Planes guardados.");
+    setMensaje(t("configSaved"));
   }
+
+  const rateLabel = (value: number | undefined) =>
+    value ? `$${value.toLocaleString(intlLocale)}` : "—";
 
   return (
     <div className="space-y-4">
@@ -81,17 +99,17 @@ export function PlanConfigEditor({
 
       <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
         <p className="font-semibold">
-          Cotización actual: 1 USD ={" "}
-          {rates.ARS ? `$${rates.ARS.toLocaleString("es-AR")} ARS` : "— ARS"} /{" "}
-          {rates.MXN ? `$${rates.MXN.toLocaleString("es-AR")} MXN` : "— MXN"} /{" "}
-          {rates.COP ? `$${rates.COP.toLocaleString("es-AR")} COP` : "— COP"} /{" "}
-          {rates.CLP ? `$${rates.CLP.toLocaleString("es-AR")} CLP` : "— CLP"}
+          {t("rate.line", {
+            ars: rateLabel(rates.ARS),
+            mxn: rateLabel(rates.MXN),
+            cop: rateLabel(rates.COP),
+            clp: rateLabel(rates.CLP),
+          })}
         </p>
         <p className="mt-1 text-[11px] opacity-80">
-          Se actualiza sola con el cron de cotizaciones
-          {ratesUpdatedAt ? ` · última corrida: ${ratesUpdatedAt}` : ""}. Los
-          precios locales son de solo lectura: salen de multiplicar el precio
-          USD por la cotización.
+          {ratesUpdatedAt
+            ? t("rate.noteUpdated", { date: ratesUpdatedAt })
+            : t("rate.note")}
         </p>
       </div>
 
@@ -111,7 +129,7 @@ export function PlanConfigEditor({
             <div className="grid gap-3 sm:grid-cols-5">
               {CAMPOS.map((campo) => (
                 <label key={campo.key} className="space-y-1 text-xs">
-                  <span className="block text-fg-subtle">{campo.label}</span>
+                  <span className="block text-fg-subtle">{t(campo.labelKey)}</span>
                   <Input
                     type="number"
                     min={campo.min}
@@ -129,9 +147,9 @@ export function PlanConfigEditor({
               {/* Único precio editable: el USD. Los locales se calculan solos. */}
               <label className="space-y-1 text-xs">
                 <span className="flex items-center justify-between gap-2 text-fg-subtle">
-                  <span>Precio Base (USD)</span>
+                  <span>{t("fields.usdPrice")}</span>
                   <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                    Editable
+                    {t("editable")}
                   </span>
                 </span>
                 <Input
@@ -156,25 +174,24 @@ export function PlanConfigEditor({
               ).map(([campo, moneda]) => (
                 <div key={campo} className="space-y-1 text-xs">
                   <span className="block text-fg-subtle">
-                    Precio Local ({moneda})
+                    {t("localPrice", { currency: moneda })}
                   </span>
                   <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-[7px]">
                     <span className="font-mono text-sm text-fg">
-                      {formatPriceIn(Number(fila[campo]), moneda)}
+                      {formatPriceIn(Number(fila[campo]), moneda, locale)}
                     </span>
                     <span
                       className="inline-flex items-center gap-1 text-[10px] text-fg-subtle"
-                      title="Se calcula solo desde el precio USD y la cotización del día"
+                      title={t("autoTitle")}
                     >
                       <Lock className="h-3 w-3" aria-hidden="true" />
-                      Auto
+                      {t("auto")}
                     </span>
                   </div>
                 </div>
               ))}
               <p className="col-span-full text-[10px] text-fg-subtle">
-                Los precios locales se recalculan solos desde el precio USD y la
-                cotización del día (cron de cotizaciones). No se editan a mano.
+                {t("localNote")}
               </p>
             </div>
 
@@ -194,7 +211,7 @@ export function PlanConfigEditor({
                       } as Partial<PlanConfigRow>)
                     }
                   />
-                  {toggle.label}
+                  {t(toggle.labelKey)}
                 </label>
               ))}
             </div>
@@ -204,7 +221,7 @@ export function PlanConfigEditor({
 
       <Button onClick={() => void guardar()} disabled={guardando}>
         {guardando && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-        {guardando ? "Guardando…" : "Guardar planes"}
+        {guardando ? t("saving") : t("saveConfig")}
       </Button>
     </div>
   );

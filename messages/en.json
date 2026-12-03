@@ -813,7 +813,10 @@
   },
   "AdminNotifications": {
     "label": "Alerts",
-    "ariaCount": "Alerts: {count} pending decisions"
+    "ariaCount": "Alerts: {count} pending decisions",
+    "eyebrow": "Organizer panel",
+    "title": "Alerts",
+    "subtitle": "Each alert is a decision: approve the reservation after reviewing the receipt, release it if the buyer did not pay, or give them more time."
   },
   "AdminPremiumGate": {
     "featureTitle": "Premium feature",
@@ -2191,5 +2194,1003 @@
     "submitting": "Sending…",
     "submit": "Send request",
     "notAuthenticated": "You're not signed in."
+  },
+  "AccountProfile": {
+    "photoAlt": "Profile photo",
+    "changePhoto": "Change profile photo",
+    "userFallback": "User",
+    "roleSuperadmin": "Superadmin",
+    "roleOrganizerPremium": "Premium organizer",
+    "roleOrganizer": "Organizer",
+    "roleUser": "User",
+    "publicProfile": "View public profile",
+    "nameLabel": "Display name",
+    "phoneLabel": "Phone",
+    "phonePlaceholder": "e.g. 11 2345 6789",
+    "phoneHint": "Private: only used to coordinate deliveries.",
+    "addressTitle": "Shipping address",
+    "addressHint": "Required for everyone. It is private: only the organizer sees it if you win a prize. If you are an organizer, it must match the address on your ID.",
+    "addressLabel": "Street address and number",
+    "addressPlaceholder": "Street, number, floor/apartment",
+    "cityLabel": "City",
+    "provinceLabel": "Province",
+    "postalLabel": "Postal code",
+    "countryLabel": "Country",
+    "locationLabel": "Location",
+    "locationPlaceholder": "City / area",
+    "instagramLabel": "Instagram",
+    "instagramPlaceholder": "@yourusername",
+    "bioLabel": "Public bio",
+    "bioPlaceholder": "Tell people who you are and what you raffle.",
+    "bioCounter": "{count}/400",
+    "websiteLabel": "Website",
+    "websitePlaceholder": "https://your-site.com",
+    "publicFieldsHint": "Your bio, location, Instagram and website appear on your public profile. Your phone and email do not.",
+    "saved": "Profile updated.",
+    "saving": "Saving…",
+    "save": "Save profile",
+    "errors": {
+      "imageType": "The photo must be an image.",
+      "imageSize": "The photo cannot exceed 5 MB.",
+      "upload": "We couldn't upload the photo. Please try again.",
+      "save": "We couldn't save your changes. Please try again."
+    }
+  },
+  "AccountDeletion": {
+    "title": "Account deletion",
+    "status": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "pendingSince": "Your request has been <strong>{status}</strong> since {date}. It is resolved within up to 10 business days.",
+    "cancelRequest": "Cancel request",
+    "intro": "If you request deletion, we delete your personal data and identity documents. Your payments and refunds remain on record, without your name, for accounting purposes.",
+    "request": "Request deletion of my account",
+    "confirmRich": "<strong>This cannot be undone.</strong> Are you sure you want to request deletion?",
+    "confirmYes": "Yes, request deletion",
+    "confirmNo": "No, leave it",
+    "requestDone": "Request registered. We will contact you to confirm it.",
+    "cancelDone": "Your request was cancelled.",
+    "errors": {
+      "request": "We couldn't register the request. Please try again.",
+      "cancel": "We couldn't cancel the request. Please try again."
+    },
+    "blockers": {
+      "sorteos_abiertos": "You have open raffles. Close or draw them before requesting deletion.",
+      "pagos_en_vuelo": "You have a payment in progress. Wait for it to resolve so no money is left unclaimed.",
+      "devoluciones_pendientes": "You have a refund pending collection. Resolve it before deleting your account.",
+      "numeros_en_sorteos_abiertos": "You are participating in raffles that are still open. Wait for them to end.",
+      "unknown": "We couldn't check why deletion isn't possible. Please try again later."
+    }
+  },
+  "AccountRefunds": {
+    "title": "Your refunds",
+    "intro": "If the organizer refunded your money, let them know here so it is on record.",
+    "raffleFallback": "Raffle",
+    "statusPaid": "Paid",
+    "statusPending": "Pending payment",
+    "buyerConfirmed": "you confirmed you received it",
+    "received": "I received it",
+    "error": "We couldn't confirm the refund. Please try again."
+  },
+  "RefundConfirm": {
+    "confirm": "Do you confirm that you received the refund?",
+    "received": "I received the refund",
+    "error": "We couldn't confirm the refund. Please try again."
+  },
+  "SecurityMfa": {
+    "title": "Second factor (authenticator app)",
+    "badgeVerified": "Verified",
+    "badgePending": "Verification needed",
+    "badgeOff": "Not enabled",
+    "intro": "In addition to signing in with Google, we ask for a 6-digit code from an app such as Google Authenticator, Authy or 1Password. If someone gets into your Google account, they still can't get in without that code.",
+    "requiredNotice": "The admin panel requires this step: until you verify it, you won't be able to access /admin.",
+    "enterCode": "Enter the current code from your authenticator app.",
+    "codeAria": "6-digit code",
+    "verify": "Verify",
+    "activate": "Enable second factor",
+    "step1": "1. Scan the code with your authenticator app",
+    "qrAlt": "QR code for the authenticator app",
+    "manualSecret": "Can't scan? Enter this key manually: <code>{secret}</code>",
+    "step2": "2. Enter the code shown in the app",
+    "confirmActivate": "Enable",
+    "cancel": "Cancel",
+    "pendingCount": "You have {count, plural, one {# unfinished activation.} other {# unfinished activations.}}",
+    "discardPending": "Discard the pending one",
+    "enrolledOn": "Enrolled on: {name}.",
+    "noName": "unnamed",
+    "disable": "Disable second factor",
+    "noticeEnabled": "Second factor active in this session.",
+    "noticeDisabled": "Second factor disabled.",
+    "errors": {
+      "enroll": "We couldn't generate the activation code.",
+      "codeLength": "The code must have 6 digits.",
+      "cancelled": "You cancelled verification. Try again.",
+      "invalid": "The code is invalid. Check the authenticator app and try again.",
+      "expired": "The code expired. Generate a new one in your authenticator app.",
+      "notEnabled": "The project doesn't have the second factor enabled. Enable it in Supabase (Authentication → Multi-Factor Auth).",
+      "unknown": "We couldn't complete the operation. Please try again."
+    }
+  },
+  "SecurityPasskeys": {
+    "title": "Passkeys",
+    "badgeCount": "{count, plural, one {# registered} other {# registered}}",
+    "badgeOff": "None registered",
+    "intro": "Sign in with the fingerprint, face or PIN on this device, without typing anything. Passkeys can't be reused on a fake site, so phishing stops working.",
+    "unsupported": "This browser doesn't support passkeys. You can still sign in with Google.",
+    "add": "Add this device",
+    "loading": "Loading…",
+    "deviceUnnamed": "Unnamed device",
+    "createdAt": "Added: {date}",
+    "lastUsed": "Last used: {date}",
+    "neverUsed": "Never used",
+    "deleteAria": "Remove {name}",
+    "passkeyFallback": "the passkey",
+    "empty": "You haven't registered any passkeys yet. Google still works for signing in and recovering your account.",
+    "noticeAdded": "Done: you can now sign in with this device.",
+    "noticeRemoved": "Passkey removed. That device can no longer sign in.",
+    "errors": {
+      "cancelled": "You cancelled the process. You can try again whenever you want.",
+      "timeout": "The request timed out. Try again.",
+      "notEnabled": "Passkeys aren't enabled yet. Let the Gadu team know.",
+      "already": "That device already has a passkey registered on your account.",
+      "unknown": "We couldn't complete the operation. Please try again."
+    }
+  },
+  "AdminDesign": {
+    "eyebrow": "Phase 1 · Design system",
+    "title": "Before / after on one screen",
+    "subtitle": "Same flows, new skin: typography, color, radii, shadows and the table→cards pattern. No payment or raffle logic changed.",
+    "before": {
+      "label": "Before",
+      "description": "Card with a heavy shadow, gray border and system typography.",
+      "primaryAction": "Primary action",
+      "secondaryAction": "Secondary",
+      "inputPlaceholder": "Field without brand focus"
+    },
+    "after": {
+      "label": "After",
+      "description": "Soft shadow, system border and Space Grotesk in the title.",
+      "primaryAction": "Primary action",
+      "secondaryAction": "Secondary",
+      "paid": "Payment confirmed",
+      "inputPlaceholder": "Field with amber focus"
+    },
+    "palette": {
+      "title": "Palette"
+    },
+    "typography": {
+      "title": "Typography",
+      "body": "Inter for body text and forms."
+    },
+    "states": {
+      "title": "States",
+      "active": "Active",
+      "paid": "Paid",
+      "pending": "Pending",
+      "reserved": "Reserved",
+      "cancelled": "Cancelled"
+    },
+    "table": {
+      "title": "Table on desktop, cards on mobile",
+      "raffle": "Raffle",
+      "sold": "Sold",
+      "status": "Status",
+      "emptyTitle": "No activity yet",
+      "emptyDescription": "When there are sales, you will see them here.",
+      "hint": "Shrink the window below 768 px to see the card version."
+    },
+    "identity": {
+      "eyebrow": "Identity",
+      "title": "Tools, prizes and raffles that can be verified.",
+      "description": "The technical blueprint and safety yellow are the base of the brand; no other gradient is needed."
+    },
+    "samples": {
+      "tools": "Tool raffle",
+      "keys": "Premium key set",
+      "drill": "Cordless drill"
+    },
+    "status": {
+      "active": "Active",
+      "closed": "Closed",
+      "drawn": "Drawn"
+    }
+  },
+  "AdminProfile": {
+    "loading": "Loading…",
+    "title": "My public profile",
+    "subtitle": "This information appears in your raffles to build trust.",
+    "photoLabel": "Profile photo",
+    "nameLabel": "Name",
+    "phoneLabel": "Phone (WhatsApp)",
+    "phonePlaceholder": "+54 9 11 1234 5678",
+    "instagramLabel": "Instagram (username or URL)",
+    "instagramPlaceholder": "@yourhandle",
+    "locationLabel": "City / Location",
+    "locationPlaceholder": "Alta Gracia, Córdoba",
+    "notificationsTitle": "Notification messages",
+    "purchaseLabel": "Purchase confirmation message",
+    "purchasePlaceholder": "E.g.: Thanks for your purchase! Your numbers are confirmed…",
+    "prizeLabel": "Prize message",
+    "prizePlaceholder": "E.g.: Congratulations! We will contact you to arrange delivery…",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "success": "Profile updated successfully.",
+    "errorAuth": "You are not signed in.",
+    "errorSave": "Your profile could not be saved. Please try again.",
+    "errors": {
+      "nameMin": "Enter your name"
+    }
+  },
+  "AdminVerification": {
+    "loading": "Loading…",
+    "title": "Identity verification",
+    "subtitle": "It is required to publish raffles. You need three separate images: the front of your ID, the back of your ID and a selfie.",
+    "banner": {
+      "approved": "Identity verified. You can publish raffles now.",
+      "pending": "Pending review by the superadmin.",
+      "rejected": "Verification rejected. Submit your documents again."
+    },
+    "personal": {
+      "title": "0. Personal details",
+      "description": "The superadmin reviews these details together with your ID. They are stored in your profile and are not shown publicly.",
+      "fullName": "Full name",
+      "dniNumber": "ID number",
+      "dniPlaceholder": "No dots",
+      "phone": "Phone",
+      "phonePlaceholder": "E.g.: 11 2345 6789",
+      "location": "City / area",
+      "locationPlaceholder": "E.g.: Palermo, CABA",
+      "dniAddress": "Address printed on your ID",
+      "dniAddressPlaceholder": "E.g.: Av. San Martín 1234, Capital Federal",
+      "dniAddressHint": "Copy it exactly as printed on your ID. It does <strong>not</strong> have to match your delivery address: the ID is a legal record and you can receive the prize at another address.",
+      "deliveryAddressLabel": "Your current delivery address:",
+      "noDeliveryAddress": "you have not added it to your profile yet.",
+      "addressTooShort": "Enter the full address, with street and number.",
+      "save": "Save details",
+      "saving": "Saving…",
+      "completeHint": "Complete name, ID, phone, location, delivery address and ID address to continue."
+    },
+    "docs": {
+      "frontTitle": "1. Front of your ID",
+      "backTitle": "2. Back of your ID",
+      "selfieTitle": "3. Live selfie",
+      "noImage": "No image",
+      "changeFront": "Change front",
+      "uploadFront": "Upload front",
+      "changeBack": "Change back",
+      "uploadBack": "Upload back",
+      "connecting": "Connecting camera…",
+      "selfieReadyHint": "Selfie captured. Review it: if you do not like how it turned out, retake it before submitting.",
+      "retake": "Retake photo",
+      "takePhoto": "Take photo with camera",
+      "uploadPhoto": "Upload photo",
+      "capture": "Take photo",
+      "cancel": "Cancel",
+      "frontAlt": "Front of your ID",
+      "backAlt": "Back of your ID",
+      "selfieAlt": "Selfie",
+      "frontStatus": "Front: {state}",
+      "backStatus": "Back: {state}",
+      "selfieStatus": "Selfie: {state}",
+      "statusReady": "ready ✓",
+      "statusMissing": "missing",
+      "submit": "Submit verification request",
+      "submitting": "Submitting…",
+      "docsRequiredHint": "All three images are required to submit.",
+      "alreadyVerified": "Your identity is already verified."
+    },
+    "images": {
+      "type": "{label}: upload a JPG or PNG image.",
+      "empty": "{label}: the file is empty.",
+      "tooLarge": "{label}: the image cannot exceed 5 MB."
+    },
+    "labels": {
+      "front": "Front of your ID",
+      "back": "Back of your ID",
+      "selfie": "Selfie"
+    },
+    "camera": {
+      "denied": "You blocked camera access. Allow the camera permission in your browser or upload a photo of your selfie.",
+      "notFound": "We could not find a connected camera. Upload a photo of your selfie from your phone or computer.",
+      "inUse": "The camera is being used by another app. Close that app and try again, or upload a photo.",
+      "overconstrained": "The camera does not support the requested settings. Try again or upload a photo of your selfie.",
+      "openFailed": "The camera could not be opened. Check your browser permissions or upload a photo of your selfie.",
+      "playFailed": "The camera opened but could not play. Try again or upload a photo of your selfie.",
+      "unsupported": "This browser cannot use the camera. You can upload a photo of your selfie with the button below.",
+      "timeout": "The camera took too long to respond. Try again or upload a photo of your selfie.",
+      "notReady": "The camera is not ready yet. Wait a second and try again.",
+      "canvas": "The camera image could not be processed. Upload a photo of your selfie.",
+      "captureFailed": "The selfie could not be captured. Try again or upload a photo of your selfie."
+    },
+    "errors": {
+      "loadFailed": "Your details could not be loaded. Reload the page.",
+      "saveFailedGeneric": "Your details could not be saved. Please try again.",
+      "saveNetwork": "Your details could not be saved (no connection?). Please try again.",
+      "submitFailedGeneric": "The request could not be submitted. Please try again.",
+      "submitNetwork": "The submission could not be completed (no connection?). Your selection is still loaded: try again.",
+      "incompleteData": "Complete and save your personal details before submitting the request.",
+      "missingDocs": "To submit the request you need the front of your ID, the back of your ID and the selfie."
+    },
+    "success": {
+      "saved": "Personal details saved.",
+      "submitted": "Request submitted, pending review. The superadmin will review the three images."
+    }
+  },
+  "AdminReviews": {
+    "title": "Reviews",
+    "subtitle": "Only buyers with paid numbers in finished raffles can rate you. Replying is public and builds trust.",
+    "summary": "{count, plural, one {# review} other {# reviews}} · {answered, plural, one {# answered} other {# answered}}",
+    "emptyTitle": "You have not received reviews yet.",
+    "emptyDescription": "When you run a draw and your buyers rate you, you will see them here to reply.",
+    "goToRaffles": "Go to my raffles",
+    "buyerFallback": "Buyer"
+  },
+  "SuperDashboard": {
+    "filters": {
+      "all": "All",
+      "users": "Users",
+      "organizers": "Organizers",
+      "superadmins": "Superadmins"
+    },
+    "roles": {
+      "user": "User",
+      "admin": "Organizer",
+      "superadmin": "Superadmin",
+      "current": "Superadmin (current)"
+    },
+    "searchPlaceholder": "Search all users…",
+    "newOrganizer": "New organizer",
+    "columns": {
+      "user": "User",
+      "email": "Email",
+      "currentRole": "Current role",
+      "changeRole": "Change role",
+      "support": "Support",
+      "editorMode": "Editor mode"
+    },
+    "selectAll": "Select all",
+    "selectOne": "Select {email}",
+    "searching": "Searching…",
+    "noResults": "No results.",
+    "emptyHint": "Try another search or role filter.",
+    "badge": {
+      "pendingRequest": "Pending request",
+      "banned": "Suspended"
+    },
+    "viewProfile": "View profile",
+    "demoteAria": "Downgrade the role of {email}",
+    "demoteTitle": "A superadmin can only be downgraded; the last one can't be touched",
+    "roleAria": "Role of {email}",
+    "thisUser": "this user",
+    "pagination": "Showing {from}–{to} of {total} users",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} / {totalPages}",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "removeRole": "Remove role",
+    "block": "Block",
+    "delete": "Delete",
+    "clearSelection": "Clear selection",
+    "confirm": {
+      "changeRole": "Change the role of {name} to «{role}»?",
+      "removeRole": "Remove the organizer role from {count, plural, one {# user} other {# users}}? They will become regular users.",
+      "block": "Permanently block {count, plural, one {# user} other {# users}}? They will not be able to log in again.",
+      "delete": "Delete {count, plural, one {# user} other {# users}}? This action is irreversible."
+    },
+    "notice": {
+      "roleRemoved": "Organizer role revoked for {count}.",
+      "roleUpdated": "Role updated to {role}.",
+      "blocked": "Blocked: {count}.",
+      "deleted": "Deleted: {count}.",
+      "created": "Organizer assigned successfully."
+    },
+    "deleteForce": {
+      "blocked": "Couldn't delete: there is pending activity.",
+      "forceConfirm": "Force the deletion anyway?",
+      "reasonPrompt": "Reason for the forced deletion (at least 10 characters, kept in the audit log):",
+      "reasonRequired": "The reason is required and must be at least 10 characters."
+    },
+    "error": {
+      "load": "Couldn't load the user list.",
+      "batch": "The operation failed. Try again.",
+      "create": "Couldn't assign the organizer. Try again.",
+      "role": "Couldn't change the role. Try again."
+    },
+    "modal": {
+      "title": "New organizer",
+      "close": "Close",
+      "description": "Assign the role to an already registered user. If the email has no account yet, ask them to sign up and request to be an organizer from their profile.",
+      "placeholder": "email@example.com or UUID",
+      "warning": "The user must be registered. If they are not in the list, ask them to sign up and request to be an organizer from their profile.",
+      "submit": "Assign organizer role",
+      "processing": "Processing…"
+    },
+    "notifications": {
+      "types": {
+        "reservationPending": "Reservation awaiting decision",
+        "paymentApproved": "Payment confirmed",
+        "reservationExpired": "Reservation expired and released",
+        "refundRequested": "Refund request",
+        "refundConfirmed": "The buyer confirmed they received the refund",
+        "winnerUnreachable": "The winner has no email: notify them yourself",
+        "organizerReview": "New review",
+        "organizerQuestion": "New question",
+        "drawReady": "Raffle ready to draw",
+        "reportPending": "Pending report"
+      },
+      "approve": "Approve",
+      "release": "Release",
+      "done": "Done",
+      "markRead": "Mark as read",
+      "expired": "expired",
+      "expiresInDays": "{count, plural, one {expires in # day} other {expires in # days}}",
+      "expiresInHours": "expires in {hours} h {minutes} min",
+      "expiresInClock": "expires in {clock}",
+      "general": "General",
+      "raffleFallback": "Raffle",
+      "buyerFallback": "A buyer",
+      "numbersInline": "{count, plural, one {# number} other {# numbers}}",
+      "totalEstimated": "Estimated total: {amount}",
+      "info": {
+        "refundConfirmed": "The buyer says they received the refund. The debt is settled when you mark it as paid in the raffle.",
+        "paymentApproved": "Mercado Pago confirmed the payment: the numbers are already sold.",
+        "winnerUnreachable": "The raffle has a winner but they couldn't be notified by email. Contact them manually with the winning number."
+      },
+      "notice": {
+        "approved": "Reservation approved: the numbers are now sold.",
+        "released": "Reservation released: the numbers are available again.",
+        "extended": "Reservation extended 15 minutes.",
+        "markedRead": "Marked as read.",
+        "archived": "Notice archived."
+      },
+      "requestReceipt": "Request receipt",
+      "receiptTitle": "Opens WhatsApp for {name} ({destination})",
+      "noPhone": "No phone on file: you can't request it via WhatsApp",
+      "notifyWhatsapp": "Notify via WhatsApp",
+      "viewRaffle": "View raffle",
+      "whatsappReceipt": "Hi {name}, we received your reservation for {count, plural, one {# number} other {# numbers}} at Gadu. Send us the receipt to confirm it.",
+      "whatsappWinner": "Hi {name}, you won the raffle with number {number}. I'm writing to arrange the prize delivery.",
+      "whatsappOpens": "The message opens in the WhatsApp of {name} ({destination}).",
+      "itemsCount": "{count, plural, one {# pending} other {# pending}}",
+      "decisions": "Decisions",
+      "notices": "Notices",
+      "emptyDecisions": "No pending decisions.",
+      "emptyNotices": "No new notices.",
+      "showHistory": "View history ({count})",
+      "hideHistory": "Hide history",
+      "noHistory": "No history yet.",
+      "error": {
+        "generic": "Couldn't complete the action. Try again.",
+        "connection": "The action failed due to a connection problem. Try again."
+      }
+    },
+    "profile": {
+      "edit": "Edit",
+      "editAria": "Edit profile of {name}",
+      "title": "Edit profile",
+      "description": "Name and phone are updated. The edit is recorded in the audit log.",
+      "close": "Close",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "First and last name",
+      "phone": "Phone",
+      "phonePlaceholder": "+54 9 11 2345-6789",
+      "phoneHelp": "You can leave it empty to remove it from the profile.",
+      "nameTooShort": "The name must be at least 2 characters.",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "thisUser": "this user",
+      "error": {
+        "generic": "Couldn't save the profile. Try again."
+      }
+    },
+    "impersonate": {
+      "enter": "Enter as user",
+      "entering": "Entering…",
+      "confirm": "Enter editor mode as {name}?\n\nYou will see the app with their session. Entering and leaving are both recorded in the audit log. To go back to your account, use the «Exit editor mode» button in the banner at the top.",
+      "reasonPrompt": "Reason (optional, recorded in the audit log):",
+      "thisUser": "this user",
+      "error": {
+        "generic": "Couldn't enter as the user. Try again."
+      }
+    }
+  },
+  "SuperRoles": {
+    "approve": "Approve",
+    "approving": "Approving…",
+    "reject": "Reject",
+    "error": {
+      "approve": "Couldn't approve the request. Try again.",
+      "reject": "Couldn't reject the request. Try again."
+    }
+  },
+  "SuperVerification": {
+    "approve": "Approve identity",
+    "reject": "Reject",
+    "approveTitle": "Approve identity",
+    "approveTitleMissingDocuments": "The request doesn't have front, back and selfie yet",
+    "missingDocuments": "KYC images are missing: it can't be approved yet.",
+    "error": {
+      "approve": "Couldn't approve the identity. Try again.",
+      "reject": "Couldn't reject the identity. Try again.",
+      "approveConnection": "Couldn't approve (connection lost?). Try again.",
+      "rejectConnection": "Couldn't reject (connection lost?). Try again."
+    }
+  },
+  "SuperSupport": {
+    "reasonPlaceholder": "Suspension reason",
+    "reasonAria": "Suspension reason",
+    "suspend": "Suspend account",
+    "unban": "Lift suspension",
+    "confirmUnban": "Lift the suspension of {email}?",
+    "confirmBan": "Suspend the account of {email}? They will not be able to log in or reserve numbers.",
+    "thisAccount": "this account",
+    "thisUser": "this user",
+    "error": {
+      "generic": "Couldn't complete the action. Try again.",
+      "reasonTooShort": "Write a reason (at least 3 characters)."
+    }
+  },
+  "SuperPlans": {
+    "plan": {
+      "organizador": "Organizer",
+      "premium": "Premium",
+      "social": "Social / Nonprofit"
+    },
+    "fields": {
+      "plan": "Plan",
+      "days": "Days to add",
+      "amount": "Amount (ARS)",
+      "method": "Method",
+      "note": "Note (optional)",
+      "usdPrice": "Base price (USD)",
+      "maxRaffles": "Active raffles",
+      "maxNumbers": "Numbers",
+      "maxPrizes": "Prizes",
+      "maxReferrals": "Referrals (0 = no limit)"
+    },
+    "toggles": {
+      "referrals": "Referrals",
+      "landing": "Landing",
+      "mp": "Mercado Pago",
+      "autoDraw": "Auto draw"
+    },
+    "daysOption": "{count} days",
+    "method": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "other": "Other"
+    },
+    "notePlaceholder": "E.g.: transfer of 11/03, receipt 123",
+    "submit": "Record payment and extend plan",
+    "success": "Plan extended until {expiresAt}.",
+    "pricesIntro": "Monthly price in pesos. Leave 0 so the page shows «Contact us».",
+    "pricesSaved": "Prices updated. The /planes page already shows the change.",
+    "save": "Save",
+    "saving": "Saving…",
+    "rate": {
+      "line": "Current rate: 1 USD = {ars} ARS / {mxn} MXN / {cop} COP / {clp} CLP",
+      "note": "It updates automatically with the exchange-rate cron. Local prices are read-only: they come from multiplying the USD price by the exchange rate.",
+      "noteUpdated": "It updates automatically with the exchange-rate cron · last run: {date}. Local prices are read-only: they come from multiplying the USD price by the exchange rate."
+    },
+    "editable": "Editable",
+    "localPrice": "Local price ({currency})",
+    "auto": "Auto",
+    "autoTitle": "Calculated automatically from the USD price and today's exchange rate",
+    "localNote": "Local prices are recalculated automatically from the USD price and today's exchange rate (exchange-rate cron). They can't be edited by hand.",
+    "configSaved": "Plans saved.",
+    "saveConfig": "Save plans",
+    "error": {
+      "generic": "Couldn't record the payment. Try again.",
+      "prices": "Couldn't save the prices. Try again.",
+      "config": "Couldn't save the plans. Try again."
+    }
+  },
+  "SuperLicenses": {
+    "plan": {
+      "organizador": "Organizer",
+      "premium": "Premium"
+    },
+    "status": {
+      "active": "Available",
+      "redeemed": "Redeemed",
+      "revoked": "Revoked"
+    },
+    "generate": "Generate code",
+    "charsNote": "25 characters: uppercase, lowercase, numbers and symbols.",
+    "generatedTitle": "Generated code ({plan})",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "saveNow": "Save it now: it is shown only once.",
+    "columns": {
+      "code": "Code",
+      "plan": "Plan",
+      "status": "Status",
+      "created": "Created",
+      "redeemed": "Redeemed",
+      "action": "Action"
+    },
+    "empty": "No codes yet. Generate the first one.",
+    "revoke": "Void",
+    "revokeTitle": "Prevents it from being redeemed again. It doesn't remove benefits already granted.",
+    "removeBenefit": "Remove benefit",
+    "removeBenefitTitle": "Removes the plan or role this code granted to whoever redeemed it.",
+    "confirmRevoke": "Void this code? It can no longer be redeemed. It does NOT remove the plan or role it already granted: use «Remove benefit» for that.",
+    "confirmRevokeBenefit": "Remove this code's benefit? It applies to whoever redeemed it: {effect}.\n\nIt doesn't restore a previous state, and it doesn't tell whether that plan or role came from this code or from a manual assignment. It doesn't close already published raffles.",
+    "effect": {
+      "premium": "the plan goes back to organizer",
+      "organizer": "the organizer role goes back to user"
+    },
+    "revokedNotice": "Code voided: it can no longer be redeemed.",
+    "benefitRemoved": "Benefit removed.",
+    "publicRoute": "Public redemption path:",
+    "error": {
+      "generate": "Couldn't generate the code. Try again.",
+      "revoke": "Couldn't void the code. Try again.",
+      "benefit": "Couldn't remove the benefit. Try again."
+    }
+  },
+  "SuperReports": {
+    "reasons": {
+      "fraude": "Possible fraud",
+      "premio_falso": "Fake or nonexistent prize",
+      "contenido_inapropiado": "Inappropriate content",
+      "spam": "Spam",
+      "otro": "Other"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "raffleStatus": {
+      "active": "Active",
+      "closed": "Closed",
+      "drawn": "Drawn",
+      "cancelled": "Cancelled",
+      "paused": "Paused",
+      "draft": "Draft",
+      "pending": "Pending"
+    },
+    "raffle": "Raffle:",
+    "reporter": "Reporter:",
+    "noEmail": "no visible email",
+    "resolve": "Resolve",
+    "dismiss": "Dismiss",
+    "pause": "Pause raffle",
+    "delete": "Delete",
+    "confirm": {
+      "resolve": "Mark this report as resolved?",
+      "dismiss": "Dismiss this report?",
+      "pause": "Pause the raffle? Number sales are closed. Payments, reservations and the result are untouched; refunds remain manual.",
+      "delete": "Delete this report? The action can't be undone."
+    },
+    "pauseTitle": "Closes number sales (doesn't touch payments or reservations).",
+    "pauseDisabled": "The raffle is no longer active.",
+    "done": "Done.",
+    "feature": {
+      "add": "Feature",
+      "remove": "Remove from featured",
+      "saving": "Saving…",
+      "onlyActive": "Only an active raffle can be featured"
+    },
+    "error": {
+      "generic": "Couldn't complete the action. Try again.",
+      "feature": "Couldn't change the featured status. Try again."
+    }
+  },
+  "SuperRefunds": {
+    "paid": "paid",
+    "pending": "payment pending",
+    "receivedNote": "the buyer says they received it",
+    "copyError": "Couldn't copy: use the WhatsApp button or copy the link by hand.",
+    "confirmPaid": "Mark this refund as paid? Only do it if you already gave the money back.",
+    "markPaid": "Mark as paid",
+    "copied": "Copied",
+    "copyLink": "Copy link",
+    "whatsappMessage": "Hi {name}, we've refunded your purchase. Confirm that you received it here: {link}",
+    "refunded": "Refunded",
+    "markRefunded": "Mark as refunded",
+    "confirmMarkPaid": "Mark this refund as paid?",
+    "error": {
+      "generic": "Couldn't update the refund. Try again."
+    }
+  },
+  "SuperSales": {
+    "refund": "Refund",
+    "registerPayment": "Record payment",
+    "confirmRefund": "Confirm refund",
+    "chooseNumbers": "Choose the numbers to refund ({selected} of {total})",
+    "stillSold": "They stay sold until you mark the refund as paid.",
+    "all": "All",
+    "none": "None",
+    "reasonPlaceholder": "Reason (at least 10 characters)",
+    "reasonAria": "Refund reason",
+    "confirm": {
+      "refund": "A refund will be recorded for these numbers:\n\n{numbers}\n\nThey stay sold until you mark the refund as paid.\n\nContinue?"
+    },
+    "prompt": {
+      "payment": "Amount charged for {count, plural, one {# number} other {# numbers}} of {name}:"
+    },
+    "notice": {
+      "refund": "{count, plural, one {# number being refunded} other {# numbers being refunded}}. They are released when you mark the refund as paid.",
+      "payment": "Payment recorded for {count, plural, one {# number} other {# numbers}}."
+    },
+    "notify": {
+      "resend": "Resend winner notice",
+      "confirm": "Resend the prize notice to the winner by email?",
+      "sent": "Notice sent to the winner.",
+      "whatsapp": "Notify via WhatsApp",
+      "whatsappMessage": "Hi! You won the raffle. Write to me to arrange the prize delivery.",
+      "whatsappOpens": "WhatsApp opens with {phone}.",
+      "error": "Couldn't send the notice. Try again."
+    },
+    "error": {
+      "generic": "The operation failed. Try again.",
+      "noNumber": "Choose at least one number.",
+      "reasonShort": "The reason must be at least 10 characters.",
+      "amount": "The amount must be a number greater than zero."
+    }
+  },
+  "SuperCharts": {
+    "emptyTitle": "No visits recorded yet",
+    "emptyDescription": "When someone visits the home page or a raffle page, you will see the daily series for the last 30 days here.",
+    "views": "Visits",
+    "uniqueVisitors": "Unique logged-in visitors",
+    "summary": "Traffic for the last {days} days: {views} visits and {visitors} unique logged-in visitors.",
+    "totals": "{views} visits · {visitors} visitors",
+    "tooltip": {
+      "views": "Visits",
+      "visitors": "Unique visitors"
+    },
+    "note": "Visits: every recorded view. Visitors: unique logged-in accounts per day (anonymous visits can't be told apart without storing an identifier, and none is stored).",
+    "metricSummary": "{label}: {value} over the last {days} days."
+  },
+  "AdminRaffleActions": {
+    "close": "Close raffle",
+    "reopen": "Reopen",
+    "cancel": "Cancel raffle",
+    "cancelling": "Cancelling…",
+    "publishing": "Publishing…",
+    "publish": "Publish commitment",
+    "publishError": "The commitment could not be published. Please try again.",
+    "publishCommitment": "🔒 Publish the raffle commitment",
+    "drawNow": "🎲 Draw now",
+    "drawWinner": "🎲 Draw winner",
+    "drawAuto": "🤖 Draw (automatic)",
+    "drawScheduled": "🔒 Draw (scheduled)",
+    "drawing": "Drawing…",
+    "drawTitleReady": "Run the draw",
+    "drawTitleLocked": "Enabled at the raffle's scheduled date and time",
+    "countdown": "Enabled on {date} · remaining",
+    "countdownAuto": "🤖 Drawn automatically on {date} · remaining",
+    "countdownDays": "{days}d {clock}",
+    "autoActive": "Automatic mode is on: the draw will run by itself on the next check or cron. You can also run it now.",
+    "dueNow": "Scheduled date reached: you can run the draw now.",
+    "invalidDate": "The raffle date is invalid. Edit it before drawing.",
+    "noSold": "You need at least one sold number to draw.",
+    "commitmentHint": "Publish the commitment before drawing: it is the hash of a secret seed that proves later that the winner was not hand-picked. Once published, it cannot be changed.",
+    "errorGeneric": "The action could not be completed. Please try again.",
+    "cancelConfirm": "Cancel the raffle? Pending refunds will be created for buyers. This action cannot be undone.",
+    "cancelReasonPrompt": "Cancellation reason (optional). E.g.: the minimum sales target was not reached.",
+    "cancelExtremeConfirm": "This raffle already has participants or a published commitment. Cancelling anyway creates refunds for buyers and is irreversible. Continue?",
+    "cancelForcedReasonPrompt": "Reason for the forced cancellation (at least 10 characters, recorded on the raffle):",
+    "cancelForcedReasonError": "A reason is required and must be at least 10 characters long.",
+    "cancelPhrasePrompt": "To confirm, type exactly: {phrase}",
+    "cancelPhraseError": "Wrong confirmation: nothing was cancelled."
+  },
+  "AdminNumbers": {
+    "panel": {
+      "emptyTitle": "No pending reservations",
+      "emptyDescription": "When someone reserves from the raffle page, they will show up here so you can confirm the receipt.",
+      "statReservations": "Reservations",
+      "statNumbers": "Reserved numbers",
+      "statTotal": "Estimated total",
+      "searchPlaceholder": "Search by name, phone or number…",
+      "searchAria": "Search reservations",
+      "filterLine": "{filtered} of {total} reservations",
+      "errorGeneric": "The action could not be completed. Please try again.",
+      "markedPaid": "{count, plural, one {# number marked as paid for {name}.} other {# numbers marked as paid for {name}.}}",
+      "undone": "{count, plural, one {# number was reverted: it goes back to the buyer's reservation.} other {# numbers were reverted: they go back to the buyer's reservation.}}",
+      "bulkConfirm": "{numbers, plural, one {Mark # number from {buyers, plural, one {# buyer} other {# buyers}} as paid? You have 10 minutes to undo.} other {Mark # numbers from {buyers, plural, one {# buyer} other {# buyers}} as paid? You have 10 minutes to undo.}}",
+      "bulkName": "the selected reservations",
+      "numbersCount": "{count, plural, one {# number} other {# numbers}}",
+      "reserveUntil": "Reserved until {date}",
+      "receiptReceived": "Receipt received",
+      "notePlaceholder": "Internal note (optional)",
+      "noteAria": "Internal note for {name}",
+      "markPaid": "Mark as paid",
+      "marking": "Marking…",
+      "markPaidTitle": "Mark as paid",
+      "markPaidTitleDisabled": "First confirm that you received the receipt",
+      "markVerified": "Mark verified ({count})",
+      "markVerifiedTitle": "Tick the receipt of each reservation you want to validate",
+      "undo": "Undo",
+      "undoBanner": "You marked <strong>{name}</strong> as paid. You can undo this for {minutes}:{seconds}.",
+      "noResults": "No reservations match your search."
+    },
+    "grid": {
+      "selectedCount": "{count, plural, one {# number selected} other {# numbers selected}}",
+      "release": "Release reservations",
+      "markSold": "Mark as sold",
+      "markedSold": "{count, plural, one {# number marked as sold.} other {# numbers marked as sold.}}",
+      "released": "{count, plural, one {# number released.} other {# numbers released.}}",
+      "errorMarkSold": "Could not mark as sold. Please try again.",
+      "errorRelease": "Could not release reservations. Please try again.",
+      "legendAvailable": "Available",
+      "legendReserved": "Reserved",
+      "legendSold": "Sold",
+      "legendSelected": "Your selection",
+      "loading": "Loading numbers…",
+      "numberAria": "Number {number} - {status}",
+      "status": {
+        "available": "Available",
+        "reserved": "Reserved",
+        "sold": "Sold"
+      }
+    }
+  },
+  "AdminUpload": {
+    "errorType": "The file must be an image.",
+    "errorSize": "The image cannot be larger than 5 MB.",
+    "errorUpload": "The image could not be uploaded. Please try again.",
+    "preview": "Preview",
+    "empty": "No image",
+    "uploading": "Uploading…",
+    "change": "Change image",
+    "upload": "Upload image",
+    "remove": "Remove"
+  },
+  "AdminInvite": {
+    "toggle": "Invite buyers to leave a review",
+    "empty": "There are no buyers with sold numbers in this raffle yet.",
+    "copy": "Copy message for the group",
+    "copied": "Message copied",
+    "hint": "Sent one by one: only this raffle's buyers can post a review, and the platform does not send messages for you. The text comes prewritten.",
+    "numbersCount": "{count, plural, one {# number} other {# numbers}}",
+    "noPhone": "no phone",
+    "reviewNote": "Only whoever bought a number in this raffle can leave a review, and only once it has been drawn. Direct link:",
+    "whatsappMessage": "Thanks for taking part in \"{title}\"! If you enjoyed it, would you leave me a review? It helps others feel encouraged. Only for those who bought a number."
+  },
+  "AdminDraw": {
+    "title": "How is this raffle drawn?",
+    "description": "The chosen mode is shown on the public page. The date and time are the same in both cases: {date}.",
+    "scheduledFallback": "the scheduled date",
+    "manual": "Manual",
+    "automatic": "Automatic",
+    "chosen": "Selected",
+    "manualDescription": "You press “Draw winner” from the scheduled time. We email you when it is ready.",
+    "automaticDescription": "It runs by itself at the scheduled time. If something is missing or fails, we email you.",
+    "premium": "Premium",
+    "premiumNote": "Automatic mode is a Premium feature. <link>Upgrade plan</link>. Manual mode with reminders is still included.",
+    "missingCommitment": "The commitment is not published: automatic mode cannot draw without it.",
+    "noSold": "With no sold numbers, the raffle cannot be drawn in any mode.",
+    "errorGeneric": "The mode could not be changed. Please try again."
+  },
+  "AdminLanding": {
+    "title": "Landing blocks: {title}",
+    "description": "Shown above the grid on the public page. Up to 20 blocks. Text is plain text: HTML is not allowed.",
+    "addText": "Text",
+    "addImage": "Image",
+    "addVideo": "YouTube or Vimeo video",
+    "empty": "No blocks yet. Add a text, an image or a video.",
+    "blockHeader": "Block {index} · {type}",
+    "typeText": "Text",
+    "typeImage": "Image",
+    "typeVideo": "Video",
+    "moveUp": "Move block up",
+    "moveDown": "Move block down",
+    "removeBlock": "Delete block",
+    "titleLabel": "Title (optional)",
+    "bodyLabel": "Paragraph",
+    "imageLabel": "Image (max. 5 MB)",
+    "altLabel": "Alternative text",
+    "captionLabel": "Caption (optional)",
+    "videoLabel": "YouTube or Vimeo link",
+    "videoPlaceholder": "https://www.youtube.com/watch?v=… or https://vimeo.com/…",
+    "videoPreviewTitle": "Video preview",
+    "videoHint": "Paste a YouTube link (watch, youtu.be, shorts or embed) or a Vimeo link (vimeo.com or player.vimeo.com).",
+    "uploading": "Uploading…",
+    "imageAltFallback": "Landing image",
+    "errorType": "The file must be an image.",
+    "errorSize": "The image cannot be larger than 5 MB.",
+    "errorUpload": "The image could not be uploaded. Please try again.",
+    "errorInvalid": "Check the blocks: some data is invalid.",
+    "errorGeneric": "The landing could not be saved. Please try again.",
+    "saved": "{count, plural, one {Landing saved: # block.} other {Landing saved: # blocks.}}",
+    "save": "Save landing",
+    "saving": "Saving…"
+  },
+  "AdminPlans": {
+    "currency": "Currency",
+    "redeemLabel": "Activation code",
+    "redeemPlaceholder": "E.g.: G7#k9Xm2P!qZ8#v4Lw3Yx$p7A9",
+    "redeemHint": "25 characters. Case, numbers and symbols matter.",
+    "redeemSubmit": "Redeem code",
+    "redeemSuccess": "Code redeemed. The plan is now active.",
+    "redeemError": "The code could not be redeemed. Please try again.",
+    "redeemPlanActivated": "Plan activated: {plan}",
+    "plan": {
+      "premium": "Premium",
+      "organizer": "Organizer"
+    }
+  },
+  "AdminVerify": {
+    "title": "Admin verification",
+    "description": "For security, enter the 25-character master code. It is validated on the server using a SHA-256 hash. The panel session lasts 30 minutes.",
+    "label": "Admin code",
+    "show": "Show code",
+    "hide": "Hide code",
+    "submit": "Unlock panel",
+    "backHome": "Back to home",
+    "errors": {
+      "invalid": "Incorrect admin code. Try again.",
+      "forbidden": "Your account does not have superadmin permissions.",
+      "rate": "Too many attempts. Wait 15 minutes.",
+      "unconfigured": "The master code is not configured on the server. Set ADMIN_ACCESS_CODE_HASH and try again.",
+      "generic": "Could not verify the session."
+    }
+  },
+  "Impersonation": {
+    "mode": "Editor mode:",
+    "viewing": "you are viewing the app as {name}. Actions are audited.",
+    "from": "(signed in from {email})",
+    "login": "Go to sign in",
+    "exiting": "Signing out…",
+    "exit": "Exit editor mode",
+    "error": "Could not exit editor mode."
+  },
+  "CopyLanding": {
+    "copyAria": "Copy landing link",
+    "copied": "Copied!",
+    "copy": "Copy link",
+    "view": "View landing"
+  },
+  "OgImage": {
+    "official": "OFFICIAL RESULT",
+    "winner": "We have a winner!",
+    "won": "won «{title}» with number {number}",
+    "verified": "Verifiable result · public hash",
+    "resultsOfficial": "OFFICIAL RESULTS",
+    "results": "Results",
+    "podium": "Final podium · verifiable result",
+    "participant": "a participant"
+  },
+  "HowItWorks": {
+    "eyebrow": "The protocol",
+    "title": "Three steps, no fine print.",
+    "description": "No hidden wheels or changing results: purchase, payment and draw with the same information available to everyone.",
+    "cta": "See the full verification",
+    "steps": {
+      "choose": {
+        "title": "Choose your numbers",
+        "desc": "Select them on the raffle grid. The ones you choose are reserved in your name while you complete payment."
+      },
+      "pay": {
+        "title": "Transfer and notify",
+        "desc": "Transfer the total with the organizer's details and send the receipt via WhatsApp. Once confirmed, your numbers become sold."
+      },
+      "draw": {
+        "title": "Verifiable draw",
+        "desc": "The winner is defined with a seed committed before the draw. Anyone can recalculate it and check that it was not chosen afterwards."
+      }
+    },
+    "guarantees": {
+      "public": {
+        "title": "Public results",
+        "desc": "Sold numbers, winner, seed and hash remain visible on the raffle page."
+      },
+      "payment": {
+        "title": "Clear payment",
+        "desc": "Transfer and receipt via WhatsApp. No automatic charges or surprises."
+      },
+      "delivery": {
+        "title": "Coordinated delivery",
+        "desc": "The prize is delivered anywhere in Argentina, coordinated with the organizer."
+      }
+    }
   }
 }

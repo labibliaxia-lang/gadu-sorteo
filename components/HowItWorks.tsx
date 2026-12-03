@@ -1,71 +1,47 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowRight, CreditCard, Eye, MousePointerClick, Truck } from "lucide-react";
 
+import { Link } from "@/src/i18n/navigation";
+
 const STEPS = [
-  {
-    n: "01",
-    icon: MousePointerClick,
-    title: "Elegí tus números",
-    desc: "Seleccionalos en la grilla del sorteo. Los que elegís quedan reservados a tu nombre mientras completás el pago.",
-  },
-  {
-    n: "02",
-    icon: CreditCard,
-    title: "Transferí y avisá",
-    desc: "Transferí el total con los datos del organizador y enviá el comprobante por WhatsApp. Cuando lo confirma, tus números pasan a vendidos.",
-  },
-  {
-    n: "03",
-    icon: Eye,
-    title: "Sorteo verificable",
-    desc: "El ganador se define con una semilla comprometida antes del sorteo. Cualquiera puede recalcularlo y comprobar que no se eligió después.",
-  },
-];
+  { n: "01", icon: MousePointerClick, key: "choose" },
+  { n: "02", icon: CreditCard, key: "pay" },
+  { n: "03", icon: Eye, key: "draw" },
+] as const;
 
 const GUARANTEES = [
-  {
-    icon: Eye,
-    title: "Resultados públicos",
-    desc: "Números vendidos, ganador, semilla y hash quedan a la vista en la página del sorteo.",
-  },
-  {
-    icon: CreditCard,
-    title: "Pago claro",
-    desc: "Transferencia y comprobante por WhatsApp. Sin cobros automáticos ni sorpresas.",
-  },
-  {
-    icon: Truck,
-    title: "Entrega coordinada",
-    desc: "El premio se entrega en cualquier punto de Argentina, coordinado con el organizador.",
-  },
-];
+  { icon: Eye, key: "public" },
+  { icon: CreditCard, key: "payment" },
+  { icon: Truck, key: "delivery" },
+] as const;
 
 /**
  * Protocolo del sitio en tres pasos. Antes vivía escondido en un acordeón:
  * la transparencia es el argumento de venta, así que va siempre visible.
  */
 export function HowItWorks() {
+  const t = useTranslations("HowItWorks");
+
   return (
     <section className="space-y-8" aria-labelledby="protocolo">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">El protocolo</p>
+          <p className="eyebrow">{t("eyebrow")}</p>
           <h2
             id="protocolo"
             className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl"
           >
-            Tres pasos, sin letra chica.
+            {t("title")}
           </h2>
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-fg-subtle">
-            Ni ruletas ocultas ni resultados que cambian: compra, pago y sorteo
-            con la misma información disponible para todos.
+            {t("description")}
           </p>
         </div>
         <Link
           href="/como-funciona"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted transition-colors hover:text-fg"
         >
-          Ver la verificación completa
+          {t("cta")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
@@ -83,10 +59,10 @@ export function HowItWorks() {
               />
             </div>
             <h3 className="mt-6 font-display text-lg font-semibold tracking-tight">
-              {step.title}
+              {t(`steps.${step.key}.title`)}
             </h3>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-subtle">
-              {step.desc}
+              {t(`steps.${step.key}.desc`)}
             </p>
           </li>
         ))}
@@ -94,7 +70,7 @@ export function HowItWorks() {
 
       <ul className="grid gap-6 border-t border-hairline pt-8 sm:grid-cols-3">
         {GUARANTEES.map((item) => (
-          <li key={item.title} className="flex gap-3">
+          <li key={item.key} className="flex gap-3">
             <span
               className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-panel-2 text-brand-accent ring-1 ring-hairline"
               aria-hidden="true"
@@ -102,9 +78,11 @@ export function HowItWorks() {
               <item.icon className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-[13px] font-semibold text-fg">{item.title}</h3>
+              <h3 className="text-[13px] font-semibold text-fg">
+                {t(`guarantees.${item.key}.title`)}
+              </h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-subtle">
-                {item.desc}
+                {t(`guarantees.${item.key}.desc`)}
               </p>
             </div>
           </li>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Banknote, Loader2, Undo2 } from "lucide-react";
 
 import {
@@ -30,6 +31,7 @@ export function VentasAcciones({
   sinPago: number[];
   precio: number;
 }) {
+  const t = useTranslations("SuperSales");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [abierto, setAbierto] = useState(false);
@@ -51,16 +53,16 @@ export function VentasAcciones({
 
   function devolver() {
     if (seleccion.length === 0) {
-      setError("Elegí al menos un número.");
+      setError(t("error.noNumber"));
       return;
     }
     if (motivo.trim().length < 10) {
-      setError("El motivo tiene que tener al menos 10 caracteres.");
+      setError(t("error.reasonShort"));
       return;
     }
 
     const confirmar = window.confirm(
-      `Se va a registrar una devolución por estos números:\n\n${seleccion.join(", ")}\n\nSiguen vendidos hasta que marques la devolución como pagada.\n\n¿Continuar?`,
+      t("confirm.refund", { numbers: seleccion.join(", ") }),
     );
     if (!confirmar) return;
 
@@ -71,12 +73,10 @@ export function VentasAcciones({
       const res = await refundAndRelease(raffleId, seleccion, motivo);
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        setError(t("error.generic"));
         return;
       }
-      setAviso(
-        `${res.count} número(s) en devolución. Se liberan cuando la marques pagada.`,
-      );
+      setAviso(t("notice.refund", { count: res.count }));
       setAbierto(false);
       setMotivo("");
       setSeleccion([]);
@@ -87,14 +87,14 @@ export function VentasAcciones({
   function registrarPago() {
     const sugerido = (sinPago.length * precio).toFixed(2);
     const texto = window.prompt(
-      `Importe cobrado por ${sinPago.length} número(s) de ${nombre}:`,
+      t("prompt.payment", { count: sinPago.length, name: nombre }),
       sugerido,
     );
     if (texto === null) return;
 
     const monto = Number(texto.replace(",", "."));
     if (!Number.isFinite(monto) || monto <= 0) {
-      setError("El importe tiene que ser un número mayor que cero.");
+      setError(t("error.amount"));
       return;
     }
 
@@ -105,10 +105,10 @@ export function VentasAcciones({
       const res = await registerPayment(raffleId, sinPago, monto);
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        setError(t("error.generic"));
         return;
       }
-      setAviso(`Pago registrado por ${res.count} número(s).`);
+      setAviso(t("notice.payment", { count: res.count }));
       router.refresh();
     });
   }
@@ -127,7 +127,7 @@ export function VentasAcciones({
           disabled={busy !== null}
         >
           <Undo2 className="mr-1.5 h-4 w-4" />
-          Devolver
+          {t("refund")}
         </Button>
 
         {sinPago.length > 0 && (
@@ -142,7 +142,7 @@ export function VentasAcciones({
             ) : (
               <Banknote className="mr-1.5 h-4 w-4" />
             )}
-            Registrar pago
+            {t("registerPayment")}
           </Button>
         )}
       </div>
@@ -150,25 +150,26 @@ export function VentasAcciones({
       {abierto && (
         <div className="w-[240px] space-y-2 rounded-lg border border-hairline bg-panel-2 p-2">
           <p className="text-[11px] font-medium">
-            Elegí los números a devolver ({seleccion.length} de {numbers.length})
+            {t("chooseNumbers", {
+              selected: seleccion.length,
+              total: numbers.length,
+            })}
           </p>
-          <p className="text-[10px] text-fg-subtle">
-            Siguen vendidos hasta que marques la devolución como pagada.
-          </p>
+          <p className="text-[10px] text-fg-subtle">{t("stillSold")}</p>
           <div className="flex gap-1">
             <button
               type="button"
               onClick={() => setSeleccion([...numbers])}
               className="rounded border border-hairline px-2 py-0.5 text-[10px] text-fg-subtle"
             >
-              Todos
+              {t("all")}
             </button>
             <button
               type="button"
               onClick={() => setSeleccion([])}
               className="rounded border border-hairline px-2 py-0.5 text-[10px] text-fg-subtle"
             >
-              Ninguno
+              {t("none")}
             </button>
           </div>
           <div className="grid grid-cols-5 gap-1">
@@ -196,9 +197,9 @@ export function VentasAcciones({
             type="text"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
-            placeholder="Motivo (mínimo 10 caracteres)"
+            placeholder={t("reasonPlaceholder")}
             className="w-full rounded border border-input bg-background px-2 py-1 text-[11px]"
-            aria-label="Motivo de la devolución"
+            aria-label={t("reasonAria")}
           />
 
           <Button
@@ -211,7 +212,7 @@ export function VentasAcciones({
             {busy === "refund" ? (
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
             ) : null}
-            Confirmar devolución
+            {t("confirmRefund")}
           </Button>
         </div>
       )}

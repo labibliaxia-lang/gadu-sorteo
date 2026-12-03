@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Clock,
@@ -18,6 +18,7 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { useRouter } from "@/src/i18n/navigation";
 import { waLink } from "@/lib/superadmin";
 import { cn, formatDateTime, formatPrice } from "@/lib/utils";
 
@@ -52,6 +53,8 @@ export function ReservedNumbersPanel({
   pricePerNumber,
   groups,
 }: ReservedNumbersPanelProps) {
+  const t = useTranslations("AdminNumbers");
+  const locale = useLocale();
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -106,13 +109,11 @@ export function ReservedNumbersPanel({
     const result = await markReservationPaid(raffleId, numbers, note);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("panel.errorGeneric"));
       return;
     }
 
-    setMessage(
-      `${result.count} número(s) marcados como pagados para ${name}.`,
-    );
+    setMessage(t("panel.markedPaid", { count: result.count, name }));
     setLastAction({ numbers, name });
     router.refresh();
   }
@@ -148,7 +149,10 @@ export function ReservedNumbersPanel({
 
     if (
       !window.confirm(
-        `¿Marcar ${all.length} número(s) de ${selectedGroups.length} comprador(es) como pagados? Tenés 10 minutos para deshacer.`,
+        t("panel.bulkConfirm", {
+          numbers: all.length,
+          buyers: selectedGroups.length,
+        }),
       )
     ) {
       return;
@@ -158,7 +162,7 @@ export function ReservedNumbersPanel({
     setError(null);
     setMessage(null);
 
-    await runMarkPaid(all, "las reservas seleccionadas");
+    await runMarkPaid(all, t("panel.bulkName"));
     setVerified(new Set());
     setBusyId(null);
   }
@@ -176,11 +180,9 @@ export function ReservedNumbersPanel({
     );
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("panel.errorGeneric"));
     } else {
-      setMessage(
-        `Se revirtieron ${result.count} número(s): vuelven a reserva del comprador.`,
-      );
+      setMessage(t("panel.undone", { count: result.count }));
     }
 
     setLastAction(null);
@@ -192,8 +194,8 @@ export function ReservedNumbersPanel({
     return (
       <EmptyState
         icon={Ticket}
-        title="Sin reservas pendientes"
-        description="Cuando alguien reserve desde la página del sorteo, va a aparecer acá para que confirmes el comprobante."
+        title={t("panel.emptyTitle")}
+        description={t("panel.emptyDescription")}
       />
     );
   }
@@ -203,22 +205,22 @@ export function ReservedNumbersPanel({
       <div className="grid gap-2 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-3 shadow-soft">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Reservas
+            {t("panel.statReservations")}
           </p>
           <p className="font-display text-2xl font-bold">{groups.length}</p>
         </div>
         <div className="rounded-xl border bg-card p-3 shadow-soft">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Números reservados
+            {t("panel.statNumbers")}
           </p>
           <p className="font-display text-2xl font-bold">{totalNumbers}</p>
         </div>
         <div className="rounded-xl border bg-card p-3 shadow-soft">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Total estimado
+            {t("panel.statTotal")}
           </p>
           <p className="font-display text-2xl font-bold">
-            {formatPrice(totalAmount)}
+            {formatPrice(totalAmount, locale)}
           </p>
         </div>
       </div>
@@ -229,13 +231,16 @@ export function ReservedNumbersPanel({
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por nombre, teléfono o número…"
+            placeholder={t("panel.searchPlaceholder")}
             className="pl-9"
-            aria-label="Buscar reservas"
+            aria-label={t("panel.searchAria")}
           />
         </div>
         <span className="text-xs text-muted-foreground">
-          {filtered.length} de {groups.length} reservas
+          {t("panel.filterLine", {
+            filtered: filtered.length,
+            total: groups.length,
+          })}
         </span>
       </div>
 
@@ -254,9 +259,12 @@ export function ReservedNumbersPanel({
       {lastAction && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
           <p>
-            Marcaste como pagado a <strong>{lastAction.name}</strong>. Podés
-            deshacerlo durante {Math.floor(undoLeft / 60)}:
-            {String(undoLeft % 60).padStart(2, "0")}.
+            {t.rich("panel.undoBanner", {
+              name: lastAction.name,
+              minutes: Math.floor(undoLeft / 60),
+              seconds: String(undoLeft % 60).padStart(2, "0"),
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
           <Button
             size="sm"
@@ -265,14 +273,14 @@ export function ReservedNumbersPanel({
             disabled={busyId !== null}
           >
             <Undo2 className="mr-1.5 h-4 w-4" />
-            Deshacer
+            {t("panel.undo")}
           </Button>
         </div>
       )}
 
       {filtered.length === 0 ? (
         <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-          No hay reservas que coincidan con la búsqueda.
+          {t("panel.noResults")}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -296,14 +304,15 @@ export function ReservedNumbersPanel({
                       {group.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {group.numbers.length} número
-                      {group.numbers.length === 1 ? "" : "s"} ·{" "}
-                      {formatPrice(total)}
+                      {t("panel.numbersCount", { count: group.numbers.length })} ·{" "}
+                      {formatPrice(total, locale)}
                     </p>
                     {group.expiresAt && (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                         <Clock className="h-3.5 w-3.5" />
-                        Reserva hasta {formatDateTime(group.expiresAt)}
+                        {t("panel.reserveUntil", {
+                          date: formatDateTime(group.expiresAt, locale),
+                        })}
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -344,7 +353,7 @@ export function ReservedNumbersPanel({
                       onChange={() => toggleVerified(group.userId)}
                       disabled={busy}
                     />
-                    Comprobante recibido
+                    {t("panel.receiptReceived")}
                   </label>
 
                   <Input
@@ -355,9 +364,9 @@ export function ReservedNumbersPanel({
                         [group.userId]: event.target.value,
                       }))
                     }
-                    placeholder="Nota interna (opcional)"
+                    placeholder={t("panel.notePlaceholder")}
                     maxLength={300}
-                    aria-label={`Nota interna para ${group.name}`}
+                    aria-label={t("panel.noteAria", { name: group.name })}
                   />
                 </div>
 
@@ -370,14 +379,14 @@ export function ReservedNumbersPanel({
                     onClick={() => void markPaid(group)}
                     title={
                       isVerified
-                        ? "Marcar como pagado"
-                        : "Confirmá primero que recibiste el comprobante"
+                        ? t("panel.markPaidTitle")
+                        : t("panel.markPaidTitleDisabled")
                     }
                   >
                     <CheckCircle2 className="mr-1.5 h-4 w-4" />
                     {busyId === group.userId
-                      ? "Marcando…"
-                      : "Marcar como pagado"}
+                      ? t("panel.marking")
+                      : t("panel.markPaid")}
                   </Button>
                 </div>
               </li>
@@ -393,11 +402,11 @@ export function ReservedNumbersPanel({
             variant="success"
             disabled={busyId !== null || verified.size === 0}
             onClick={() => void markVerified()}
-            title="Marcá el comprobante de cada reserva que quieras validar"
+            title={t("panel.markVerifiedTitle")}
           >
             {busyId === "all"
-              ? "Marcando…"
-              : `Marcar verificadas (${verified.size})`}
+              ? t("panel.marking")
+              : t("panel.markVerified", { count: verified.size })}
           </Button>
         </div>
       )}

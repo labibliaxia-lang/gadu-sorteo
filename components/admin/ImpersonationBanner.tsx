@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Eye, Loader2, LogOut } from "lucide-react";
 
 import { Link, useRouter } from "@/src/i18n/navigation";
@@ -23,6 +24,7 @@ interface Props {
  * según el tema, con contraste AA en ambos.
  */
 export function ImpersonationBanner({ targetName, adminEmail }: Props) {
+  const t = useTranslations("Impersonation");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export function ImpersonationBanner({ targetName, adminEmail }: Props) {
 
     const result = await stopImpersonation();
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error"));
       setBusy(false);
       return;
     }
@@ -53,12 +55,12 @@ export function ImpersonationBanner({ targetName, adminEmail }: Props) {
         <p className="flex items-start gap-2 text-[13px] leading-snug sm:items-center">
           <Eye className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" aria-hidden="true" />
           <span>
-            <strong className="font-semibold">Modo Editor:</strong> estás
-            viendo la app como {targetName}. Las acciones quedan auditadas.
+            <strong className="font-semibold">{t("mode")}</strong>{" "}
+            {t("viewing", { name: targetName })}
             {adminEmail ? (
               <span className="hidden text-amber-900/80 sm:inline dark:text-amber-100/80">
                 {" "}
-                (entraste desde {adminEmail})
+                {t("from", { email: adminEmail })}
               </span>
             ) : null}
           </span>
@@ -69,7 +71,7 @@ export function ImpersonationBanner({ targetName, adminEmail }: Props) {
             <span role="alert" className="text-xs font-medium">
               {error}{" "}
               <Link href="/login" className="underline underline-offset-2">
-                Ir a iniciar sesión
+                {t("login")}
               </Link>
             </span>
           )}
@@ -90,7 +92,7 @@ export function ImpersonationBanner({ targetName, adminEmail }: Props) {
             ) : (
               <LogOut className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {busy ? "Saliendo…" : "Salir del modo editor"}
+            {busy ? t("exiting") : t("exit")}
           </Button>
         </div>
       </div>

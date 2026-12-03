@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import {
   CartesianGrid,
@@ -34,23 +35,36 @@ const palette = {
   light: { views: "#B37F00", visitors: "#8C6400" },
 };
 
-const numberFormatter = new Intl.NumberFormat("es-AR");
+const INTL_LOCALES: Record<string, string> = {
+  es: "es-AR",
+  en: "en-US",
+  pt: "pt-BR",
+};
 
-/** `YYYY-MM-DD` -> `dd/mm` (la fecha ya viene en hora de Argentina). */
-function shortDay(day: string): string {
+/** `YYYY-MM-DD` -> `dd/mm` (o `mm/dd` en inglés). */
+function shortDay(day: string, locale: string): string {
   const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(day);
-  return match ? `${match[2]}/${match[1]}` : day;
+  if (!match) return day;
+  return locale === "en"
+    ? `${match[2]}/${match[3]}`
+    : `${match[3]}/${match[2]}`;
 }
 
-/** `YYYY-MM-DD` -> `dd/mm/aaaa` para el tooltip. */
-function longDay(day: string): string {
+/** `YYYY-MM-DD` -> fecha numérica completa para el tooltip. */
+function longDay(day: string, locale: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : day;
+  if (!match) return day;
+  return locale === "en"
+    ? `${match[2]}/${match[3]}/${match[1]}`
+    : `${match[3]}/${match[2]}/${match[1]}`;
 }
 
 export function TrafficChart({ data }: { data: TrafficPoint[] }) {
+  const t = useTranslations("SuperCharts");
+  const locale = useLocale();
   const { resolvedTheme } = useTheme();
   const colors = resolvedTheme === "light" ? palette.light : palette.dark;
+  const numberFormatter = new Intl.NumberFormat(INTL_LOCALES[locale] ?? locale);
   const totalViews = data.reduce((sum, point) => sum + point.views, 0);
   const totalVisitors = data.reduce((sum, point) => sum + point.visitors, 0);
 
@@ -58,17 +72,17 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
     return (
       <EmptyState
         icon={Activity}
-        title="Todavía no hay visitas registradas"
-        description="Cuando alguien entre a la home o a la página de un sorteo, acá vas a ver la serie diaria de los últimos 30 días."
+        title={t("emptyTitle")}
+        description={t("emptyDescription")}
       />
     );
   }
 
-  const summary = `Tráfico de los últimos ${data.length} días: ${numberFormatter.format(
-    totalViews,
-  )} visitas y ${numberFormatter.format(
-    totalVisitors,
-  )} visitantes autenticados únicos.`;
+  const summary = t("summary", {
+    days: data.length,
+    views: numberFormatter.format(totalViews),
+    visitors: numberFormatter.format(totalVisitors),
+  });
 
   return (
     <figure className="space-y-3">
@@ -79,7 +93,7 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
             className="inline-block h-2 w-2 rounded-full"
             style={{ backgroundColor: colors.views }}
           />
-          Visitas
+          {t("views")}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
@@ -87,11 +101,13 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
             className="inline-block h-2 w-2 rounded-full"
             style={{ backgroundColor: colors.visitors }}
           />
-          Visitantes autenticados únicos
+          {t("uniqueVisitors")}
         </span>
         <span className="ml-auto font-mono tabular-nums">
-          {numberFormatter.format(totalViews)} visitas ·{" "}
-          {numberFormatter.format(totalVisitors)} visitantes
+          {t("totals", {
+            views: numberFormatter.format(totalViews),
+            visitors: numberFormatter.format(totalVisitors),
+          })}
         </span>
       </figcaption>
 
@@ -113,7 +129,7 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
             />
             <XAxis
               dataKey="day"
-              tickFormatter={shortDay}
+              tickFormatter={(value) => shortDay(String(value), locale)}
               tick={{ fontSize: 11, fill: "var(--fg-subtle)" }}
               tickLine={false}
               axisLine={{ stroke: "var(--hairline)" }}
@@ -138,10 +154,12 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
               }}
               labelStyle={{ color: "var(--fg-muted)", marginBottom: 4 }}
               itemStyle={{ color: "var(--fg)" }}
-              labelFormatter={(label) => longDay(String(label))}
+              labelFormatter={(label) => longDay(String(label), locale)}
               formatter={(value, name) => [
                 numberFormatter.format(Number(value) || 0),
-                String(name) === "views" ? "Visitas" : "Visitantes únicos",
+                String(name) === "views"
+                  ? t("tooltip.views")
+                  : t("tooltip.visitors"),
               ]}
             />
             <Line
@@ -168,11 +186,7 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
         </ResponsiveContainer>
       </div>
 
-      <p className="text-[11px] text-fg-subtle">
-        Visitas: todas las vistas registradas. Visitantes: cuentas
-        autenticadas únicas del día (las visitas anónimas no se pueden
-        distinguir entre sí sin guardar un identificador, y no se guarda).
-      </p>
+      <p className="text-[11px] text-fg-subtle">{t("note")}</p>
     </figure>
   );
 }

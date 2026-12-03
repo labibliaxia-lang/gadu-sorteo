@@ -1,22 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 
+import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { verifyAdmin } from "@/app/[locale]/admin/verify/actions";
-
-const ERROR_MESSAGES: Record<string, string> = {
-  invalid: "Código de administrador incorrecto. Intentá de nuevo.",
-  forbidden: "Tu cuenta no tiene permisos de superadministrador.",
-  rate: "Demasiados intentos. Esperá 15 minutos.",
-  unconfigured:
-    "El código maestro no está configurado en el servidor. Definí ADMIN_ACCESS_CODE_HASH y volvé a intentar.",
-};
 
 const CODE_LENGTH = 25;
 
@@ -25,17 +18,20 @@ export default function AdminVerifyPage({
 }: {
   searchParams: { next?: string; error?: string };
 }) {
+  const t = useTranslations("AdminVerify");
   const [showCode, setShowCode] = useState(false);
   const [code, setCode] = useState("");
 
   const rawNext = searchParams.next ?? "";
-  const next =
-    rawNext.startsWith("/admin") && !rawNext.startsWith("//")
-      ? rawNext
-      : "/admin/super";
+  const next = /^\/(?:(?:es|en|pt)\/)?admin(?:\/|$)/.test(rawNext)
+    ? rawNext
+    : "/admin/super";
 
-  const error = searchParams.error
-    ? (ERROR_MESSAGES[searchParams.error] ?? "No se pudo verificar la sesión.")
+  const errorKey = searchParams.error;
+  const error = errorKey
+    ? t.has(`errors.${errorKey}`)
+      ? t(`errors.${errorKey}`)
+      : t("errors.generic")
     : null;
 
   return (
@@ -46,12 +42,10 @@ export default function AdminVerifyPage({
         </div>
 
         <h1 className="text-center text-2xl font-bold tracking-tight">
-          Verificación de administrador
+          {t("title")}
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Por seguridad, ingresá la clave maestra de 25 caracteres. Se valida
-          en el servidor mediante hash SHA-256. La sesión del panel dura 30
-          minutos.
+          {t("description")}
         </p>
 
         {error && (
@@ -65,7 +59,7 @@ export default function AdminVerifyPage({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="code">Código de administrador</Label>
+              <Label htmlFor="code">{t("label")}</Label>
               <span className="font-mono text-xs text-muted-foreground">
                 {code.length}/{CODE_LENGTH}
               </span>
@@ -91,10 +85,8 @@ export default function AdminVerifyPage({
               <button
                 type="button"
                 onClick={() => setShowCode((v) => !v)}
-                aria-label={
-                  showCode ? "Ocultar código" : "Mostrar código"
-                }
-                title={showCode ? "Ocultar código" : "Mostrar código"}
+                aria-label={showCode ? t("hide") : t("show")}
+                title={showCode ? t("hide") : t("show")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground"
               >
                 {showCode ? (
@@ -108,14 +100,14 @@ export default function AdminVerifyPage({
 
           <button type="submit" className={cn(buttonVariants(), "w-full")}>
             <Lock className="mr-1.5 h-4 w-4" />
-            Desbloquear panel
+            {t("submit")}
           </button>
         </form>
 
         <p className="mt-5 text-center text-xs text-muted-foreground">
-          <Link href="/" className="underline underline-offset-4">
-            Volver al inicio
-          </Link>
+          <LocaleLink href="/" className="underline underline-offset-4">
+            {t("backHome")}
+          </LocaleLink>
         </p>
       </div>
     </div>

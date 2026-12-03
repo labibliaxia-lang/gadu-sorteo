@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export function ImageUploader({
   onChange,
   bucket = "raffle-images",
 }: ImageUploaderProps) {
+  const t = useTranslations("AdminUpload");
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,11 +29,11 @@ export function ImageUploader({
 
     // Validación básica de tipo y tamaño (5 MB máx).
     if (!file.type.startsWith("image/")) {
-      setError("El archivo debe ser una imagen.");
+      setError(t("errorType"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("La imagen no puede superar los 5 MB.");
+      setError(t("errorSize"));
       return;
     }
 
@@ -46,7 +48,7 @@ export function ImageUploader({
       .upload(path, file);
 
     if (uploadError) {
-      setError(uploadError.message);
+      setError(t("errorUpload"));
       setUploading(false);
       return;
     }
@@ -69,11 +71,15 @@ export function ImageUploader({
       {value ? (
         <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-lg border">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Vista previa" className="h-full w-full object-cover" />
+          <img
+            src={value}
+            alt={t("preview")}
+            className="h-full w-full object-cover"
+          />
         </div>
       ) : (
         <div className="flex aspect-video w-full max-w-sm items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-          Sin imagen
+          {t("empty")}
         </div>
       )}
 
@@ -85,7 +91,7 @@ export function ImageUploader({
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "Subiendo…" : value ? "Cambiar imagen" : "Subir imagen"}
+          {uploading ? t("uploading") : value ? t("change") : t("upload")}
         </Button>
         {value && (
           <Button
@@ -94,7 +100,7 @@ export function ImageUploader({
             size="sm"
             onClick={() => onChange("")}
           >
-            Quitar
+            {t("remove")}
           </Button>
         )}
       </div>

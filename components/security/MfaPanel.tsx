@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,27 +31,27 @@ function factorFriendlyName(date: Date): string {
   )} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** Traduce los errores de Supabase MFA sin filtrar detalles internos. */
+/** Devuelve la clave de mensaje para los errores habituales de Supabase MFA. */
 function mfaErrorMessage(message: string): string {
   const m = message.toLowerCase();
 
   if (m.includes("cancel") || m.includes("abortado")) {
-    return "Cancelaste la verificación. Probá de nuevo.";
+    return "errors.cancelled";
   }
   if (m.includes("invalid") || m.includes("incorrect")) {
-    return "El código no es válido. Revisá la app autenticadora y volvé a intentar.";
+    return "errors.invalid";
   }
   if (m.includes("expired")) {
-    return "El código venció. Generá uno nuevo en tu app autenticadora.";
+    return "errors.expired";
   }
   if (
     m.includes("not enabled") ||
     m.includes("disabled") ||
     m.includes("not supported")
   ) {
-    return "El proyecto no tiene el segundo factor habilitado. Activalo en Supabase (Authentication → Multi-Factor Auth).";
+    return "errors.notEnabled";
   }
-  return message;
+  return "errors.unknown";
 }
 
 /**
@@ -70,6 +71,7 @@ export function MfaPanel({
   currentLevel: string | null;
   required: boolean;
 }) {
+  const t = useTranslations("SecurityMfa");
   const supabase = createClient();
   const router = useRouter();
 
@@ -100,7 +102,7 @@ export function MfaPanel({
         return;
       }
       if (!data || data.type !== "totp" || !("totp" in data)) {
-        setError("No pudimos generar el código de activación.");
+        setError("errors.enroll");
         return;
       }
 
@@ -124,7 +126,7 @@ export function MfaPanel({
   async function confirmCode(factorId: string) {
     const clean = code.replace(/\s+/g, "");
     if (!/^\d{6}$/.test(clean)) {
-      setError("El código tiene 6 dígitos.");
+      setError("errors.codeLength");
       return;
     }
 
@@ -146,7 +148,7 @@ export function MfaPanel({
 
       setEnrollment(null);
       setCode("");
-      setNotice("Segundo factor activo en esta sesión.");
+      setNotice("noticeEnabled");
       router.refresh();
     } catch (unexpected) {
       setError(
@@ -175,7 +177,7 @@ export function MfaPanel({
         return;
       }
 
-      setNotice("Segundo factor desactivado.");
+      setNotice("noticeDisabled");
       router.refresh();
     } finally {
       setBusy(false);
@@ -189,34 +191,29 @@ export function MfaPanel({
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">Segundo factor (app autenticadora)</p>
+              <p className="font-semibold">{t("title")}</p>
               {isAal2 ? (
-                <Badge variant="success">Verificado</Badge>
+                <Badge variant="success">{t("badgeVerified")}</Badge>
               ) : verified.length > 0 ? (
-                <Badge variant="warning">Falta verificar</Badge>
+                <Badge variant="warning">{t("badgePending")}</Badge>
               ) : (
-                <Badge variant="outline">Sin activar</Badge>
+                <Badge variant="outline">{t("badgeOff")}</Badge>
               )}
             </div>
 
             <p className="text-sm text-muted-foreground">
-              Además de entrar con Google, te pedimos un código de 6 dígitos de
-              una app como Google Authenticator, Authy o 1Password. Si alguien
-              consigue tu cuenta de Google, sin ese código no entra.
+              {t("intro")}
             </p>
 
             {required && !isAal2 && (
               <p className="rounded-md border border-amber-500/50 bg-amber-500/10 p-2 text-xs text-amber-900 dark:text-amber-200">
-                El panel de administración exige este paso: hasta que lo
-                verifiques, no vas a poder entrar a /admin.
+                {t("requiredNotice")}
               </p>
             )}
 
             {verified.length > 0 && !isAal2 && !enrollment && (
               <div className="space-y-2">
-                <p className="text-sm">
-                  Escribí el código actual de tu app autenticadora.
-                </p>
+                <p className="text-sm">{t("enterCode")}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
                     value={code}
@@ -226,7 +223,7 @@ export function MfaPanel({
                     maxLength={6}
                     placeholder="000000"
                     className="w-32 font-mono tracking-[0.3em]"
-                    aria-label="Código de 6 dígitos"
+                    aria-label={t("codeAria")}
                   />
                   <Button
                     onClick={() => void confirmCode(verified[0].id)}
@@ -235,7 +232,7 @@ export function MfaPanel({
                     {busy ? (
                       <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                     ) : null}
-                    Verificar
+                    {t("verify")}
                   </Button>
                 </div>
               </div>
@@ -248,15 +245,13 @@ export function MfaPanel({
                 ) : (
                   <KeyRound className="mr-1.5 h-4 w-4" />
                 )}
-                Activar segundo factor
+                {t("activate")}
               </Button>
             )}
 
             {enrollment && (
               <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-                <p className="text-sm font-medium">
-                  1. Escaneá el código con tu app autenticadora
-                </p>
+                <p className="text-sm font-medium">{t("step1")}</p>
                 {/* El SDK de Supabase ya entrega `qr_code` como data URL completa
                     (auth-js le antepone `data:image/svg+xml;utf-8,`). Envolverla
                     otra vez rompe la imagen; solo se envuelve si viniera cruda. */}
@@ -269,21 +264,23 @@ export function MfaPanel({
                           enrollment.qrCode,
                         )}`
                   }
-                  alt="Código QR para la app autenticadora"
+                  alt={t("qrAlt")}
                   width={160}
                   height={160}
                   className="rounded-md bg-white p-2"
                 />
                 <p className="text-xs text-muted-foreground">
-                  ¿No podés escanear? Cargá esta clave a mano:{" "}
-                  <code className="break-all font-mono text-foreground">
-                    {enrollment.secret}
-                  </code>
+                  {t.rich("manualSecret", {
+                    secret: enrollment.secret,
+                    code: (chunks) => (
+                      <code className="break-all font-mono text-foreground">
+                        {chunks}
+                      </code>
+                    ),
+                  })}
                 </p>
 
-                <p className="text-sm font-medium">
-                  2. Escribí el código que muestra la app
-                </p>
+                <p className="text-sm font-medium">{t("step2")}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
                     value={code}
@@ -293,7 +290,7 @@ export function MfaPanel({
                     maxLength={6}
                     placeholder="000000"
                     className="w-32 font-mono tracking-[0.3em]"
-                    aria-label="Código de 6 dígitos"
+                    aria-label={t("codeAria")}
                   />
                   <Button
                     onClick={() => void confirmCode(enrollment.factorId)}
@@ -302,7 +299,7 @@ export function MfaPanel({
                     {busy ? (
                       <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                     ) : null}
-                    Activar
+                    {t("confirmActivate")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -313,7 +310,7 @@ export function MfaPanel({
                     }}
                     disabled={busy}
                   >
-                    Cancelar
+                    {t("cancel")}
                   </Button>
                 </div>
               </div>
@@ -321,41 +318,42 @@ export function MfaPanel({
 
             {pending.length > 0 && !enrollment && (
               <p className="text-xs text-muted-foreground">
-                Tenés {pending.length} activación(es) a medio terminar.{" "}
+                {t("pendingCount", { count: pending.length })}{" "}
                 <button
                   type="button"
                   className="underline underline-offset-4"
                   onClick={() => void removeFactor(pending[0].id)}
                   disabled={busy}
                 >
-                  Descartar la pendiente
+                  {t("discardPending")}
                 </button>
               </p>
             )}
 
             {verified.length > 0 && (
               <p className="text-xs text-muted-foreground">
-                Fecha de alta:{" "}
-                {verified[0].friendlyName ?? "sin nombre"}.{" "}
+                {t("enrolledOn", {
+                  name: verified[0].friendlyName ?? t("noName"),
+                })}{" "}
                 <button
                   type="button"
                   className="text-destructive underline underline-offset-4"
                   onClick={() => void removeFactor(verified[0].id)}
                   disabled={busy}
                 >
-                  Desactivar segundo factor
+                  {t("disable")}
                 </button>
               </p>
             )}
 
             {notice && (
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                {notice}
+                {t(notice)}
               </p>
             )}
             {error && (
               <p role="alert" className="text-xs text-destructive">
-                {error}
+                {t(error)}
               </p>
             )}
           </div>

@@ -6,6 +6,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import { useTranslations } from "next-intl";
 import {
   Camera,
   CheckCircle2,
@@ -35,15 +36,15 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png"];
 const ACCEPT_ATTR = ACCEPTED_IMAGE_TYPES.join(",");
 
 /** Valida del lado del cliente; el servidor vuelve a validar. */
-function validateImageFile(file: File, label: string): string | null {
+function validateImageFile(file: File): string | null {
   if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-    return `${label}: subí una imagen JPG o PNG.`;
+    return "images.type";
   }
   if (file.size <= 0) {
-    return `${label}: el archivo está vacío.`;
+    return "images.empty";
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    return `${label}: la imagen no puede superar los 5 MB.`;
+    return "images.tooLarge";
   }
   return null;
 }
@@ -81,21 +82,22 @@ function cameraErrorMessage(error: unknown): string {
     case "NotAllowedError":
     case "PermissionDeniedError":
     case "SecurityError":
-      return "Bloqueaste el acceso a la cámara. Habilitá el permiso de cámara en el navegador o subí una foto de tu selfie.";
+      return "camera.denied";
     case "NotFoundError":
     case "DevicesNotFoundError":
-      return "No encontramos una cámara conectada. Subí una foto de tu selfie desde el celular o la computadora.";
+      return "camera.notFound";
     case "NotReadableError":
     case "TrackStartError":
-      return "La cámara está siendo usada por otra aplicación. Cerrá esa app e intentá de nuevo, o subí una foto.";
+      return "camera.inUse";
     case "OverconstrainedError":
-      return "La cámara no admite la configuración solicitada. Probá de nuevo o subí una foto de tu selfie.";
+      return "camera.overconstrained";
     default:
-      return "No se pudo abrir la cámara. Revisá los permisos del navegador o subí una foto de tu selfie.";
+      return "camera.openFailed";
   }
 }
 
 export default function VerificacionPage() {
+  const t = useTranslations("AdminVerification");
   const [status, setStatus] = useState<VerificationStatus>("pending");
   const [loading, setLoading] = useState(true);
 
@@ -151,13 +153,11 @@ export default function VerificacionPage() {
     if (playPromise) {
       playPromise.catch(() => {
         if (mountedRef.current) {
-          setCameraError(
-            "La cámara se abrió pero no se pudo reproducir. Probá de nuevo o subí una foto de tu selfie.",
-          );
+          setCameraError(t("camera.playFailed"));
         }
       });
     }
-  }, [cameraState]);
+  }, [cameraState, t]);
 
   useEffect(() => {
     let active = true;
@@ -194,7 +194,7 @@ export default function VerificacionPage() {
         }
       } catch {
         if (active) {
-          setError("No se pudieron cargar tus datos. Recargá la página.");
+          setError(t("errors.loadFailed"));
           setLoading(false);
         }
       }
@@ -204,6 +204,7 @@ export default function VerificacionPage() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function selectFile(
@@ -216,9 +217,9 @@ export default function VerificacionPage() {
     event.target.value = "";
     if (!file) return;
 
-    const problem = validateImageFile(file, label);
+    const problem = validateImageFile(file);
     if (problem) {
-      setError(problem);
+      setError(t(problem, { label }));
       return;
     }
     setError(null);
@@ -238,9 +239,7 @@ export default function VerificacionPage() {
     if (cameraState === "starting" || cameraState === "on") return;
 
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setCameraError(
-        "Este navegador no permite usar la cámara. Podés subir una foto de tu selfie con el botón de abajo.",
-      );
+      setCameraError(t("camera.unsupported"));
       return;
     }
 
@@ -251,9 +250,7 @@ export default function VerificacionPage() {
       settled = true;
       if (mountedRef.current) {
         setCameraState("off");
-        setCameraError(
-          "La cámara tardó demasiado en responder. Probá de nuevo o subí una foto de tu selfie.",
-        );
+        setCameraError(t("camera.timeout"));
       }
     }, 20000);
 
@@ -284,7 +281,7 @@ export default function VerificacionPage() {
       }
       if (mountedRef.current) {
         setCameraState("off");
-        setCameraError(cameraErrorMessage(err));
+        setCameraError(t(cameraErrorMessage(err)));
       }
     }
   }
@@ -293,9 +290,7 @@ export default function VerificacionPage() {
     setCameraError(null);
     const video = videoRef.current;
     if (!video || video.readyState < 2 || video.videoWidth === 0) {
-      setCameraError(
-        "La cámara todavía no está lista. Esperá un segundo y volvé a intentar.",
-      );
+      setCameraError(t("camera.notReady"));
       return;
     }
 
@@ -305,9 +300,7 @@ export default function VerificacionPage() {
       canvas.height = video.videoHeight;
       const ctx = canvas.getContext("2d");
       if (!ctx) {
-        setCameraError(
-          "No se pudo procesar la imagen de la cámara. Subí una foto de tu selfie.",
-        );
+        setCameraError(t("camera.canvas"));
         return;
       }
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -315,9 +308,7 @@ export default function VerificacionPage() {
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            setCameraError(
-              "No se pudo capturar la selfie. Volvé a intentar o subí una foto.",
-            );
+            setCameraError(t("camera.captureFailed"));
             return;
           }
           const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
@@ -329,9 +320,7 @@ export default function VerificacionPage() {
         0.9,
       );
     } catch {
-      setCameraError(
-        "No se pudo capturar la selfie. Volvé a intentar o subí una foto de tu selfie.",
-      );
+      setCameraError(t("camera.captureFailed"));
     }
   }
 
@@ -369,14 +358,12 @@ export default function VerificacionPage() {
       });
 
       if (!result.ok) {
-        setError(result.error ?? "No se pudieron guardar los datos");
+        setError(t("errors.saveFailedGeneric"));
         return;
       }
-      setSuccess("Datos personales guardados.");
+      setSuccess(t("success.saved"));
     } catch {
-      setError(
-        "No se pudieron guardar los datos (¿sin conexión?). Probá de nuevo.",
-      );
+      setError(t("errors.saveNetwork"));
     } finally {
       setDataBusy(false);
     }
@@ -387,15 +374,11 @@ export default function VerificacionPage() {
     setSuccess(null);
 
     if (!dataComplete) {
-      setError(
-        "Completá y guardá tus datos personales antes de enviar la solicitud.",
-      );
+      setError(t("errors.incompleteData"));
       return;
     }
     if (!dniFrontFile || !dniBackFile || !selfieFile) {
-      setError(
-        "Para enviar la solicitud necesitás el frente del DNI, el dorso del DNI y la selfie.",
-      );
+      setError(t("errors.missingDocs"));
       return;
     }
 
@@ -408,22 +391,18 @@ export default function VerificacionPage() {
 
       const result = await submitKyc(fd);
       if (!result.ok) {
-        setError(result.error ?? "No se pudo enviar la solicitud.");
+        setError(t("errors.submitFailedGeneric"));
         return;
       }
 
       setStatus("pending");
-      setSuccess(
-        "Solicitud enviada, pendiente de revisión. El superadmin revisará las tres imágenes.",
-      );
+      setSuccess(t("success.submitted"));
       setDniFrontFile(null);
       setDniBackFile(null);
       setSelfieFile(null);
       stopCamera();
     } catch {
-      setError(
-        "No se pudo completar el envío (¿sin conexión?). Tu selección sigue cargada: probá de nuevo.",
-      );
+      setError(t("errors.submitNetwork"));
     } finally {
       setSubmitting(false);
     }
@@ -433,35 +412,30 @@ export default function VerificacionPage() {
     status === "approved"
       ? {
           icon: CheckCircle2,
-          text: "Identidad verificada. Ya podés publicar sorteos.",
+          text: t("banner.approved"),
           cls: "text-emerald-700 dark:text-emerald-400",
         }
       : status === "rejected"
         ? {
             icon: XCircle,
-            text: "Verificación rechazada. Volvé a enviar tu documentación.",
+            text: t("banner.rejected"),
             cls: "text-destructive",
           }
         : {
             icon: Clock,
-            text: "Pendiente de revisión por el superadmin.",
+            text: t("banner.pending"),
             cls: "text-amber-800 dark:text-amber-300",
           };
 
   if (loading) {
-    return <p className="text-muted-foreground">Cargando…</p>;
+    return <p className="text-muted-foreground">{t("loading")}</p>;
   }
 
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Verificación de identidad
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Es obligatoria para publicar sorteos. Necesitás tres imágenes
-          independientes: frente del DNI, dorso del DNI y selfie.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       <div
@@ -473,17 +447,16 @@ export default function VerificacionPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">0. Datos personales</CardTitle>
+          <CardTitle className="text-lg">{t("personal.title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Estos datos los revisa el superadmin junto con tu DNI. Se guardan
-            en tu perfil y no se muestran públicamente.
+            {t("personal.description")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="kyc-name" className="text-sm font-medium">
-                Nombre completo
+                {t("personal.fullName")}
               </label>
               <Input
                 id="kyc-name"
@@ -494,71 +467,71 @@ export default function VerificacionPage() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="kyc-dni" className="text-sm font-medium">
-                Número de DNI
+                {t("personal.dniNumber")}
               </label>
               <Input
                 id="kyc-dni"
                 value={dniNumber}
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="Sin puntos"
+                placeholder={t("personal.dniPlaceholder")}
                 onChange={(event) => setDniNumber(event.target.value)}
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="kyc-phone" className="text-sm font-medium">
-                Teléfono
+                {t("personal.phone")}
               </label>
               <Input
                 id="kyc-phone"
                 value={phone}
                 maxLength={30}
-                placeholder="Ej: 11 2345 6789"
+                placeholder={t("personal.phonePlaceholder")}
                 onChange={(event) => setPhone(event.target.value)}
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="kyc-location" className="text-sm font-medium">
-                Ciudad / zona
+                {t("personal.location")}
               </label>
               <Input
                 id="kyc-location"
                 value={location}
                 maxLength={80}
-                placeholder="Ej: Palermo, CABA"
+                placeholder={t("personal.locationPlaceholder")}
                 onChange={(event) => setLocation(event.target.value)}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <label htmlFor="kyc-dni-address" className="text-sm font-medium">
-                Dirección que figura en tu DNI
+                {t("personal.dniAddress")}
               </label>
               <Input
                 id="kyc-dni-address"
                 value={dniAddress}
                 maxLength={240}
-                placeholder="Ej: Av. San Martín 1234, Capital Federal"
+                placeholder={t("personal.dniAddressPlaceholder")}
                 onChange={(event) => setDniAddress(event.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Copiala como está impresa en el DNI. <strong>No</strong> hace
-                falta que coincida con tu dirección de entrega: el DNI es un dato
-                legal y podés recibir el premio en otro domicilio.
+                {t.rich("personal.dniAddressHint", {
+                  strong: (chunks) => <strong>{chunks}</strong>,
+                })}
               </p>
               <p className="text-xs text-muted-foreground">
-                Tu dirección de entrega actual:{" "}
+                {t("personal.deliveryAddressLabel")}{" "}
                 {deliveryAddress ? (
                   <strong>
                     {deliveryAddress}, {deliveryCity}, {deliveryProvince},{" "}
                     {deliveryPostalCode}
                   </strong>
                 ) : (
-                  "todavía no la cargaste en tu perfil."
+                  t("personal.noDeliveryAddress")
                 )}
               </p>
               {dniAddress.trim().length > 0 && dniAddress.trim().length < 10 && (
                 <p className="text-xs text-amber-800 dark:text-amber-300">
-                  Escribí la dirección completa, con calle y número.
+                  {t("personal.addressTooShort")}
                 </p>
               )}
             </div>
@@ -570,12 +543,11 @@ export default function VerificacionPage() {
               onClick={() => void saveData()}
               disabled={!dataComplete || dataBusy}
             >
-              {dataBusy ? "Guardando…" : "Guardar datos"}
+              {dataBusy ? t("personal.saving") : t("personal.save")}
             </Button>
             {!dataComplete && (
               <p className="text-xs text-amber-800 dark:text-amber-300">
-                Completá nombre, DNI, teléfono, ubicación, dirección de entrega
-                y dirección del DNI para continuar.
+                {t("personal.completeHint")}
               </p>
             )}
           </div>
@@ -587,7 +559,7 @@ export default function VerificacionPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 text-lg">
-              <span>1. Frente del DNI</span>
+              <span>{t("docs.frontTitle")}</span>
               {dniFrontPreview && (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               )}
@@ -602,7 +574,7 @@ export default function VerificacionPage() {
               onChange={(event) =>
                 selectFile(
                   event,
-                  "Frente del DNI",
+                  t("labels.front"),
                   setDniFrontFile,
                 )
               }
@@ -611,12 +583,12 @@ export default function VerificacionPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={dniFrontPreview}
-                alt="Frente del DNI"
+                alt={t("docs.frontAlt")}
                 className="aspect-[16/10] w-full rounded-lg border object-cover"
               />
             ) : (
               <div className="flex aspect-[16/10] w-full items-center justify-center rounded-lg border border-dashed px-3 text-center text-sm text-muted-foreground">
-                Sin imagen
+                {t("docs.noImage")}
               </div>
             )}
             <Button
@@ -630,7 +602,7 @@ export default function VerificacionPage() {
               }
             >
               <UploadCloud className="mr-1.5 h-4 w-4" />
-              {dniFrontPreview ? "Cambiar frente" : "Subir frente"}
+              {dniFrontPreview ? t("docs.changeFront") : t("docs.uploadFront")}
             </Button>
           </CardContent>
         </Card>
@@ -639,7 +611,7 @@ export default function VerificacionPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 text-lg">
-              <span>2. Dorso del DNI</span>
+              <span>{t("docs.backTitle")}</span>
               {dniBackPreview && (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               )}
@@ -652,19 +624,19 @@ export default function VerificacionPage() {
               className="hidden"
               id="kyc-dni-back"
               onChange={(event) =>
-                selectFile(event, "Dorso del DNI", setDniBackFile)
+                selectFile(event, t("labels.back"), setDniBackFile)
               }
             />
             {dniBackPreview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={dniBackPreview}
-                alt="Dorso del DNI"
+                alt={t("docs.backAlt")}
                 className="aspect-[16/10] w-full rounded-lg border object-cover"
               />
             ) : (
               <div className="flex aspect-[16/10] w-full items-center justify-center rounded-lg border border-dashed px-3 text-center text-sm text-muted-foreground">
-                Sin imagen
+                {t("docs.noImage")}
               </div>
             )}
             <Button
@@ -676,7 +648,7 @@ export default function VerificacionPage() {
               onClick={() => document.getElementById("kyc-dni-back")?.click()}
             >
               <UploadCloud className="mr-1.5 h-4 w-4" />
-              {dniBackPreview ? "Cambiar dorso" : "Subir dorso"}
+              {dniBackPreview ? t("docs.changeBack") : t("docs.uploadBack")}
             </Button>
           </CardContent>
         </Card>
@@ -685,7 +657,7 @@ export default function VerificacionPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 text-lg">
-              <span>3. Selfie en vivo</span>
+              <span>{t("docs.selfieTitle")}</span>
               {selfiePreview && (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               )}
@@ -709,7 +681,7 @@ export default function VerificacionPage() {
                     onClick={captureSelfie}
                   >
                     <Camera className="mr-2 h-5 w-5" />
-                    Tomar foto
+                    {t("docs.capture")}
                   </Button>
                   <Button
                     type="button"
@@ -718,7 +690,7 @@ export default function VerificacionPage() {
                     className="w-full"
                     onClick={stopCamera}
                   >
-                    Cancelar
+                    {t("docs.cancel")}
                   </Button>
                 </div>
               </>
@@ -728,7 +700,7 @@ export default function VerificacionPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={selfiePreview}
-                    alt="Selfie"
+                    alt={t("docs.selfieAlt")}
                     className="aspect-[16/10] w-full rounded-lg border object-cover"
                   />
                 ) : (
@@ -736,10 +708,10 @@ export default function VerificacionPage() {
                     {cameraState === "starting" ? (
                       <span className="flex items-center gap-2">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Conectando cámara…
+                        {t("docs.connecting")}
                       </span>
                     ) : (
-                      "Sin imagen"
+                      t("docs.noImage")
                     )}
                   </div>
                 )}
@@ -749,14 +721,13 @@ export default function VerificacionPage() {
                   className="hidden"
                   id="kyc-selfie-file"
                   onChange={(event) =>
-                    selectFile(event, "Selfie", setSelfieFile)
+                    selectFile(event, t("labels.selfie"), setSelfieFile)
                   }
                 />
                 {selfiePreview && (
                   <p className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    Selfie capturada. Revisala: si no te gusta cómo salió,
-                    repetila antes de enviar.
+                    {t("docs.selfieReadyHint")}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
@@ -772,7 +743,7 @@ export default function VerificacionPage() {
                     ) : (
                       <Camera className="mr-1.5 h-4 w-4" />
                     )}
-                    {selfiePreview ? "Repetir foto" : "Tomar foto con la cámara"}
+                    {selfiePreview ? t("docs.retake") : t("docs.takePhoto")}
                   </Button>
                   <Button
                     type="button"
@@ -784,7 +755,7 @@ export default function VerificacionPage() {
                     }
                   >
                     <ImagePlus className="mr-1.5 h-4 w-4" />
-                    Subir foto
+                    {t("docs.uploadPhoto")}
                   </Button>
                 </div>
               </>
@@ -802,10 +773,26 @@ export default function VerificacionPage() {
         <CardContent className="space-y-3 p-4">
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <span>
-              Frente: {dniFrontFile ? "listo ✓" : "falta"}
+              {t("docs.frontStatus", {
+                state: dniFrontFile
+                  ? t("docs.statusReady")
+                  : t("docs.statusMissing"),
+              })}
             </span>
-            <span>Dorso: {dniBackFile ? "listo ✓" : "falta"}</span>
-            <span>Selfie: {selfieFile ? "listo ✓" : "falta"}</span>
+            <span>
+              {t("docs.backStatus", {
+                state: dniBackFile
+                  ? t("docs.statusReady")
+                  : t("docs.statusMissing"),
+              })}
+            </span>
+            <span>
+              {t("docs.selfieStatus", {
+                state: selfieFile
+                  ? t("docs.statusReady")
+                  : t("docs.statusMissing"),
+              })}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -823,16 +810,16 @@ export default function VerificacionPage() {
               ) : (
                 <UploadCloud className="mr-1.5 h-4 w-4" />
               )}
-              {submitting ? "Enviando…" : "Enviar solicitud de verificación"}
+              {submitting ? t("docs.submitting") : t("docs.submit")}
             </Button>
             {!docsReady && (
               <p className="text-xs text-muted-foreground">
-                Las tres imágenes son obligatorias para enviar.
+                {t("docs.docsRequiredHint")}
               </p>
             )}
             {status === "approved" && (
               <p className="text-xs text-muted-foreground">
-                Tu identidad ya está verificada.
+                {t("docs.alreadyVerified")}
               </p>
             )}
           </div>

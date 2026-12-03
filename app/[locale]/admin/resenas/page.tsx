@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Star } from "lucide-react";
 
+import { Link } from "@/src/i18n/navigation";
 import { requireAdminSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ReviewReplyForm } from "@/components/ReviewSection";
@@ -13,6 +14,8 @@ import { formatDateTime } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function AdminReviewsPage() {
+  const t = await getTranslations("AdminReviews");
+  const locale = await getLocale();
   const session = await requireAdminSession();
   if (!session) redirect("/login");
 
@@ -48,11 +51,8 @@ export default async function AdminReviewsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Reseñas</h1>
-          <p className="text-sm text-muted-foreground">
-            Solo compradores con números pagados en sorteos finalizados pueden
-            calificarte. Responder es público y suma confianza.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {reviews.length > 0 && (
           <div className="flex items-center gap-2 rounded-full border px-3 py-1.5">
@@ -61,8 +61,7 @@ export default async function AdminReviewsPage() {
               {formatRating(average)}
             </span>
             <span className="text-xs text-muted-foreground">
-              ({reviews.length} reseña{reviews.length === 1 ? "" : "s"} ·{" "}
-              {answered} respondida{answered === 1 ? "" : "s"})
+              ({t("summary", { count: reviews.length, answered })})
             </span>
           </div>
         )}
@@ -71,16 +70,13 @@ export default async function AdminReviewsPage() {
       {reviews.length === 0 ? (
         <Card className="border-dashed text-center">
           <CardContent className="space-y-2 py-12 text-sm text-muted-foreground">
-            <p>Todavía no recibiste reseñas.</p>
-            <p>
-              Cuando sortees y tus compradores califiquen, las vas a ver acá
-              para responder.
-            </p>
+            <p>{t("emptyTitle")}</p>
+            <p>{t("emptyDescription")}</p>
             <Link
               href="/admin/sorteos"
               className="text-amber-800 underline-offset-4 hover:underline dark:text-amber-300"
             >
-              Ir a mis sorteos
+              {t("goToRaffles")}
             </Link>
           </CardContent>
         </Card>
@@ -92,10 +88,10 @@ export default async function AdminReviewsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">
-                      {review.user_name || "Comprador"}
+                      {review.user_name || t("buyerFallback")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDateTime(review.created_at)}
+                      {formatDateTime(review.created_at, locale)}
                       {titles.get(review.raffle_id)
                         ? ` · ${titles.get(review.raffle_id)}`
                         : ""}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { Instagram, MapPin, Phone, User } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -20,18 +21,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-const schema = z.object({
-  full_name: z.string().min(2, "Ingresá tu nombre"),
-  phone: z.string().optional(),
-  instagram_url: z.string().optional(),
-  location: z.string().optional(),
-  purchase_message: z.string().optional(),
-  prize_message: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof schema>;
+type FormValues = {
+  full_name: string;
+  phone?: string;
+  instagram_url?: string;
+  location?: string;
+  purchase_message?: string;
+  prize_message?: string;
+};
 
 export default function AdminPerfilPage() {
+  const t = useTranslations("AdminProfile");
   const router = useRouter();
   const supabase = createClient();
 
@@ -40,6 +40,19 @@ export default function AdminPerfilPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        full_name: z.string().min(2, t("errors.nameMin")),
+        phone: z.string().optional(),
+        instagram_url: z.string().optional(),
+        location: z.string().optional(),
+        purchase_message: z.string().optional(),
+        prize_message: z.string().optional(),
+      }),
+    [t],
+  );
 
   const {
     register,
@@ -91,7 +104,7 @@ export default function AdminPerfilPage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      setError("No estás autenticado.");
+      setError(t("errorAuth"));
       setSaving(false);
       return;
     }
@@ -110,38 +123,36 @@ export default function AdminPerfilPage() {
       .eq("id", user.id);
 
     if (updateError) {
-      setError(updateError.message);
+      setError(t("errorSave"));
       setSaving(false);
       return;
     }
 
-    setSuccess("Perfil actualizado correctamente.");
+    setSuccess(t("success"));
     setSaving(false);
     router.refresh();
   }
 
   if (loading) {
-    return <p className="text-muted-foreground">Cargando…</p>;
+    return <p className="text-muted-foreground">{t("loading")}</p>;
   }
 
   return (
     <div className="mx-auto max-w-xl">
       <Card>
         <CardHeader>
-          <CardTitle>Mi perfil público</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Esta información se muestra en tus sorteos para generar confianza.
-          </p>
+          <CardTitle>{t("title")}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="space-y-2">
-              <Label>Foto de perfil</Label>
+              <Label>{t("photoLabel")}</Label>
               <ImageUploader value={avatarUrl} onChange={setAvatarUrl} />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="full_name">Nombre</Label>
+              <Label htmlFor="full_name">{t("nameLabel")}</Label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -158,40 +169,40 @@ export default function AdminPerfilPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Teléfono (WhatsApp)</Label>
+              <Label htmlFor="phone">{t("phoneLabel")}</Label>
               <div className="relative">
                 <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="phone"
                   type="tel"
                   className="pl-9"
-                  placeholder="+54 9 11 1234 5678"
+                  placeholder={t("phonePlaceholder")}
                   {...register("phone")}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="instagram_url">Instagram (usuario o URL)</Label>
+              <Label htmlFor="instagram_url">{t("instagramLabel")}</Label>
               <div className="relative">
                 <Instagram className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="instagram_url"
                   className="pl-9"
-                  placeholder="@tucuenta"
+                  placeholder={t("instagramPlaceholder")}
                   {...register("instagram_url")}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="location">Ciudad / Ubicación</Label>
+              <Label htmlFor="location">{t("locationLabel")}</Label>
               <div className="relative">
                 <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="location"
                   className="pl-9"
-                  placeholder="Alta Gracia, Córdoba"
+                  placeholder={t("locationPlaceholder")}
                   {...register("location")}
                 />
               </div>
@@ -199,24 +210,22 @@ export default function AdminPerfilPage() {
 
             {/* Mensajes de notificación */}
             <div className="space-y-3 rounded-xl border p-4">
-              <p className="text-sm font-semibold">Mensajes de notificación</p>
+              <p className="text-sm font-semibold">{t("notificationsTitle")}</p>
               <div className="space-y-2">
-                <Label htmlFor="purchase_message">
-                  Mensaje de confirmación de compra
-                </Label>
+                <Label htmlFor="purchase_message">{t("purchaseLabel")}</Label>
                 <Textarea
                   id="purchase_message"
                   rows={3}
-                  placeholder="Ej: ¡Gracias por tu compra! Tus números quedaron confirmados…"
+                  placeholder={t("purchasePlaceholder")}
                   {...register("purchase_message")}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="prize_message">Mensaje de premios</Label>
+                <Label htmlFor="prize_message">{t("prizeLabel")}</Label>
                 <Textarea
                   id="prize_message"
                   rows={3}
-                  placeholder="Ej: ¡Felicitaciones! Te contactaremos para coordinar la entrega…"
+                  placeholder={t("prizePlaceholder")}
                   {...register("prize_message")}
                 />
               </div>
@@ -226,7 +235,7 @@ export default function AdminPerfilPage() {
             {success && <p className="text-sm text-green-600">{success}</p>}
 
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? "Guardando…" : "Guardar cambios"}
+              {saving ? t("saving") : t("save")}
             </Button>
           </form>
         </CardContent>

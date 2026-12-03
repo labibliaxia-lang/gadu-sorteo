@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Loader2, LogIn } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function ImpersonateButton({
   role,
   disabled = false,
 }: Props) {
+  const t = useTranslations("SuperDashboard.impersonate");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,26 +40,18 @@ export function ImpersonateButton({
   async function enter() {
     if (busy) return;
 
-    const name = targetName?.trim() || "este usuario";
-    const confirmed = window.confirm(
-      `¿Entrar en modo editor como ${name}?\n\n` +
-        "Vas a ver la app con su sesión. La entrada y la salida quedan registradas en la auditoría. " +
-        "Para volver a tu cuenta usá el botón «Salir del modo editor» del banner que aparece arriba.",
-    );
+    const name = targetName?.trim() || t("thisUser");
+    const confirmed = window.confirm(t("confirm", { name }));
     if (!confirmed) return;
 
-    const motivo =
-      window.prompt(
-        "Motivo (opcional, queda registrado en la auditoría):",
-        "",
-      ) ?? "";
+    const motivo = window.prompt(t("reasonPrompt"), "") ?? "";
 
     setBusy(true);
     setError(null);
 
     const result = await startImpersonation(userId, motivo);
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.generic"));
       setBusy(false);
       return;
     }
@@ -84,7 +78,7 @@ export function ImpersonateButton({
         ) : (
           <LogIn className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
         )}
-        {busy ? "Entrando…" : "Entrar como usuario"}
+        {busy ? t("entering") : t("enter")}
       </Button>
       {error && (
         <span role="alert" className="text-2xs text-destructive">

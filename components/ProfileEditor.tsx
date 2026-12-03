@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Camera, Loader2, Save } from "lucide-react";
 
 import { updateProfile } from "@/app/perfil/actions";
@@ -49,6 +50,7 @@ export function ProfileEditor({
   email: string | null;
   onSaved: (patch: Record<string, string | null>) => void;
 }) {
+  const t = useTranslations("AccountProfile");
   const router = useRouter();
   const supabase = createClient();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -79,11 +81,11 @@ export function ProfileEditor({
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("La foto debe ser una imagen.");
+      setError("errors.imageType");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("La foto no puede superar los 5 MB.");
+      setError("errors.imageSize");
       return;
     }
 
@@ -99,7 +101,7 @@ export function ProfileEditor({
       .upload(path, file, { upsert: true });
 
     if (uploadError) {
-      setError(uploadError.message);
+      setError("errors.upload");
       setUploading(false);
       return;
     }
@@ -132,11 +134,11 @@ export function ProfileEditor({
     setSaving(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError("errors.save");
       return;
     }
 
-    setMessage("Perfil actualizado.");
+    setMessage("saved");
     onSaved({
       full_name: fullName,
       phone: phone || null,
@@ -164,7 +166,7 @@ export function ProfileEditor({
             {preview || avatarUrl ? (
               <Image
                 src={preview ?? avatarUrl}
-                alt={fullName || "Foto de perfil"}
+                alt={fullName || t("photoAlt")}
                 fill
                 sizes="80px"
                 className="rounded-full object-cover"
@@ -177,7 +179,7 @@ export function ProfileEditor({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              aria-label="Cambiar foto de perfil"
+              aria-label={t("changePhoto")}
               className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border bg-background shadow-soft transition hover:bg-accent"
             >
               {uploading ? (
@@ -197,15 +199,15 @@ export function ProfileEditor({
 
           <div className="min-w-0 flex-1 space-y-1">
             <p className="flex flex-wrap items-center gap-2 font-display text-xl font-semibold">
-              {fullName || "Usuario"}
+              {fullName || t("userFallback")}
               <Badge variant={isOrganizer ? "success" : "secondary"}>
                 {profile.role === "superadmin"
-                  ? "Superadmin"
+                  ? t("roleSuperadmin")
                   : isOrganizer
                     ? isPremium
-                      ? "Organizador Premium"
-                      : "Organizador"
-                    : "Usuario"}
+                      ? t("roleOrganizerPremium")
+                      : t("roleOrganizer")
+                    : t("roleUser")}
               </Badge>
             </p>
             {email && (
@@ -216,7 +218,7 @@ export function ProfileEditor({
                 href={`/organizador/${profile.slug}`}
                 className="text-xs text-brand-800 underline-offset-4 hover:underline dark:text-brand-300"
               >
-                Ver perfil público
+                {t("publicProfile")}
               </Link>
             )}
           </div>
@@ -225,7 +227,7 @@ export function ProfileEditor({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="profile-name" className="text-sm font-medium">
-              Nombre visible
+              {t("nameLabel")}
             </label>
             <Input
               id="profile-name"
@@ -236,46 +238,44 @@ export function ProfileEditor({
           </div>
           <div className="space-y-1.5">
             <label htmlFor="profile-phone" className="text-sm font-medium">
-              Teléfono
+              {t("phoneLabel")}
             </label>
             <Input
               id="profile-phone"
               value={phone}
               maxLength={30}
-              placeholder="Ej: 11 2345 6789"
+              placeholder={t("phonePlaceholder")}
               onChange={(event) => setPhone(event.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Privado: sólo se usa para coordinar entregas.
+              {t("phoneHint")}
             </p>
           </div>
         </div>
 
         <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
           <div>
-            <p className="text-sm font-semibold">Dirección de recepción</p>
+            <p className="text-sm font-semibold">{t("addressTitle")}</p>
             <p className="text-xs text-muted-foreground">
-              Obligatoria para todos. Es privada: sólo la ve el organizador si
-              ganás un premio. Si sos organizador, debe coincidir con la
-              dirección de tu DNI.
+              {t("addressHint")}
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <label htmlFor="profile-address" className="text-sm font-medium">
-                Dirección y número
+                {t("addressLabel")}
               </label>
               <Input
                 id="profile-address"
                 value={addressLine}
                 maxLength={160}
-                placeholder="Calle, número, piso/depto"
+                placeholder={t("addressPlaceholder")}
                 onChange={(event) => setAddressLine(event.target.value)}
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="profile-city" className="text-sm font-medium">
-                Ciudad
+                {t("cityLabel")}
               </label>
               <Input
                 id="profile-city"
@@ -286,7 +286,7 @@ export function ProfileEditor({
             </div>
             <div className="space-y-1.5">
               <label htmlFor="profile-province" className="text-sm font-medium">
-                Provincia
+                {t("provinceLabel")}
               </label>
               <Input
                 id="profile-province"
@@ -297,7 +297,7 @@ export function ProfileEditor({
             </div>
             <div className="space-y-1.5">
               <label htmlFor="profile-postal" className="text-sm font-medium">
-                Código postal
+                {t("postalLabel")}
               </label>
               <Input
                 id="profile-postal"
@@ -308,7 +308,7 @@ export function ProfileEditor({
             </div>
             <div className="space-y-1.5">
               <label htmlFor="profile-country" className="text-sm font-medium">
-                País
+                {t("countryLabel")}
               </label>
               <Input
                 id="profile-country"
@@ -328,13 +328,13 @@ export function ProfileEditor({
                   htmlFor="profile-location"
                   className="text-sm font-medium"
                 >
-                  Ubicación
+                  {t("locationLabel")}
                 </label>
                 <Input
                   id="profile-location"
                   value={location}
                   maxLength={80}
-                  placeholder="Ciudad / zona"
+                  placeholder={t("locationPlaceholder")}
                   onChange={(event) => setLocation(event.target.value)}
                 />
               </div>
@@ -343,13 +343,13 @@ export function ProfileEditor({
                   htmlFor="profile-instagram"
                   className="text-sm font-medium"
                 >
-                  Instagram
+                  {t("instagramLabel")}
                 </label>
                 <Input
                   id="profile-instagram"
                   value={instagram}
                   maxLength={120}
-                  placeholder="@tuusuario"
+                  placeholder={t("instagramPlaceholder")}
                   onChange={(event) => setInstagram(event.target.value)}
                 />
               </div>
@@ -357,49 +357,48 @@ export function ProfileEditor({
 
             <div className="space-y-1.5">
               <label htmlFor="profile-bio" className="text-sm font-medium">
-                Bio pública
+                {t("bioLabel")}
               </label>
               <Textarea
                 id="profile-bio"
                 value={bio}
                 maxLength={400}
                 rows={3}
-                placeholder="Contá quién sos y qué sorteás."
+                placeholder={t("bioPlaceholder")}
                 onChange={(event) => setBio(event.target.value)}
               />
               <p className="text-right text-xs text-muted-foreground">
-                {bio.trim().length}/400
+                {t("bioCounter", { count: bio.trim().length })}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="profile-website" className="text-sm font-medium">
-                Sitio web
+                {t("websiteLabel")}
               </label>
               <Input
                 id="profile-website"
                 value={website}
                 maxLength={200}
-                placeholder="https://tu-sitio.com"
+                placeholder={t("websitePlaceholder")}
                 onChange={(event) => setWebsite(event.target.value)}
               />
             </div>
 
             <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
-              La bio, ubicación, Instagram y sitio web se muestran en tu perfil
-              público. El teléfono y el email no.
+              {t("publicFieldsHint")}
             </p>
           </>
         )}
 
         {error && (
           <p className="rounded-md bg-destructive/10 p-2 text-xs text-destructive">
-            {error}
+            {t(error)}
           </p>
         )}
         {message && (
           <p className="rounded-md bg-emerald-500/10 p-2 text-xs text-emerald-700 dark:text-emerald-300">
-            {message}
+            {t(message)}
           </p>
         )}
 
@@ -410,7 +409,7 @@ export function ProfileEditor({
             ) : (
               <Save className="mr-1.5 h-4 w-4" />
             )}
-            {saving ? "Guardando…" : "Guardar perfil"}
+            {saving ? t("saving") : t("save")}
           </Button>
         </div>
       </CardContent>

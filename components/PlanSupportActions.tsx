@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { CreditCard, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,14 +11,6 @@ import {
   extendUserPlan,
   type PlanId,
 } from "@/app/[locale]/admin/super/actions";
-
-const PLAN_OPTIONS: { value: PlanId; label: string }[] = [
-  { value: "free", label: "Free" },
-  { value: "organizador", label: "Starter" },
-  { value: "pro", label: "Pro" },
-  { value: "premium", label: "Premium" },
-  { value: "social", label: "Social / ONG" },
-];
 
 const DAYS_OPTIONS = [30, 60, 90, 180, 365];
 
@@ -32,6 +25,7 @@ export function PlanSupportActions({
   userId: string;
   currentPlan: PlanId | null;
 }) {
+  const t = useTranslations("SuperPlans");
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>(currentPlan ?? "organizador");
   const [days, setDays] = useState(30);
@@ -41,6 +35,15 @@ export function PlanSupportActions({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Nombres de plan: marcas del producto; sólo «Social / ONG» cambia de idioma.
+  const planOptions: { value: PlanId; label: string }[] = [
+    { value: "free", label: "Free" },
+    { value: "organizador", label: "Starter" },
+    { value: "pro", label: "Pro" },
+    { value: "premium", label: "Premium" },
+    { value: "social", label: t("plan.social") },
+  ];
 
   async function submit() {
     setBusy(true);
@@ -61,13 +64,13 @@ export function PlanSupportActions({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.generic"));
       return;
     }
 
     setAmount("");
     setNote("");
-    setMessage(`Plan extendido hasta ${result.expiresAt}.`);
+    setMessage(t("success", { expiresAt: result.expiresAt }));
     router.refresh();
   }
 
@@ -75,13 +78,15 @@ export function PlanSupportActions({
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="mb-1 block text-xs text-muted-foreground">Plan</span>
+          <span className="mb-1 block text-xs text-muted-foreground">
+            {t("fields.plan")}
+          </span>
           <select
             value={plan}
             onChange={(event) => setPlan(event.target.value as PlanId)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
-            {PLAN_OPTIONS.map((option) => (
+            {planOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -91,7 +96,7 @@ export function PlanSupportActions({
 
         <label className="text-sm">
           <span className="mb-1 block text-xs text-muted-foreground">
-            Días a sumar
+            {t("fields.days")}
           </span>
           <select
             value={days}
@@ -100,7 +105,7 @@ export function PlanSupportActions({
           >
             {DAYS_OPTIONS.map((option) => (
               <option key={option} value={option}>
-                {option} días
+                {t("daysOption", { count: option })}
               </option>
             ))}
           </select>
@@ -108,7 +113,7 @@ export function PlanSupportActions({
 
         <label className="text-sm">
           <span className="mb-1 block text-xs text-muted-foreground">
-            Monto (ARS)
+            {t("fields.amount")}
           </span>
           <Input
             value={amount}
@@ -119,28 +124,30 @@ export function PlanSupportActions({
         </label>
 
         <label className="text-sm">
-          <span className="mb-1 block text-xs text-muted-foreground">Medio</span>
+          <span className="mb-1 block text-xs text-muted-foreground">
+            {t("fields.method")}
+          </span>
           <select
             value={method}
             onChange={(event) => setMethod(event.target.value)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
-            <option value="transferencia">Transferencia</option>
-            <option value="efectivo">Efectivo</option>
-            <option value="otro">Otro</option>
+            <option value="transferencia">{t("method.transfer")}</option>
+            <option value="efectivo">{t("method.cash")}</option>
+            <option value="otro">{t("method.other")}</option>
           </select>
         </label>
       </div>
 
       <label className="block text-sm">
         <span className="mb-1 block text-xs text-muted-foreground">
-          Nota (opcional)
+          {t("fields.note")}
         </span>
         <Input
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={300}
-          placeholder="Ej: transferencia del 03/11, comprobante 123"
+          placeholder={t("notePlaceholder")}
         />
       </label>
 
@@ -150,7 +157,7 @@ export function PlanSupportActions({
         ) : (
           <CreditCard className="mr-1.5 h-4 w-4" />
         )}
-        Registrar pago y extender plan
+        {t("submit")}
       </Button>
 
       {message && (

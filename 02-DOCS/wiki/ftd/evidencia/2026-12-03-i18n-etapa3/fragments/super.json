@@ -1,0 +1,1271 @@
+{
+  "es": {
+    "SuperDashboard": {
+      "filters": {
+        "all": "Todos",
+        "users": "Usuarios",
+        "organizers": "Organizadores",
+        "superadmins": "Superadmins"
+      },
+      "roles": {
+        "user": "Usuario",
+        "admin": "Organizador",
+        "superadmin": "Superadmin",
+        "current": "Superadmin (actual)"
+      },
+      "searchPlaceholder": "Buscar en todos los usuarios…",
+      "newOrganizer": "Nuevo Organizador",
+      "columns": {
+        "user": "Usuario",
+        "email": "Email",
+        "currentRole": "Rol actual",
+        "changeRole": "Cambiar rol",
+        "support": "Soporte",
+        "editorMode": "Modo editor"
+      },
+      "selectAll": "Seleccionar todos",
+      "selectOne": "Seleccionar {email}",
+      "searching": "Buscando…",
+      "noResults": "Sin resultados.",
+      "emptyHint": "Probá con otra búsqueda o filtro de rol.",
+      "badge": {
+        "pendingRequest": "Solicitud pendiente",
+        "banned": "Suspendido"
+      },
+      "viewProfile": "Ver ficha",
+      "demoteAria": "Degradar el rol de {email}",
+      "demoteTitle": "Un superadmin sólo se puede degradar; el último no se puede tocar",
+      "roleAria": "Rol de {email}",
+      "thisUser": "este usuario",
+      "pagination": "Mostrando {from}–{to} de {total} usuarios",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "Página {page} / {totalPages}",
+      "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+      "removeRole": "Quitar rol",
+      "block": "Bloquear",
+      "delete": "Eliminar",
+      "clearSelection": "Limpiar selección",
+      "confirm": {
+        "changeRole": "¿Cambiar el rol de {name} a «{role}»?",
+        "removeRole": "¿Quitar el rol de organizador a {count, plural, one {# usuario} other {# usuarios}}? Pasarán a ser usuarios comunes.",
+        "block": "¿Bloquear permanentemente a {count, plural, one {# usuario} other {# usuarios}}? No podrán volver a iniciar sesión.",
+        "delete": "¿Eliminar {count, plural, one {# usuario} other {# usuarios}}? Esta acción es irreversible."
+      },
+      "notice": {
+        "roleRemoved": "Rol de organizador revocado a {count}.",
+        "roleUpdated": "Rol actualizado a {role}.",
+        "blocked": "Bloqueados: {count}.",
+        "deleted": "Eliminados: {count}.",
+        "created": "Organizador asignado correctamente."
+      },
+      "deleteForce": {
+        "blocked": "No se pudo eliminar: hay actividad pendiente.",
+        "forceConfirm": "¿Forzar el borrado igual?",
+        "reasonPrompt": "Motivo del borrado forzado (mínimo 10 caracteres, queda en la auditoría):",
+        "reasonRequired": "El motivo del forzado es obligatorio y debe tener al menos 10 caracteres."
+      },
+      "error": {
+        "load": "No se pudo cargar la lista de usuarios.",
+        "batch": "La operación falló. Probá de nuevo.",
+        "create": "No se pudo asignar el organizador. Probá de nuevo.",
+        "role": "No se pudo cambiar el rol. Probá de nuevo."
+      },
+      "modal": {
+        "title": "Nuevo Organizador",
+        "close": "Cerrar",
+        "description": "Asigná el rol a un usuario ya registrado. Si el email todavía no tiene cuenta, pedile que se registre y solicite ser organizador desde su perfil.",
+        "placeholder": "email@ejemplo.com o UUID",
+        "warning": "El usuario debe estar registrado. Si no figura en la lista, pedile que se registre y solicite ser organizador desde su perfil.",
+        "submit": "Asignar rol de organizador",
+        "processing": "Procesando…"
+      },
+      "notifications": {
+        "types": {
+          "reservationPending": "Reserva esperando decisión",
+          "paymentApproved": "Pago acreditado",
+          "reservationExpired": "Reserva vencida y liberada",
+          "refundRequested": "Pedido de devolución",
+          "refundConfirmed": "El comprador confirmó que recibió la devolución",
+          "winnerUnreachable": "El ganador no tiene email: avisale vos",
+          "organizerReview": "Nueva reseña",
+          "organizerQuestion": "Nueva pregunta",
+          "drawReady": "Sorteo listo para sortear",
+          "reportPending": "Denuncia pendiente"
+        },
+        "approve": "Aprobar",
+        "release": "Liberar",
+        "done": "Listo",
+        "markRead": "Marcar leída",
+        "expired": "vencida",
+        "expiresInDays": "{count, plural, one {vence en # día} other {vence en # días}}",
+        "expiresInHours": "vence en {hours} h {minutes} min",
+        "expiresInClock": "vence en {clock}",
+        "general": "General",
+        "raffleFallback": "Sorteo",
+        "buyerFallback": "Un comprador",
+        "numbersInline": "{count, plural, one {# número} other {# números}}",
+        "totalEstimated": "Total estimado: {amount}",
+        "info": {
+          "refundConfirmed": "El comprador avisó que recibió la devolución. La deuda se cierra cuando la marques como pagada en el sorteo.",
+          "paymentApproved": "Mercado Pago acreditó el pago: los números ya están vendidos.",
+          "winnerUnreachable": "El sorteo tiene ganador pero no se le pudo avisar por email. Contactalo con el número ganador a mano."
+        },
+        "notice": {
+          "approved": "Reserva aprobada: los números quedaron vendidos.",
+          "released": "Reserva liberada: los números volvieron a estar disponibles.",
+          "extended": "Reserva ampliada 15 minutos.",
+          "markedRead": "Marcada como leída.",
+          "archived": "Aviso archivado."
+        },
+        "requestReceipt": "Pedir comprobante",
+        "receiptTitle": "Abre WhatsApp de {name} ({destination})",
+        "noPhone": "Sin teléfono cargado: no se puede pedir por WhatsApp",
+        "notifyWhatsapp": "Avisarle por WhatsApp",
+        "viewRaffle": "Ver sorteo",
+        "whatsappReceipt": "Hola {name}, recibimos tu reserva de {count, plural, one {# número} other {# números}} en Gadu. Pasános el comprobante para confirmarla.",
+        "whatsappWinner": "Hola {name}, saliste ganador del sorteo con el número {number}. Te escribo para coordinar la entrega del premio.",
+        "whatsappOpens": "El mensaje se abre en el WhatsApp de {name} ({destination}).",
+        "itemsCount": "{count, plural, one {# pendiente} other {# pendientes}}",
+        "decisions": "Decisiones",
+        "notices": "Avisos",
+        "emptyDecisions": "No hay decisiones pendientes.",
+        "emptyNotices": "No hay avisos nuevos.",
+        "showHistory": "Ver historial ({count})",
+        "hideHistory": "Ocultar historial",
+        "noHistory": "Todavía no hay historial.",
+        "error": {
+          "generic": "No se pudo completar la acción. Probá de nuevo.",
+          "connection": "La acción falló por un problema de conexión. Probá de nuevo."
+        }
+      },
+      "profile": {
+        "edit": "Editar",
+        "editAria": "Editar perfil de {name}",
+        "title": "Editar perfil",
+        "description": "Se actualizan el nombre y el teléfono. La edición queda registrada en la auditoría.",
+        "close": "Cerrar",
+        "fullName": "Nombre completo",
+        "fullNamePlaceholder": "Nombre y apellido",
+        "phone": "Teléfono",
+        "phonePlaceholder": "+54 9 11 2345-6789",
+        "phoneHelp": "Podés dejarlo vacío para quitarlo del perfil.",
+        "nameTooShort": "El nombre tiene que tener al menos 2 caracteres.",
+        "cancel": "Cancelar",
+        "save": "Guardar cambios",
+        "saving": "Guardando…",
+        "thisUser": "este usuario",
+        "error": {
+          "generic": "No se pudo guardar el perfil. Probá de nuevo."
+        }
+      },
+      "impersonate": {
+        "enter": "Entrar como usuario",
+        "entering": "Entrando…",
+        "confirm": "¿Entrar en modo editor como {name}?\n\nVas a ver la app con su sesión. La entrada y la salida quedan registradas en la auditoría. Para volver a tu cuenta usá el botón «Salir del modo editor» del banner que aparece arriba.",
+        "reasonPrompt": "Motivo (opcional, queda registrado en la auditoría):",
+        "thisUser": "este usuario",
+        "error": {
+          "generic": "No se pudo entrar como usuario. Probá de nuevo."
+        }
+      }
+    },
+    "SuperRoles": {
+      "approve": "Aprobar",
+      "approving": "Aprobando…",
+      "reject": "Rechazar",
+      "error": {
+        "approve": "No se pudo aprobar la solicitud. Probá de nuevo.",
+        "reject": "No se pudo rechazar la solicitud. Probá de nuevo."
+      }
+    },
+    "SuperVerification": {
+      "approve": "Aprobar identidad",
+      "reject": "Rechazar",
+      "approveTitle": "Aprobar identidad",
+      "approveTitleMissingDocuments": "La solicitud todavía no tiene frente, dorso y selfie",
+      "missingDocuments": "Faltan imágenes del KYC: no se puede aprobar todavía.",
+      "error": {
+        "approve": "No se pudo aprobar la identidad. Probá de nuevo.",
+        "reject": "No se pudo rechazar la identidad. Probá de nuevo.",
+        "approveConnection": "No se pudo aprobar (¿sin conexión?). Probá de nuevo.",
+        "rejectConnection": "No se pudo rechazar (¿sin conexión?). Probá de nuevo."
+      }
+    },
+    "SuperSupport": {
+      "reasonPlaceholder": "Motivo de la suspensión",
+      "reasonAria": "Motivo de la suspensión",
+      "suspend": "Suspender cuenta",
+      "unban": "Levantar suspensión",
+      "confirmUnban": "¿Levantar la suspensión de {email}?",
+      "confirmBan": "¿Suspender la cuenta de {email}? No va a poder iniciar sesión ni reservar números.",
+      "thisAccount": "esta cuenta",
+      "thisUser": "este usuario",
+      "error": {
+        "generic": "No se pudo completar la acción. Probá de nuevo.",
+        "reasonTooShort": "Escribí un motivo (mínimo 3 caracteres)."
+      }
+    },
+    "SuperPlans": {
+      "plan": {
+        "organizador": "Organizador",
+        "premium": "Premium",
+        "social": "Social / ONG"
+      },
+      "fields": {
+        "plan": "Plan",
+        "days": "Días a sumar",
+        "amount": "Monto (ARS)",
+        "method": "Medio",
+        "note": "Nota (opcional)",
+        "usdPrice": "Precio Base (USD)",
+        "maxRaffles": "Sorteos activos",
+        "maxNumbers": "Números",
+        "maxPrizes": "Premios",
+        "maxReferrals": "Referidos (0 = sin tope)"
+      },
+      "toggles": {
+        "referrals": "Referidos",
+        "landing": "Landing",
+        "mp": "Mercado Pago",
+        "autoDraw": "Auto-sorteo"
+      },
+      "daysOption": "{count} días",
+      "method": {
+        "transfer": "Transferencia",
+        "cash": "Efectivo",
+        "other": "Otro"
+      },
+      "notePlaceholder": "Ej: transferencia del 03/11, comprobante 123",
+      "submit": "Registrar pago y extender plan",
+      "success": "Plan extendido hasta {expiresAt}.",
+      "pricesIntro": "Precio mensual en pesos. Dejá 0 para que la página diga «Consultar».",
+      "pricesSaved": "Precios actualizados. La página /planes ya muestra el cambio.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "rate": {
+        "line": "Cotización actual: 1 USD = {ars} ARS / {mxn} MXN / {cop} COP / {clp} CLP",
+        "note": "Se actualiza sola con el cron de cotizaciones. Los precios locales son de solo lectura: salen de multiplicar el precio USD por la cotización.",
+        "noteUpdated": "Se actualiza sola con el cron de cotizaciones · última corrida: {date}. Los precios locales son de solo lectura: salen de multiplicar el precio USD por la cotización."
+      },
+      "editable": "Editable",
+      "localPrice": "Precio Local ({currency})",
+      "auto": "Auto",
+      "autoTitle": "Se calcula solo desde el precio USD y la cotización del día",
+      "localNote": "Los precios locales se recalculan solos desde el precio USD y la cotización del día (cron de cotizaciones). No se editan a mano.",
+      "configSaved": "Planes guardados.",
+      "saveConfig": "Guardar planes",
+      "error": {
+        "generic": "No se pudo registrar el pago. Probá de nuevo.",
+        "prices": "No se pudieron guardar los precios. Probá de nuevo.",
+        "config": "No se pudieron guardar los planes. Probá de nuevo."
+      }
+    },
+    "SuperLicenses": {
+      "plan": {
+        "organizador": "Organizador",
+        "premium": "Premium"
+      },
+      "status": {
+        "active": "Disponible",
+        "redeemed": "Canjeado",
+        "revoked": "Revocado"
+      },
+      "generate": "Generar código",
+      "charsNote": "25 caracteres: mayúsculas, minúsculas, números y símbolos.",
+      "generatedTitle": "Código generado ({plan})",
+      "copied": "¡Copiado!",
+      "copy": "Copiar",
+      "saveNow": "Guardalo ahora: se muestra una sola vez.",
+      "columns": {
+        "code": "Código",
+        "plan": "Plan",
+        "status": "Estado",
+        "created": "Creado",
+        "redeemed": "Canjeado",
+        "action": "Acción"
+      },
+      "empty": "Todavía no hay códigos. Generá el primero.",
+      "revoke": "Anular",
+      "revokeTitle": "Impide volver a canjearlo. No quita beneficios ya otorgados.",
+      "removeBenefit": "Quitar beneficio",
+      "removeBenefitTitle": "Quita el plan o rol que este código otorgó a quien lo canjeó.",
+      "confirmRevoke": "¿Anular este código? No podrá volver a canjearse. NO quita el plan ni el rol que ya otorgó: para eso está «Quitar beneficio».",
+      "confirmRevokeBenefit": "¿Quitar el beneficio de este código? Se aplica sobre quien lo canjeó: {effect}.\n\nNo restaura un estado anterior, y no distingue si ese plan o rol lo dio este código o una asignación manual. No cierra sorteos ya publicados.",
+      "effect": {
+        "premium": "el plan vuelve a organizador",
+        "organizer": "el rol de organizador vuelve a usuario"
+      },
+      "revokedNotice": "Código anulado: ya no se puede canjear.",
+      "benefitRemoved": "Beneficio retirado.",
+      "publicRoute": "Ruta pública de canje:",
+      "error": {
+        "generate": "No se pudo generar el código. Probá de nuevo.",
+        "revoke": "No se pudo anular el código. Probá de nuevo.",
+        "benefit": "No se pudo quitar el beneficio. Probá de nuevo."
+      }
+    },
+    "SuperReports": {
+      "reasons": {
+        "fraude": "Posible fraude",
+        "premio_falso": "Premio falso o inexistente",
+        "contenido_inapropiado": "Contenido inapropiado",
+        "spam": "Spam",
+        "otro": "Otro"
+      },
+      "statuses": {
+        "pending": "Pendiente",
+        "resolved": "Resuelta",
+        "dismissed": "Descartada"
+      },
+      "raffleStatus": {
+        "active": "Activo",
+        "closed": "Cerrado",
+        "drawn": "Sorteado",
+        "cancelled": "Cancelado",
+        "paused": "Pausado",
+        "draft": "Borrador",
+        "pending": "Pendiente"
+      },
+      "raffle": "Sorteo:",
+      "reporter": "Denunciante:",
+      "noEmail": "sin email visible",
+      "resolve": "Resolver",
+      "dismiss": "Descartar",
+      "pause": "Pausar sorteo",
+      "delete": "Eliminar",
+      "confirm": {
+        "resolve": "¿Marcar esta denuncia como resuelta?",
+        "dismiss": "¿Descartar esta denuncia?",
+        "pause": "¿Pausar el sorteo? Se cierra la venta de números. No se tocan pagos, reservas ni el resultado; las devoluciones siguen siendo manuales.",
+        "delete": "¿Eliminar esta denuncia? La acción no se puede deshacer."
+      },
+      "pauseTitle": "Cierra la venta de números (no toca pagos ni reservas).",
+      "pauseDisabled": "El sorteo ya no está activo.",
+      "done": "Listo.",
+      "feature": {
+        "add": "Destacar",
+        "remove": "Quitar destacado",
+        "saving": "Guardando…",
+        "onlyActive": "Solo un sorteo activo puede destacarse"
+      },
+      "error": {
+        "generic": "No se pudo completar la acción. Probá de nuevo.",
+        "feature": "No se pudo cambiar el destacado. Probá de nuevo."
+      }
+    },
+    "SuperRefunds": {
+      "paid": "pagada",
+      "pending": "pendiente de pago",
+      "receivedNote": "el comprador avisó que la recibió",
+      "copyError": "No se pudo copiar: usá el botón de WhatsApp o copiá el enlace a mano.",
+      "confirmPaid": "¿Marcar esta devolución como pagada? Hacelo solo si ya le devolviste el dinero.",
+      "markPaid": "Marcar pagada",
+      "copied": "Copiado",
+      "copyLink": "Copiar enlace",
+      "whatsappMessage": "Hola {name}, te devolvimos el dinero de la compra. Confirmá que la recibiste acá: {link}",
+      "refunded": "Devuelto",
+      "markRefunded": "Marcar devuelto",
+      "confirmMarkPaid": "¿Marcar esta devolución como pagada?",
+      "error": {
+        "generic": "No se pudo actualizar la devolución. Probá de nuevo."
+      }
+    },
+    "SuperSales": {
+      "refund": "Devolver",
+      "registerPayment": "Registrar pago",
+      "confirmRefund": "Confirmar devolución",
+      "chooseNumbers": "Elegí los números a devolver ({selected} de {total})",
+      "stillSold": "Siguen vendidos hasta que marques la devolución como pagada.",
+      "all": "Todos",
+      "none": "Ninguno",
+      "reasonPlaceholder": "Motivo (mínimo 10 caracteres)",
+      "reasonAria": "Motivo de la devolución",
+      "confirm": {
+        "refund": "Se va a registrar una devolución por estos números:\n\n{numbers}\n\nSiguen vendidos hasta que marques la devolución como pagada.\n\n¿Continuar?"
+      },
+      "prompt": {
+        "payment": "Importe cobrado por {count, plural, one {# número} other {# números}} de {name}:"
+      },
+      "notice": {
+        "refund": "{count, plural, one {# número en devolución} other {# números en devolución}}. Se liberan cuando la marques pagada.",
+        "payment": "Pago registrado por {count, plural, one {# número} other {# números}}."
+      },
+      "notify": {
+        "resend": "Reenviar aviso al ganador",
+        "confirm": "¿Reenviar el aviso de premio al ganador por email?",
+        "sent": "Aviso enviado al ganador.",
+        "whatsapp": "Avisarle por WhatsApp",
+        "whatsappMessage": "¡Hola! Saliste ganador del sorteo. Escribime para coordinar la entrega del premio.",
+        "whatsappOpens": "El WhatsApp se abre con {phone}.",
+        "error": "No se pudo enviar el aviso. Probá de nuevo."
+      },
+      "error": {
+        "generic": "La operación falló. Probá de nuevo.",
+        "noNumber": "Elegí al menos un número.",
+        "reasonShort": "El motivo tiene que tener al menos 10 caracteres.",
+        "amount": "El importe tiene que ser un número mayor que cero."
+      }
+    },
+    "SuperCharts": {
+      "emptyTitle": "Todavía no hay visitas registradas",
+      "emptyDescription": "Cuando alguien entre a la home o a la página de un sorteo, acá vas a ver la serie diaria de los últimos 30 días.",
+      "views": "Visitas",
+      "uniqueVisitors": "Visitantes autenticados únicos",
+      "summary": "Tráfico de los últimos {days} días: {views} visitas y {visitors} visitantes autenticados únicos.",
+      "totals": "{views} visitas · {visitors} visitantes",
+      "tooltip": {
+        "views": "Visitas",
+        "visitors": "Visitantes únicos"
+      },
+      "note": "Visitas: todas las vistas registradas. Visitantes: cuentas autenticadas únicas del día (las visitas anónimas no se pueden distinguir entre sí sin guardar un identificador, y no se guarda).",
+      "metricSummary": "{label}: {value} en los últimos {days} días."
+    }
+  },
+  "en": {
+    "SuperDashboard": {
+      "filters": {
+        "all": "All",
+        "users": "Users",
+        "organizers": "Organizers",
+        "superadmins": "Superadmins"
+      },
+      "roles": {
+        "user": "User",
+        "admin": "Organizer",
+        "superadmin": "Superadmin",
+        "current": "Superadmin (current)"
+      },
+      "searchPlaceholder": "Search all users…",
+      "newOrganizer": "New organizer",
+      "columns": {
+        "user": "User",
+        "email": "Email",
+        "currentRole": "Current role",
+        "changeRole": "Change role",
+        "support": "Support",
+        "editorMode": "Editor mode"
+      },
+      "selectAll": "Select all",
+      "selectOne": "Select {email}",
+      "searching": "Searching…",
+      "noResults": "No results.",
+      "emptyHint": "Try another search or role filter.",
+      "badge": {
+        "pendingRequest": "Pending request",
+        "banned": "Suspended"
+      },
+      "viewProfile": "View profile",
+      "demoteAria": "Downgrade the role of {email}",
+      "demoteTitle": "A superadmin can only be downgraded; the last one can't be touched",
+      "roleAria": "Role of {email}",
+      "thisUser": "this user",
+      "pagination": "Showing {from}–{to} of {total} users",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} / {totalPages}",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "removeRole": "Remove role",
+      "block": "Block",
+      "delete": "Delete",
+      "clearSelection": "Clear selection",
+      "confirm": {
+        "changeRole": "Change the role of {name} to «{role}»?",
+        "removeRole": "Remove the organizer role from {count, plural, one {# user} other {# users}}? They will become regular users.",
+        "block": "Permanently block {count, plural, one {# user} other {# users}}? They will not be able to log in again.",
+        "delete": "Delete {count, plural, one {# user} other {# users}}? This action is irreversible."
+      },
+      "notice": {
+        "roleRemoved": "Organizer role revoked for {count}.",
+        "roleUpdated": "Role updated to {role}.",
+        "blocked": "Blocked: {count}.",
+        "deleted": "Deleted: {count}.",
+        "created": "Organizer assigned successfully."
+      },
+      "deleteForce": {
+        "blocked": "Couldn't delete: there is pending activity.",
+        "forceConfirm": "Force the deletion anyway?",
+        "reasonPrompt": "Reason for the forced deletion (at least 10 characters, kept in the audit log):",
+        "reasonRequired": "The reason is required and must be at least 10 characters."
+      },
+      "error": {
+        "load": "Couldn't load the user list.",
+        "batch": "The operation failed. Try again.",
+        "create": "Couldn't assign the organizer. Try again.",
+        "role": "Couldn't change the role. Try again."
+      },
+      "modal": {
+        "title": "New organizer",
+        "close": "Close",
+        "description": "Assign the role to an already registered user. If the email has no account yet, ask them to sign up and request to be an organizer from their profile.",
+        "placeholder": "email@example.com or UUID",
+        "warning": "The user must be registered. If they are not in the list, ask them to sign up and request to be an organizer from their profile.",
+        "submit": "Assign organizer role",
+        "processing": "Processing…"
+      },
+      "notifications": {
+        "types": {
+          "reservationPending": "Reservation awaiting decision",
+          "paymentApproved": "Payment confirmed",
+          "reservationExpired": "Reservation expired and released",
+          "refundRequested": "Refund request",
+          "refundConfirmed": "The buyer confirmed they received the refund",
+          "winnerUnreachable": "The winner has no email: notify them yourself",
+          "organizerReview": "New review",
+          "organizerQuestion": "New question",
+          "drawReady": "Raffle ready to draw",
+          "reportPending": "Pending report"
+        },
+        "approve": "Approve",
+        "release": "Release",
+        "done": "Done",
+        "markRead": "Mark as read",
+        "expired": "expired",
+        "expiresInDays": "{count, plural, one {expires in # day} other {expires in # days}}",
+        "expiresInHours": "expires in {hours} h {minutes} min",
+        "expiresInClock": "expires in {clock}",
+        "general": "General",
+        "raffleFallback": "Raffle",
+        "buyerFallback": "A buyer",
+        "numbersInline": "{count, plural, one {# number} other {# numbers}}",
+        "totalEstimated": "Estimated total: {amount}",
+        "info": {
+          "refundConfirmed": "The buyer says they received the refund. The debt is settled when you mark it as paid in the raffle.",
+          "paymentApproved": "Mercado Pago confirmed the payment: the numbers are already sold.",
+          "winnerUnreachable": "The raffle has a winner but they couldn't be notified by email. Contact them manually with the winning number."
+        },
+        "notice": {
+          "approved": "Reservation approved: the numbers are now sold.",
+          "released": "Reservation released: the numbers are available again.",
+          "extended": "Reservation extended 15 minutes.",
+          "markedRead": "Marked as read.",
+          "archived": "Notice archived."
+        },
+        "requestReceipt": "Request receipt",
+        "receiptTitle": "Opens WhatsApp for {name} ({destination})",
+        "noPhone": "No phone on file: you can't request it via WhatsApp",
+        "notifyWhatsapp": "Notify via WhatsApp",
+        "viewRaffle": "View raffle",
+        "whatsappReceipt": "Hi {name}, we received your reservation for {count, plural, one {# number} other {# numbers}} at Gadu. Send us the receipt to confirm it.",
+        "whatsappWinner": "Hi {name}, you won the raffle with number {number}. I'm writing to arrange the prize delivery.",
+        "whatsappOpens": "The message opens in the WhatsApp of {name} ({destination}).",
+        "itemsCount": "{count, plural, one {# pending} other {# pending}}",
+        "decisions": "Decisions",
+        "notices": "Notices",
+        "emptyDecisions": "No pending decisions.",
+        "emptyNotices": "No new notices.",
+        "showHistory": "View history ({count})",
+        "hideHistory": "Hide history",
+        "noHistory": "No history yet.",
+        "error": {
+          "generic": "Couldn't complete the action. Try again.",
+          "connection": "The action failed due to a connection problem. Try again."
+        }
+      },
+      "profile": {
+        "edit": "Edit",
+        "editAria": "Edit profile of {name}",
+        "title": "Edit profile",
+        "description": "Name and phone are updated. The edit is recorded in the audit log.",
+        "close": "Close",
+        "fullName": "Full name",
+        "fullNamePlaceholder": "First and last name",
+        "phone": "Phone",
+        "phonePlaceholder": "+54 9 11 2345-6789",
+        "phoneHelp": "You can leave it empty to remove it from the profile.",
+        "nameTooShort": "The name must be at least 2 characters.",
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "thisUser": "this user",
+        "error": {
+          "generic": "Couldn't save the profile. Try again."
+        }
+      },
+      "impersonate": {
+        "enter": "Enter as user",
+        "entering": "Entering…",
+        "confirm": "Enter editor mode as {name}?\n\nYou will see the app with their session. Entering and leaving are both recorded in the audit log. To go back to your account, use the «Exit editor mode» button in the banner at the top.",
+        "reasonPrompt": "Reason (optional, recorded in the audit log):",
+        "thisUser": "this user",
+        "error": {
+          "generic": "Couldn't enter as the user. Try again."
+        }
+      }
+    },
+    "SuperRoles": {
+      "approve": "Approve",
+      "approving": "Approving…",
+      "reject": "Reject",
+      "error": {
+        "approve": "Couldn't approve the request. Try again.",
+        "reject": "Couldn't reject the request. Try again."
+      }
+    },
+    "SuperVerification": {
+      "approve": "Approve identity",
+      "reject": "Reject",
+      "approveTitle": "Approve identity",
+      "approveTitleMissingDocuments": "The request doesn't have front, back and selfie yet",
+      "missingDocuments": "KYC images are missing: it can't be approved yet.",
+      "error": {
+        "approve": "Couldn't approve the identity. Try again.",
+        "reject": "Couldn't reject the identity. Try again.",
+        "approveConnection": "Couldn't approve (connection lost?). Try again.",
+        "rejectConnection": "Couldn't reject (connection lost?). Try again."
+      }
+    },
+    "SuperSupport": {
+      "reasonPlaceholder": "Suspension reason",
+      "reasonAria": "Suspension reason",
+      "suspend": "Suspend account",
+      "unban": "Lift suspension",
+      "confirmUnban": "Lift the suspension of {email}?",
+      "confirmBan": "Suspend the account of {email}? They will not be able to log in or reserve numbers.",
+      "thisAccount": "this account",
+      "thisUser": "this user",
+      "error": {
+        "generic": "Couldn't complete the action. Try again.",
+        "reasonTooShort": "Write a reason (at least 3 characters)."
+      }
+    },
+    "SuperPlans": {
+      "plan": {
+        "organizador": "Organizer",
+        "premium": "Premium",
+        "social": "Social / Nonprofit"
+      },
+      "fields": {
+        "plan": "Plan",
+        "days": "Days to add",
+        "amount": "Amount (ARS)",
+        "method": "Method",
+        "note": "Note (optional)",
+        "usdPrice": "Base price (USD)",
+        "maxRaffles": "Active raffles",
+        "maxNumbers": "Numbers",
+        "maxPrizes": "Prizes",
+        "maxReferrals": "Referrals (0 = no limit)"
+      },
+      "toggles": {
+        "referrals": "Referrals",
+        "landing": "Landing",
+        "mp": "Mercado Pago",
+        "autoDraw": "Auto draw"
+      },
+      "daysOption": "{count} days",
+      "method": {
+        "transfer": "Bank transfer",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "notePlaceholder": "E.g.: transfer of 11/03, receipt 123",
+      "submit": "Record payment and extend plan",
+      "success": "Plan extended until {expiresAt}.",
+      "pricesIntro": "Monthly price in pesos. Leave 0 so the page shows «Contact us».",
+      "pricesSaved": "Prices updated. The /planes page already shows the change.",
+      "save": "Save",
+      "saving": "Saving…",
+      "rate": {
+        "line": "Current rate: 1 USD = {ars} ARS / {mxn} MXN / {cop} COP / {clp} CLP",
+        "note": "It updates automatically with the exchange-rate cron. Local prices are read-only: they come from multiplying the USD price by the exchange rate.",
+        "noteUpdated": "It updates automatically with the exchange-rate cron · last run: {date}. Local prices are read-only: they come from multiplying the USD price by the exchange rate."
+      },
+      "editable": "Editable",
+      "localPrice": "Local price ({currency})",
+      "auto": "Auto",
+      "autoTitle": "Calculated automatically from the USD price and today's exchange rate",
+      "localNote": "Local prices are recalculated automatically from the USD price and today's exchange rate (exchange-rate cron). They can't be edited by hand.",
+      "configSaved": "Plans saved.",
+      "saveConfig": "Save plans",
+      "error": {
+        "generic": "Couldn't record the payment. Try again.",
+        "prices": "Couldn't save the prices. Try again.",
+        "config": "Couldn't save the plans. Try again."
+      }
+    },
+    "SuperLicenses": {
+      "plan": {
+        "organizador": "Organizer",
+        "premium": "Premium"
+      },
+      "status": {
+        "active": "Available",
+        "redeemed": "Redeemed",
+        "revoked": "Revoked"
+      },
+      "generate": "Generate code",
+      "charsNote": "25 characters: uppercase, lowercase, numbers and symbols.",
+      "generatedTitle": "Generated code ({plan})",
+      "copied": "Copied!",
+      "copy": "Copy",
+      "saveNow": "Save it now: it is shown only once.",
+      "columns": {
+        "code": "Code",
+        "plan": "Plan",
+        "status": "Status",
+        "created": "Created",
+        "redeemed": "Redeemed",
+        "action": "Action"
+      },
+      "empty": "No codes yet. Generate the first one.",
+      "revoke": "Void",
+      "revokeTitle": "Prevents it from being redeemed again. It doesn't remove benefits already granted.",
+      "removeBenefit": "Remove benefit",
+      "removeBenefitTitle": "Removes the plan or role this code granted to whoever redeemed it.",
+      "confirmRevoke": "Void this code? It can no longer be redeemed. It does NOT remove the plan or role it already granted: use «Remove benefit» for that.",
+      "confirmRevokeBenefit": "Remove this code's benefit? It applies to whoever redeemed it: {effect}.\n\nIt doesn't restore a previous state, and it doesn't tell whether that plan or role came from this code or from a manual assignment. It doesn't close already published raffles.",
+      "effect": {
+        "premium": "the plan goes back to organizer",
+        "organizer": "the organizer role goes back to user"
+      },
+      "revokedNotice": "Code voided: it can no longer be redeemed.",
+      "benefitRemoved": "Benefit removed.",
+      "publicRoute": "Public redemption path:",
+      "error": {
+        "generate": "Couldn't generate the code. Try again.",
+        "revoke": "Couldn't void the code. Try again.",
+        "benefit": "Couldn't remove the benefit. Try again."
+      }
+    },
+    "SuperReports": {
+      "reasons": {
+        "fraude": "Possible fraud",
+        "premio_falso": "Fake or nonexistent prize",
+        "contenido_inapropiado": "Inappropriate content",
+        "spam": "Spam",
+        "otro": "Other"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed"
+      },
+      "raffleStatus": {
+        "active": "Active",
+        "closed": "Closed",
+        "drawn": "Drawn",
+        "cancelled": "Cancelled",
+        "paused": "Paused",
+        "draft": "Draft",
+        "pending": "Pending"
+      },
+      "raffle": "Raffle:",
+      "reporter": "Reporter:",
+      "noEmail": "no visible email",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss",
+      "pause": "Pause raffle",
+      "delete": "Delete",
+      "confirm": {
+        "resolve": "Mark this report as resolved?",
+        "dismiss": "Dismiss this report?",
+        "pause": "Pause the raffle? Number sales are closed. Payments, reservations and the result are untouched; refunds remain manual.",
+        "delete": "Delete this report? The action can't be undone."
+      },
+      "pauseTitle": "Closes number sales (doesn't touch payments or reservations).",
+      "pauseDisabled": "The raffle is no longer active.",
+      "done": "Done.",
+      "feature": {
+        "add": "Feature",
+        "remove": "Remove from featured",
+        "saving": "Saving…",
+        "onlyActive": "Only an active raffle can be featured"
+      },
+      "error": {
+        "generic": "Couldn't complete the action. Try again.",
+        "feature": "Couldn't change the featured status. Try again."
+      }
+    },
+    "SuperRefunds": {
+      "paid": "paid",
+      "pending": "payment pending",
+      "receivedNote": "the buyer says they received it",
+      "copyError": "Couldn't copy: use the WhatsApp button or copy the link by hand.",
+      "confirmPaid": "Mark this refund as paid? Only do it if you already gave the money back.",
+      "markPaid": "Mark as paid",
+      "copied": "Copied",
+      "copyLink": "Copy link",
+      "whatsappMessage": "Hi {name}, we've refunded your purchase. Confirm that you received it here: {link}",
+      "refunded": "Refunded",
+      "markRefunded": "Mark as refunded",
+      "confirmMarkPaid": "Mark this refund as paid?",
+      "error": {
+        "generic": "Couldn't update the refund. Try again."
+      }
+    },
+    "SuperSales": {
+      "refund": "Refund",
+      "registerPayment": "Record payment",
+      "confirmRefund": "Confirm refund",
+      "chooseNumbers": "Choose the numbers to refund ({selected} of {total})",
+      "stillSold": "They stay sold until you mark the refund as paid.",
+      "all": "All",
+      "none": "None",
+      "reasonPlaceholder": "Reason (at least 10 characters)",
+      "reasonAria": "Refund reason",
+      "confirm": {
+        "refund": "A refund will be recorded for these numbers:\n\n{numbers}\n\nThey stay sold until you mark the refund as paid.\n\nContinue?"
+      },
+      "prompt": {
+        "payment": "Amount charged for {count, plural, one {# number} other {# numbers}} of {name}:"
+      },
+      "notice": {
+        "refund": "{count, plural, one {# number being refunded} other {# numbers being refunded}}. They are released when you mark the refund as paid.",
+        "payment": "Payment recorded for {count, plural, one {# number} other {# numbers}}."
+      },
+      "notify": {
+        "resend": "Resend winner notice",
+        "confirm": "Resend the prize notice to the winner by email?",
+        "sent": "Notice sent to the winner.",
+        "whatsapp": "Notify via WhatsApp",
+        "whatsappMessage": "Hi! You won the raffle. Write to me to arrange the prize delivery.",
+        "whatsappOpens": "WhatsApp opens with {phone}.",
+        "error": "Couldn't send the notice. Try again."
+      },
+      "error": {
+        "generic": "The operation failed. Try again.",
+        "noNumber": "Choose at least one number.",
+        "reasonShort": "The reason must be at least 10 characters.",
+        "amount": "The amount must be a number greater than zero."
+      }
+    },
+    "SuperCharts": {
+      "emptyTitle": "No visits recorded yet",
+      "emptyDescription": "When someone visits the home page or a raffle page, you will see the daily series for the last 30 days here.",
+      "views": "Visits",
+      "uniqueVisitors": "Unique logged-in visitors",
+      "summary": "Traffic for the last {days} days: {views} visits and {visitors} unique logged-in visitors.",
+      "totals": "{views} visits · {visitors} visitors",
+      "tooltip": {
+        "views": "Visits",
+        "visitors": "Unique visitors"
+      },
+      "note": "Visits: every recorded view. Visitors: unique logged-in accounts per day (anonymous visits can't be told apart without storing an identifier, and none is stored).",
+      "metricSummary": "{label}: {value} over the last {days} days."
+    }
+  },
+  "pt": {
+    "SuperDashboard": {
+      "filters": {
+        "all": "Todos",
+        "users": "Usuários",
+        "organizers": "Organizadores",
+        "superadmins": "Superadmins"
+      },
+      "roles": {
+        "user": "Usuário",
+        "admin": "Organizador",
+        "superadmin": "Superadmin",
+        "current": "Superadmin (atual)"
+      },
+      "searchPlaceholder": "Buscar em todos os usuários…",
+      "newOrganizer": "Novo organizador",
+      "columns": {
+        "user": "Usuário",
+        "email": "E-mail",
+        "currentRole": "Função atual",
+        "changeRole": "Alterar função",
+        "support": "Suporte",
+        "editorMode": "Modo editor"
+      },
+      "selectAll": "Selecionar todos",
+      "selectOne": "Selecionar {email}",
+      "searching": "Buscando…",
+      "noResults": "Sem resultados.",
+      "emptyHint": "Tente outra busca ou filtro de função.",
+      "badge": {
+        "pendingRequest": "Solicitação pendente",
+        "banned": "Suspenso"
+      },
+      "viewProfile": "Ver ficha",
+      "demoteAria": "Rebaixar a função de {email}",
+      "demoteTitle": "Um superadmin só pode ser rebaixado; o último não pode ser alterado",
+      "roleAria": "Função de {email}",
+      "thisUser": "este usuário",
+      "pagination": "Mostrando {from}–{to} de {total} usuários",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "pageOf": "Página {page} / {totalPages}",
+      "selected": "{count, plural, one {# selecionado} other {# selecionados}}",
+      "removeRole": "Remover função",
+      "block": "Bloquear",
+      "delete": "Excluir",
+      "clearSelection": "Limpar seleção",
+      "confirm": {
+        "changeRole": "Alterar a função de {name} para «{role}»?",
+        "removeRole": "Remover a função de organizador de {count, plural, one {# usuário} other {# usuários}}? Eles passarão a ser usuários comuns.",
+        "block": "Bloquear permanentemente {count, plural, one {# usuário} other {# usuários}}? Eles não poderão mais entrar.",
+        "delete": "Excluir {count, plural, one {# usuário} other {# usuários}}? Esta ação é irreversível."
+      },
+      "notice": {
+        "roleRemoved": "Função de organizador removida de {count}.",
+        "roleUpdated": "Função atualizada para {role}.",
+        "blocked": "Bloqueados: {count}.",
+        "deleted": "Excluídos: {count}.",
+        "created": "Organizador atribuído com sucesso."
+      },
+      "deleteForce": {
+        "blocked": "Não foi possível excluir: há atividade pendente.",
+        "forceConfirm": "Forçar a exclusão mesmo assim?",
+        "reasonPrompt": "Motivo da exclusão forçada (mínimo 10 caracteres, fica na auditoria):",
+        "reasonRequired": "O motivo é obrigatório e deve ter pelo menos 10 caracteres."
+      },
+      "error": {
+        "load": "Não foi possível carregar a lista de usuários.",
+        "batch": "A operação falhou. Tente de novo.",
+        "create": "Não foi possível atribuir o organizador. Tente de novo.",
+        "role": "Não foi possível alterar a função. Tente de novo."
+      },
+      "modal": {
+        "title": "Novo organizador",
+        "close": "Fechar",
+        "description": "Atribua a função a um usuário já registrado. Se o e-mail ainda não tem conta, peça que se cadastre e solicite ser organizador pelo perfil.",
+        "placeholder": "email@exemplo.com ou UUID",
+        "warning": "O usuário precisa estar registrado. Se não aparecer na lista, peça que se cadastre e solicite ser organizador pelo perfil.",
+        "submit": "Atribuir função de organizador",
+        "processing": "Processando…"
+      },
+      "notifications": {
+        "types": {
+          "reservationPending": "Reserva aguardando decisão",
+          "paymentApproved": "Pagamento confirmado",
+          "reservationExpired": "Reserva vencida e liberada",
+          "refundRequested": "Pedido de reembolso",
+          "refundConfirmed": "O comprador confirmou que recebeu o reembolso",
+          "winnerUnreachable": "O ganhador não tem e-mail: avise você",
+          "organizerReview": "Nova avaliação",
+          "organizerQuestion": "Nova pergunta",
+          "drawReady": "Sorteio pronto para sortear",
+          "reportPending": "Denúncia pendente"
+        },
+        "approve": "Aprovar",
+        "release": "Liberar",
+        "done": "Pronto",
+        "markRead": "Marcar como lida",
+        "expired": "vencida",
+        "expiresInDays": "{count, plural, one {vence em # dia} other {vence em # dias}}",
+        "expiresInHours": "vence em {hours} h {minutes} min",
+        "expiresInClock": "vence em {clock}",
+        "general": "Geral",
+        "raffleFallback": "Sorteio",
+        "buyerFallback": "Um comprador",
+        "numbersInline": "{count, plural, one {# número} other {# números}}",
+        "totalEstimated": "Total estimado: {amount}",
+        "info": {
+          "refundConfirmed": "O comprador avisou que recebeu o reembolso. A dívida é encerrada quando você marcar como paga no sorteio.",
+          "paymentApproved": "O Mercado Pago confirmou o pagamento: os números já estão vendidos.",
+          "winnerUnreachable": "O sorteio tem ganhador, mas não foi possível avisar por e-mail. Entre em contato manualmente com o número ganhador."
+        },
+        "notice": {
+          "approved": "Reserva aprovada: os números ficaram vendidos.",
+          "released": "Reserva liberada: os números voltaram a ficar disponíveis.",
+          "extended": "Reserva ampliada por 15 minutos.",
+          "markedRead": "Marcada como lida.",
+          "archived": "Aviso arquivado."
+        },
+        "requestReceipt": "Pedir comprovante",
+        "receiptTitle": "Abre o WhatsApp de {name} ({destination})",
+        "noPhone": "Sem telefone cadastrado: não é possível pedir pelo WhatsApp",
+        "notifyWhatsapp": "Avisar pelo WhatsApp",
+        "viewRaffle": "Ver sorteio",
+        "whatsappReceipt": "Olá {name}, recebemos sua reserva de {count, plural, one {# número} other {# números}} na Gadu. Envie o comprovante para confirmá-la.",
+        "whatsappWinner": "Olá {name}, você ganhou o sorteio com o número {number}. Escrevo para combinar a entrega do prêmio.",
+        "whatsappOpens": "A mensagem abre no WhatsApp de {name} ({destination}).",
+        "itemsCount": "{count, plural, one {# pendente} other {# pendentes}}",
+        "decisions": "Decisões",
+        "notices": "Avisos",
+        "emptyDecisions": "Não há decisões pendentes.",
+        "emptyNotices": "Não há avisos novos.",
+        "showHistory": "Ver histórico ({count})",
+        "hideHistory": "Ocultar histórico",
+        "noHistory": "Ainda não há histórico.",
+        "error": {
+          "generic": "Não foi possível concluir a ação. Tente de novo.",
+          "connection": "A ação falhou por um problema de conexão. Tente de novo."
+        }
+      },
+      "profile": {
+        "edit": "Editar",
+        "editAria": "Editar perfil de {name}",
+        "title": "Editar perfil",
+        "description": "O nome e o telefone são atualizados. A edição fica registrada na auditoria.",
+        "close": "Fechar",
+        "fullName": "Nome completo",
+        "fullNamePlaceholder": "Nome e sobrenome",
+        "phone": "Telefone",
+        "phonePlaceholder": "+54 9 11 2345-6789",
+        "phoneHelp": "Você pode deixar vazio para removê-lo do perfil.",
+        "nameTooShort": "O nome deve ter pelo menos 2 caracteres.",
+        "cancel": "Cancelar",
+        "save": "Salvar alterações",
+        "saving": "Salvando…",
+        "thisUser": "este usuário",
+        "error": {
+          "generic": "Não foi possível salvar o perfil. Tente de novo."
+        }
+      },
+      "impersonate": {
+        "enter": "Entrar como usuário",
+        "entering": "Entrando…",
+        "confirm": "Entrar no modo editor como {name}?\n\nVocê verá o app com a sessão dele. A entrada e a saída ficam registradas na auditoria. Para voltar à sua conta, use o botão «Sair do modo editor» no banner que aparece acima.",
+        "reasonPrompt": "Motivo (opcional, fica registrado na auditoria):",
+        "thisUser": "este usuário",
+        "error": {
+          "generic": "Não foi possível entrar como usuário. Tente de novo."
+        }
+      }
+    },
+    "SuperRoles": {
+      "approve": "Aprovar",
+      "approving": "Aprovando…",
+      "reject": "Rejeitar",
+      "error": {
+        "approve": "Não foi possível aprovar a solicitação. Tente de novo.",
+        "reject": "Não foi possível rejeitar a solicitação. Tente de novo."
+      }
+    },
+    "SuperVerification": {
+      "approve": "Aprovar identidade",
+      "reject": "Rejeitar",
+      "approveTitle": "Aprovar identidade",
+      "approveTitleMissingDocuments": "A solicitação ainda não tem frente, verso e selfie",
+      "missingDocuments": "Faltam imagens do KYC: ainda não é possível aprovar.",
+      "error": {
+        "approve": "Não foi possível aprovar a identidade. Tente de novo.",
+        "reject": "Não foi possível rejeitar a identidade. Tente de novo.",
+        "approveConnection": "Não foi possível aprovar (sem conexão?). Tente de novo.",
+        "rejectConnection": "Não foi possível rejeitar (sem conexão?). Tente de novo."
+      }
+    },
+    "SuperSupport": {
+      "reasonPlaceholder": "Motivo da suspensão",
+      "reasonAria": "Motivo da suspensão",
+      "suspend": "Suspender conta",
+      "unban": "Remover suspensão",
+      "confirmUnban": "Remover a suspensão de {email}?",
+      "confirmBan": "Suspender a conta de {email}? Não poderá entrar nem reservar números.",
+      "thisAccount": "esta conta",
+      "thisUser": "este usuário",
+      "error": {
+        "generic": "Não foi possível concluir a ação. Tente de novo.",
+        "reasonTooShort": "Escreva um motivo (mínimo 3 caracteres)."
+      }
+    },
+    "SuperPlans": {
+      "plan": {
+        "organizador": "Organizador",
+        "premium": "Premium",
+        "social": "Social / ONG"
+      },
+      "fields": {
+        "plan": "Plano",
+        "days": "Dias a somar",
+        "amount": "Valor (ARS)",
+        "method": "Meio",
+        "note": "Nota (opcional)",
+        "usdPrice": "Preço base (USD)",
+        "maxRaffles": "Sorteios ativos",
+        "maxNumbers": "Números",
+        "maxPrizes": "Prêmios",
+        "maxReferrals": "Indicações (0 = sem limite)"
+      },
+      "toggles": {
+        "referrals": "Indicações",
+        "landing": "Landing",
+        "mp": "Mercado Pago",
+        "autoDraw": "Sorteio automático"
+      },
+      "daysOption": "{count} dias",
+      "method": {
+        "transfer": "Transferência",
+        "cash": "Dinheiro",
+        "other": "Outro"
+      },
+      "notePlaceholder": "Ex.: transferência de 03/11, comprovante 123",
+      "submit": "Registrar pagamento e estender plano",
+      "success": "Plano estendido até {expiresAt}.",
+      "pricesIntro": "Preço mensal em pesos. Deixe 0 para a página mostrar «Consultar».",
+      "pricesSaved": "Preços atualizados. A página /planes já mostra a mudança.",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "rate": {
+        "line": "Cotação atual: 1 USD = {ars} ARS / {mxn} MXN / {cop} COP / {clp} CLP",
+        "note": "Atualiza sozinha com o cron de cotações. Os preços locais são somente leitura: saem da multiplicação do preço em USD pela cotação.",
+        "noteUpdated": "Atualiza sozinha com o cron de cotações · última execução: {date}. Os preços locais são somente leitura: saem da multiplicação do preço em USD pela cotação."
+      },
+      "editable": "Editável",
+      "localPrice": "Preço local ({currency})",
+      "auto": "Auto",
+      "autoTitle": "Calculado automaticamente a partir do preço em USD e da cotação do dia",
+      "localNote": "Os preços locais são recalculados automaticamente a partir do preço em USD e da cotação do dia (cron de cotações). Não são editados à mão.",
+      "configSaved": "Planos salvos.",
+      "saveConfig": "Salvar planos",
+      "error": {
+        "generic": "Não foi possível registrar o pagamento. Tente de novo.",
+        "prices": "Não foi possível salvar os preços. Tente de novo.",
+        "config": "Não foi possível salvar os planos. Tente de novo."
+      }
+    },
+    "SuperLicenses": {
+      "plan": {
+        "organizador": "Organizador",
+        "premium": "Premium"
+      },
+      "status": {
+        "active": "Disponível",
+        "redeemed": "Resgatado",
+        "revoked": "Revogado"
+      },
+      "generate": "Gerar código",
+      "charsNote": "25 caracteres: maiúsculas, minúsculas, números e símbolos.",
+      "generatedTitle": "Código gerado ({plan})",
+      "copied": "Copiado!",
+      "copy": "Copiar",
+      "saveNow": "Guarde agora: é mostrado apenas uma vez.",
+      "columns": {
+        "code": "Código",
+        "plan": "Plano",
+        "status": "Status",
+        "created": "Criado",
+        "redeemed": "Resgatado",
+        "action": "Ação"
+      },
+      "empty": "Ainda não há códigos. Gere o primeiro.",
+      "revoke": "Anular",
+      "revokeTitle": "Impede que seja resgatado de novo. Não remove benefícios já concedidos.",
+      "removeBenefit": "Remover benefício",
+      "removeBenefitTitle": "Remove o plano ou a função que este código concedeu a quem o resgatou.",
+      "confirmRevoke": "Anular este código? Não poderá ser resgatado de novo. NÃO remove o plano nem a função que já concedeu: para isso existe «Remover benefício».",
+      "confirmRevokeBenefit": "Remover o benefício deste código? Aplica-se a quem o resgatou: {effect}.\n\nNão restaura um estado anterior, e não distingue se esse plano ou função veio deste código ou de uma atribuição manual. Não fecha sorteios já publicados.",
+      "effect": {
+        "premium": "o plano volta a organizador",
+        "organizer": "a função de organizador volta a usuário"
+      },
+      "revokedNotice": "Código anulado: não pode mais ser resgatado.",
+      "benefitRemoved": "Benefício removido.",
+      "publicRoute": "Rota pública de resgate:",
+      "error": {
+        "generate": "Não foi possível gerar o código. Tente de novo.",
+        "revoke": "Não foi possível anular o código. Tente de novo.",
+        "benefit": "Não foi possível remover o benefício. Tente de novo."
+      }
+    },
+    "SuperReports": {
+      "reasons": {
+        "fraude": "Possível fraude",
+        "premio_falso": "Prêmio falso ou inexistente",
+        "contenido_inapropiado": "Conteúdo inapropriado",
+        "spam": "Spam",
+        "otro": "Outro"
+      },
+      "statuses": {
+        "pending": "Pendente",
+        "resolved": "Resolvida",
+        "dismissed": "Descartada"
+      },
+      "raffleStatus": {
+        "active": "Ativo",
+        "closed": "Fechado",
+        "drawn": "Sorteado",
+        "cancelled": "Cancelado",
+        "paused": "Pausado",
+        "draft": "Rascunho",
+        "pending": "Pendente"
+      },
+      "raffle": "Sorteio:",
+      "reporter": "Denunciante:",
+      "noEmail": "sem e-mail visível",
+      "resolve": "Resolver",
+      "dismiss": "Descartar",
+      "pause": "Pausar sorteio",
+      "delete": "Excluir",
+      "confirm": {
+        "resolve": "Marcar esta denúncia como resolvida?",
+        "dismiss": "Descartar esta denúncia?",
+        "pause": "Pausar o sorteio? As vendas de números são encerradas. Pagamentos, reservas e resultado não são alterados; os reembolsos continuam manuais.",
+        "delete": "Excluir esta denúncia? A ação não pode ser desfeita."
+      },
+      "pauseTitle": "Encerra a venda de números (não altera pagamentos nem reservas).",
+      "pauseDisabled": "O sorteio não está mais ativo.",
+      "done": "Pronto.",
+      "feature": {
+        "add": "Destacar",
+        "remove": "Remover destaque",
+        "saving": "Salvando…",
+        "onlyActive": "Só um sorteio ativo pode ser destacado"
+      },
+      "error": {
+        "generic": "Não foi possível concluir a ação. Tente de novo.",
+        "feature": "Não foi possível alterar o destaque. Tente de novo."
+      }
+    },
+    "SuperRefunds": {
+      "paid": "paga",
+      "pending": "pagamento pendente",
+      "receivedNote": "o comprador avisou que recebeu",
+      "copyError": "Não foi possível copiar: use o botão do WhatsApp ou copie o link à mão.",
+      "confirmPaid": "Marcar este reembolso como pago? Faça isso só se já devolveu o dinheiro.",
+      "markPaid": "Marcar como paga",
+      "copied": "Copiado",
+      "copyLink": "Copiar link",
+      "whatsappMessage": "Olá {name}, devolvemos o dinheiro da compra. Confirme que recebeu aqui: {link}",
+      "refunded": "Devolvido",
+      "markRefunded": "Marcar como devolvido",
+      "confirmMarkPaid": "Marcar este reembolso como pago?",
+      "error": {
+        "generic": "Não foi possível atualizar o reembolso. Tente de novo."
+      }
+    },
+    "SuperSales": {
+      "refund": "Devolver",
+      "registerPayment": "Registrar pagamento",
+      "confirmRefund": "Confirmar reembolso",
+      "chooseNumbers": "Escolha os números a devolver ({selected} de {total})",
+      "stillSold": "Continuam vendidos até você marcar o reembolso como pago.",
+      "all": "Todos",
+      "none": "Nenhum",
+      "reasonPlaceholder": "Motivo (mínimo 10 caracteres)",
+      "reasonAria": "Motivo do reembolso",
+      "confirm": {
+        "refund": "Será registrado um reembolso por estes números:\n\n{numbers}\n\nContinuam vendidos até você marcar o reembolso como pago.\n\nContinuar?"
+      },
+      "prompt": {
+        "payment": "Valor cobrado por {count, plural, one {# número} other {# números}} de {name}:"
+      },
+      "notice": {
+        "refund": "{count, plural, one {# número em reembolso} other {# números em reembolso}}. São liberados quando você marcar o reembolso como pago.",
+        "payment": "Pagamento registrado por {count, plural, one {# número} other {# números}}."
+      },
+      "notify": {
+        "resend": "Reenviar aviso ao ganhador",
+        "confirm": "Reenviar o aviso de prêmio ao ganhador por e-mail?",
+        "sent": "Aviso enviado ao ganhador.",
+        "whatsapp": "Avisar pelo WhatsApp",
+        "whatsappMessage": "Olá! Você ganhou o sorteio. Escreva para combinar a entrega do prêmio.",
+        "whatsappOpens": "O WhatsApp abre com {phone}.",
+        "error": "Não foi possível enviar o aviso. Tente de novo."
+      },
+      "error": {
+        "generic": "A operação falhou. Tente de novo.",
+        "noNumber": "Escolha pelo menos um número.",
+        "reasonShort": "O motivo deve ter pelo menos 10 caracteres.",
+        "amount": "O valor deve ser um número maior que zero."
+      }
+    },
+    "SuperCharts": {
+      "emptyTitle": "Ainda não há visitas registradas",
+      "emptyDescription": "Quando alguém entrar na home ou na página de um sorteio, você verá aqui a série diária dos últimos 30 dias.",
+      "views": "Visitas",
+      "uniqueVisitors": "Visitantes autenticados únicos",
+      "summary": "Tráfego dos últimos {days} dias: {views} visitas e {visitors} visitantes autenticados únicos.",
+      "totals": "{views} visitas · {visitors} visitantes",
+      "tooltip": {
+        "views": "Visitas",
+        "visitors": "Visitantes únicos"
+      },
+      "note": "Visitas: todas as visualizações registradas. Visitantes: contas autenticadas únicas do dia (as visitas anônimas não podem ser distinguidas sem guardar um identificador, e ele não é guardado).",
+      "metricSummary": "{label}: {value} nos últimos {days} dias."
+    }
+  }
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
 import { markRefundPaid } from "@/app/[locale]/admin/sorteos/[id]/actions";
@@ -14,6 +15,7 @@ export function RefundMarkPaidButton({
   refundId: string;
   paid: boolean;
 }) {
+  const t = useTranslations("SuperRefunds");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,13 +24,13 @@ export function RefundMarkPaidButton({
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
         <CheckCircle2 className="h-3.5 w-3.5" />
-        Devuelto
+        {t("refunded")}
       </span>
     );
   }
 
   async function markPaid() {
-    if (!window.confirm("¿Marcar esta devolución como pagada?")) return;
+    if (!window.confirm(t("confirmMarkPaid"))) return;
 
     setBusy(true);
     setError(null);
@@ -36,7 +38,7 @@ export function RefundMarkPaidButton({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.generic"));
       return;
     }
 
@@ -56,7 +58,7 @@ export function RefundMarkPaidButton({
         ) : (
           <CheckCircle2 className="mr-1.5 h-4 w-4" />
         )}
-        Marcar devuelto
+        {t("markRefunded")}
       </Button>
       {error && <span className="text-xs text-destructive">{error}</span>}
     </div>

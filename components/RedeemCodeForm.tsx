@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, KeyRound, Loader2, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { redeemLicenseCode } from "@/app/planes/actions";
 const CODE_LENGTH = 25;
 
 export function RedeemCodeForm() {
+  const t = useTranslations("AdminPlans");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{
@@ -38,11 +40,18 @@ export function RedeemCodeForm() {
 
   const trimmed = code.trim();
 
+  const planLabel =
+    result?.plan === "premium"
+      ? t("plan.premium")
+      : result?.plan === "organizador"
+        ? t("plan.organizer")
+        : result?.plan;
+
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="license-code">Código de activación</Label>
+          <Label htmlFor="license-code">{t("redeemLabel")}</Label>
           <span className="font-mono text-xs text-muted-foreground">
             {trimmed.length}/{CODE_LENGTH}
           </span>
@@ -56,7 +65,7 @@ export function RedeemCodeForm() {
             value={code}
             onChange={(e) => setCode(e.target.value.slice(0, CODE_LENGTH))}
             maxLength={CODE_LENGTH}
-            placeholder="Ej: G7#k9Xm2P!qZ8#v4Lw3Yx$p7A9"
+            placeholder={t("redeemPlaceholder")}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -65,9 +74,7 @@ export function RedeemCodeForm() {
           />
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          25 caracteres. Distingue mayúsculas, minúsculas, números y símbolos.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("redeemHint")}</p>
       </div>
 
       {result && (
@@ -85,10 +92,10 @@ export function RedeemCodeForm() {
             <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           )}
           <span>
-            {result.message}
-            {result.ok && result.plan ? (
+            {result.ok ? t("redeemSuccess") : t("redeemError")}
+            {result.ok && planLabel ? (
               <span className="block text-xs opacity-80">
-                Plan activado: {result.plan}
+                {t("redeemPlanActivated", { plan: planLabel })}
               </span>
             ) : null}
           </span>
@@ -101,7 +108,7 @@ export function RedeemCodeForm() {
         ) : (
           <KeyRound className="mr-1.5 h-4 w-4" />
         )}
-        Canjear código
+        {t("redeemSubmit")}
       </Button>
     </form>
   );

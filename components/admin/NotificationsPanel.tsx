@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, Clock, Loader2, MessageCircle, TimerReset, X } from "lucide-react";
 
 import { Link } from "@/src/i18n/navigation";
@@ -15,7 +16,7 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { cn, formatPrice } from "@/lib/utils";
-import { telefonoLegible, waHref, waLink } from "@/lib/whatsapp";
+import { telefonoLegible, waLink } from "@/lib/whatsapp";
 
 export interface NotificationItem {
   id: string;
@@ -38,17 +39,18 @@ export interface NotificationItem {
   expires_at: string | null;
 }
 
-const TIPO_LABEL: Record<string, string> = {
-  reservation_pending: "Reserva esperando decisión",
-  payment_approved: "Pago acreditado",
-  reservation_expired: "Reserva vencida y liberada",
-  refund_requested: "Pedido de devolución",
-  refund_confirmed: "El comprador confirmó que recibió la devolución",
-  winner_unreachable: "El ganador no tiene email: avisale vos",
-  organizer_review: "Nueva reseña",
-  organizer_question: "Nueva pregunta",
-  draw_ready: "Sorteo listo para sortear",
-  report_pending: "Denuncia pendiente",
+/** Tipo de aviso -> clave de traducción (el texto visible vive en el catálogo). */
+const TYPE_KEY: Record<string, string> = {
+  reservation_pending: "reservationPending",
+  payment_approved: "paymentApproved",
+  reservation_expired: "reservationExpired",
+  refund_requested: "refundRequested",
+  refund_confirmed: "refundConfirmed",
+  winner_unreachable: "winnerUnreachable",
+  organizer_review: "organizerReview",
+  organizer_question: "organizerQuestion",
+  draw_ready: "drawReady",
+  report_pending: "reportPending",
 };
 
 /** Tipos que necesitan una decisión del organizador. El resto es informativo. */
@@ -59,25 +61,38 @@ const DECISIONES = new Set([
   "report_pending",
 ]);
 
-function restante(iso: string | null, now: number): string | null {
+/** Tiempo restante de una reserva, sin texto: el idioma se arma en la vista. */
+type Remaining =
+  | { expired: true }
+  | { expired: false; kind: "days"; days: number }
+  | { expired: false; kind: "hours"; hours: number; minutes: number }
+  | { expired: false; kind: "clock"; clock: string };
+
+function restante(iso: string | null, now: number): Remaining | null {
   if (!iso) return null;
   const ms = new Date(iso).getTime() - now;
   if (Number.isNaN(ms)) return null;
-  if (ms <= 0) return "vencida";
+  if (ms <= 0) return { expired: true };
 
   const s = Math.floor(ms / 1000);
 
   // 48 h se lee mejor como "2 días" que como "2880:00".
   if (s >= 24 * 3600) {
-    const dias = Math.floor(s / 86400);
-    return `${dias} día${dias === 1 ? "" : "s"}`;
+    return { expired: false, kind: "days", days: Math.floor(s / 86400) };
   }
   if (s >= 3600) {
-    const horas = Math.floor(s / 3600);
-    const minutos = Math.floor((s % 3600) / 60);
-    return `${horas} h ${minutos} min`;
+    return {
+      expired: false,
+      kind: "hours",
+      hours: Math.floor(s / 3600),
+      minutes: Math.floor((s % 3600) / 60),
+    };
   }
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return {
+    expired: false,
+    kind: "clock",
+    clock: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`,
+  };
 }
 
 function ordenar(lista: NotificationItem[]): NotificationItem[] {
@@ -105,6 +120,8 @@ function agrupar(
 }
 
 export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] }) {
+  const t = useTranslations("SuperDashboard.notifications");
+  const locale = useLocale();
   const supabase = createClient();
   const [items, setItems] = useState<NotificationItem[]>(inicial);
   const [titulos, setTitulos] = useState<Record<string, string>>({});
@@ -172,7 +189,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
     try {
       const res = await accion();
       if (!res.ok) {
-        setError(res.error ?? "No se pudo completar la acción.");
+        setError(t("error.generic"));
         return;
       }
       setItems((prev) =>
@@ -198,7 +215,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
       }
     } catch (falla) {
       console.error("[notificaciones] la acción falló", falla);
-      setError("La acción falló por un problema de conexión. Probá de nuevo.");
+      setError(t("error.connection"));
     } finally {
       setBusy(null);
     }
@@ -214,19 +231,32 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
   );
 
   function tituloSorteo(raffleId: string): string {
-    if (raffleId === "sin-sorteo") return "General";
-    return titulos[raffleId] ?? "Sorteo";
+    if (raffleId === "sin-sorteo") return t("general");
+    return titulos[raffleId] ?? t("raffleFallback");
+  }
+
+  function relojTexto(reloj: Remaining): string {
+    if (reloj.expired) return t("expired");
+    if (reloj.kind === "days") return t("expiresInDays", { count: reloj.days });
+    if (reloj.kind === "hours") {
+      return t("expiresInHours", {
+        hours: reloj.hours,
+        minutes: reloj.minutes,
+      });
+    }
+    return t("expiresInClock", { clock: reloj.clock });
   }
 
   function tarjeta(item: NotificationItem, esDecision: boolean) {
     const numeros = item.payload?.numbers ?? [];
-    const nombre = item.payload?.buyer_name ?? "Un comprador";
+    const nombre = item.payload?.buyer_name ?? t("buyerFallback");
     const telefono = item.payload?.buyer_phone ?? null;
     const destino = telefonoLegible(telefono);
     const total = item.payload?.total;
     const reloj = restante(item.expires_at, now);
     const esReserva = item.type === "reservation_pending";
-    const vencida = reloj === "vencida";
+    const vencida = reloj?.expired === true;
+    const tipoKey = TYPE_KEY[item.type];
 
     return (
       <article
@@ -240,7 +270,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium">
-              {item.title ?? TIPO_LABEL[item.type] ?? item.type}
+              {item.title ?? (tipoKey ? t(`types.${tipoKey}`) : item.type)}
             </p>
             {item.message && (
               <p className="max-w-md text-xs text-fg-subtle">{item.message}</p>
@@ -250,31 +280,31 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
               {numeros.length > 0 && (
                 <>
                   {" "}
-                  · {numeros.length} número{numeros.length === 1 ? "" : "s"}:{" "}
+                  · {t("numbersInline", { count: numeros.length })}:{" "}
                   <span className="font-mono text-[13px]">{numeros.join(", ")}</span>
                 </>
               )}
             </p>
             {total !== undefined && total !== null && (
               <p className="text-xs text-fg-subtle">
-                Total estimado: {formatPrice(Number(total))}
+                {t("totalEstimated", {
+                  amount: formatPrice(Number(total), locale),
+                })}
               </p>
             )}
             {item.type === "refund_confirmed" && (
               <p className="max-w-md text-xs text-fg-subtle">
-                El comprador avisó que recibió la devolución. La deuda se cierra
-                cuando la marques como pagada en el sorteo.
+                {t("info.refundConfirmed")}
               </p>
             )}
             {item.type === "payment_approved" && (
               <p className="max-w-md text-xs text-fg-subtle">
-                Mercado Pago acreditó el pago: los números ya están vendidos.
+                {t("info.paymentApproved")}
               </p>
             )}
             {item.type === "winner_unreachable" && (
               <p className="max-w-md text-xs text-fg-subtle">
-                El sorteo tiene ganador pero no se le pudo avisar por email.
-                Contactalo con el número ganador a mano.
+                {t("info.winnerUnreachable")}
               </p>
             )}
           </div>
@@ -289,7 +319,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
               )}
             >
               <Clock className="h-3 w-3" aria-hidden="true" />
-              {vencida ? "vencida" : `vence en ${reloj}`}
+              {relojTexto(reloj)}
             </span>
           )}
         </div>
@@ -303,7 +333,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                   void ejecutar(
                     item.id,
                     () => approveReservation(item.id),
-                    "Reserva aprobada: los números quedaron vendidos.",
+                    t("notice.approved"),
                   )
                 }
                 disabled={busy === item.id}
@@ -313,7 +343,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                 ) : (
                   <Check className="mr-1.5 h-4 w-4" />
                 )}
-                Aprobar
+                {t("approve")}
               </Button>
               <Button
                 size="sm"
@@ -322,13 +352,13 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                   void ejecutar(
                     item.id,
                     () => releaseReservation(item.id),
-                    "Reserva liberada: los números volvieron a estar disponibles.",
+                    t("notice.released"),
                   )
                 }
                 disabled={busy === item.id}
               >
                 <X className="mr-1.5 h-4 w-4" />
-                Liberar
+                {t("release")}
               </Button>
               <Button
                 size="sm"
@@ -337,7 +367,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                   void ejecutar(
                     item.id,
                     () => extendReservation(item.id, 15),
-                    "Reserva ampliada 15 minutos.",
+                    t("notice.extended"),
                   )
                 }
                 disabled={busy === item.id}
@@ -348,18 +378,24 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
 
               {destino ? (
                 <a
-                  href={waHref(telefono, nombre, numeros)}
+                  href={waLink(
+                    telefono,
+                    t("whatsappReceipt", {
+                      name: nombre,
+                      count: numeros.length,
+                    }),
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "ghost", size: "sm" })}
-                  title={`Abre WhatsApp de ${nombre} (${destino})`}
+                  title={t("receiptTitle", { name: nombre, destination: destino })}
                 >
                   <MessageCircle className="mr-1.5 h-4 w-4" />
-                  Pedir comprobante
+                  {t("requestReceipt")}
                 </a>
               ) : (
                 <span className="text-[11px] text-fg-subtle">
-                  Sin teléfono cargado: no se puede pedir por WhatsApp
+                  {t("noPhone")}
                 </span>
               )}
             </>
@@ -369,16 +405,17 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
             <a
               href={waLink(
                 telefono,
-                `Hola ${nombre}, saliste ganador del sorteo con el número ${
-                  item.payload?.winner_number ?? ""
-                }. Te escribo para coordinar la entrega del premio.`,
+                t("whatsappWinner", {
+                  name: nombre,
+                  number: item.payload?.winner_number ?? "",
+                }),
               )}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <MessageCircle className="mr-1.5 h-4 w-4" />
-              Avisarle por WhatsApp
+              {t("notifyWhatsapp")}
             </a>
           )}
 
@@ -387,7 +424,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
               href={`/admin/sorteos/${item.raffle_id}`}
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
-              Ver sorteo
+              {t("viewRaffle")}
             </Link>
           )}
 
@@ -399,12 +436,12 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                 void ejecutar(
                   item.id,
                   () => markNotificationRead(item.id),
-                  "Marcada como leída.",
+                  t("notice.markedRead"),
                 )
               }
               disabled={busy === item.id}
             >
-              Marcar leída
+              {t("markRead")}
             </Button>
           )}
 
@@ -416,20 +453,20 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
                 void ejecutar(
                   item.id,
                   () => dismissNotification(item.id),
-                  "Aviso archivado.",
+                  t("notice.archived"),
                 )
               }
               disabled={busy === item.id}
             >
               <Check className="mr-1.5 h-4 w-4" />
-              Listo
+              {t("done")}
             </Button>
           )}
         </div>
 
         {esReserva && destino && (
           <p className="mt-1 text-[11px] text-fg-subtle">
-            El mensaje se abre en el WhatsApp de {nombre} ({destino}).
+            {t("whatsappOpens", { name: nombre, destination: destino })}
           </p>
         )}
       </article>
@@ -447,7 +484,7 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
         <header className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{titulo}</h2>
           <span className="text-xs text-fg-subtle">
-            {lista.length} {lista.length === 1 ? "pendiente" : "pendientes"}
+            {t("itemsCount", { count: lista.length })}
           </span>
         </header>
 
@@ -482,19 +519,9 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
         </p>
       )}
 
-      {bloque(
-        "Decisiones",
-        decisiones,
-        true,
-        "No hay decisiones pendientes.",
-      )}
+      {bloque(t("decisions"), decisiones, true, t("emptyDecisions"))}
 
-      {bloque(
-        "Avisos",
-        avisos,
-        false,
-        "No hay avisos nuevos.",
-      )}
+      {bloque(t("notices"), avisos, false, t("emptyNotices"))}
 
       <section className="space-y-2 border-t border-hairline pt-4">
         <button
@@ -502,12 +529,14 @@ export function NotificationsPanel({ inicial }: { inicial: NotificationItem[] })
           onClick={() => setVerHistorial((v) => !v)}
           className="text-sm font-medium text-fg-subtle underline-offset-4 hover:underline"
         >
-          {verHistorial ? "Ocultar historial" : `Ver historial (${historial.length})`}
+          {verHistorial
+            ? t("hideHistory")
+            : t("showHistory", { count: historial.length })}
         </button>
 
         {verHistorial &&
           (historial.length === 0 ? (
-            <p className="text-sm text-fg-subtle">Todavía no hay historial.</p>
+            <p className="text-sm text-fg-subtle">{t("noHistory")}</p>
           ) : (
             <div className="space-y-2">{historial.map((item) => tarjeta(item, false))}</div>
           ))}

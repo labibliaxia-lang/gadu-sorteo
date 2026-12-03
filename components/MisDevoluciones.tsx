@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
 import { confirmRefundReceived } from "@/app/mis-numeros/actions";
@@ -23,6 +24,8 @@ interface Devolucion {
  * quien la marca pagada. Confirmar deja constancia y le avisa al organizador.
  */
 export function MisDevoluciones() {
+  const t = useTranslations("AccountRefunds");
+  const locale = useLocale();
   const supabase = createClient();
   const [items, setItems] = useState<Devolucion[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -69,7 +72,7 @@ export function MisDevoluciones() {
       const res = await confirmRefundReceived(id);
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        setError("error");
         return;
       }
       setItems((prev) =>
@@ -86,15 +89,14 @@ export function MisDevoluciones() {
 
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4">
-      <h2 className="text-lg font-semibold">Tus devoluciones</h2>
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
       <p className="text-sm text-muted-foreground">
-        Si el organizador te devolvió el dinero, avisale desde acá para que quede
-        registrado.
+        {t("intro")}
       </p>
 
       {error && (
         <p role="alert" className="text-xs text-destructive">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -105,11 +107,11 @@ export function MisDevoluciones() {
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
           >
             <div>
-              <p className="font-medium">{item.raffles?.title ?? "Sorteo"}</p>
+              <p className="font-medium">{item.raffles?.title ?? t("raffleFallback")}</p>
               <p className="text-xs text-muted-foreground">
-                {formatPrice(Number(item.amount))} ·{" "}
-                {item.status === "paid" ? "Pagada" : "Pendiente de pago"}
-                {item.buyer_confirmed_at && " · avisaste que la recibiste"}
+                {formatPrice(Number(item.amount), locale)} ·{" "}
+                {item.status === "paid" ? t("statusPaid") : t("statusPending")}
+                {item.buyer_confirmed_at && ` · ${t("buyerConfirmed")}`}
               </p>
             </div>
 
@@ -125,7 +127,7 @@ export function MisDevoluciones() {
                 ) : (
                   <CheckCircle2 className="mr-1.5 h-4 w-4" />
                 )}
-                Ya la recibí
+                {t("received")}
               </Button>
             )}
           </li>

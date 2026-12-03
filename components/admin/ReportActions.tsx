@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import {
   CheckCircle2,
   EyeOff,
@@ -19,8 +20,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  REPORT_REASON_LABELS,
-  REPORT_STATUS_LABELS,
   isReportReason,
   isReportStatus,
 } from "@/lib/reports";
@@ -39,13 +38,15 @@ export interface ReportRow {
   createdAt: string;
 }
 
-function reasonText(reason: string): string {
-  return isReportReason(reason) ? REPORT_REASON_LABELS[reason] : reason;
-}
-
-function statusText(status: string): string {
-  return isReportStatus(status) ? REPORT_STATUS_LABELS[status] : status;
-}
+const RAFFLE_STATUS_KEY: Record<string, string> = {
+  active: "raffleStatus.active",
+  closed: "raffleStatus.closed",
+  drawn: "raffleStatus.drawn",
+  cancelled: "raffleStatus.cancelled",
+  paused: "raffleStatus.paused",
+  draft: "raffleStatus.draft",
+  pending: "raffleStatus.pending",
+};
 
 function statusVariant(status: string): "warning" | "success" | "secondary" {
   if (status === "resolved") return "success";
@@ -64,6 +65,8 @@ function statusVariant(status: string): "warning" | "success" | "secondary" {
  * decide nada por su cuenta.
  */
 export function ReportActions({ report }: { report: ReportRow }) {
+  const t = useTranslations("SuperReports");
+  const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +74,16 @@ export function ReportActions({ report }: { report: ReportRow }) {
 
   const working = busy !== null;
   const canPause = report.raffleStatus === "active";
+
+  const reasonText = isReportReason(report.reason)
+    ? t(`reasons.${report.reason}`)
+    : report.reason;
+  const reportStatusText = isReportStatus(report.status)
+    ? t(`statuses.${report.status}`)
+    : report.status;
+  const raffleStatusText = RAFFLE_STATUS_KEY[report.raffleStatus]
+    ? t(RAFFLE_STATUS_KEY[report.raffleStatus])
+    : report.raffleStatus;
 
   async function run(
     key: string,
@@ -88,25 +101,25 @@ export function ReportActions({ report }: { report: ReportRow }) {
     setBusy(null);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.generic"));
       return;
     }
 
-    setMessage(result.message ?? "Listo.");
+    setMessage(t("done"));
     router.refresh();
   }
 
   return (
     <div className="space-y-2 rounded-lg border border-hairline bg-panel-1/60 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">{reasonText(report.reason)}</p>
+        <p className="text-sm font-medium">{reasonText}</p>
         <Badge variant={statusVariant(report.status)}>
-          {statusText(report.status)}
+          {reportStatusText}
         </Badge>
       </div>
 
       <p className="text-[13px] text-fg-subtle">
-        Sorteo:{" "}
+        {t("raffle")}{" "}
         <a
           href={`/sorteos/${report.raffleId}`}
           className="text-brand-800 underline-offset-4 hover:underline dark:text-brand-300"
@@ -114,13 +127,13 @@ export function ReportActions({ report }: { report: ReportRow }) {
           {report.raffleTitle}
         </a>{" "}
         <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
-          · {report.raffleStatus}
+          · {raffleStatusText}
         </span>
       </p>
 
       <p className="text-xs text-fg-subtle">
-        Denunciante: {report.reporterEmail ?? "sin email visible"} ·{" "}
-        {formatDateTime(report.createdAt)}
+        {t("reporter")} {report.reporterEmail ?? t("noEmail")} ·{" "}
+        {formatDateTime(report.createdAt, locale)}
       </p>
 
       {report.comment && (
@@ -138,7 +151,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           onClick={() =>
             void run(
               "resolved",
-              "¿Marcar esta denuncia como resuelta?",
+              t("confirm.resolve"),
               () => resolveReport(report.id, "resolved"),
             )
           }
@@ -148,7 +161,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           ) : (
             <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Resolver
+          {t("resolve")}
         </Button>
 
         <Button
@@ -159,7 +172,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           onClick={() =>
             void run(
               "dismissed",
-              "¿Descartar esta denuncia?",
+              t("confirm.dismiss"),
               () => resolveReport(report.id, "dismissed"),
             )
           }
@@ -169,7 +182,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           ) : (
             <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Descartar
+          {t("dismiss")}
         </Button>
 
         <Button
@@ -177,15 +190,11 @@ export function ReportActions({ report }: { report: ReportRow }) {
           variant="outline"
           size="sm"
           disabled={working || !canPause}
-          title={
-            canPause
-              ? "Cierra la venta de números (no toca pagos ni reservas)."
-              : "El sorteo ya no está activo."
-          }
+          title={canPause ? t("pauseTitle") : t("pauseDisabled")}
           onClick={() =>
             void run(
               "pause",
-              "¿Pausar el sorteo? Se cierra la venta de números. No se tocan pagos, reservas ni el resultado; las devoluciones siguen siendo manuales.",
+              t("confirm.pause"),
               () => pauseReportedRaffle(report.id),
             )
           }
@@ -195,7 +204,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           ) : (
             <PauseCircle className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Pausar sorteo
+          {t("pause")}
         </Button>
 
         <Button
@@ -206,7 +215,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           onClick={() =>
             void run(
               "delete",
-              "¿Eliminar esta denuncia? La acción no se puede deshacer.",
+              t("confirm.delete"),
               () => deleteReport(report.id),
             )
           }
@@ -216,7 +225,7 @@ export function ReportActions({ report }: { report: ReportRow }) {
           ) : (
             <Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Eliminar
+          {t("delete")}
         </Button>
       </div>
 

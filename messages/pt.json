@@ -813,7 +813,10 @@
   },
   "AdminNotifications": {
     "label": "Avisos",
-    "ariaCount": "Avisos: {count} decisões pendentes"
+    "ariaCount": "Avisos: {count} decisões pendentes",
+    "eyebrow": "Painel do organizador",
+    "title": "Avisos",
+    "subtitle": "Cada aviso é uma decisão: aprovar a reserva ao ver o comprovante, liberá-la se não pagou, ou dar mais tempo."
   },
   "AdminPremiumGate": {
     "featureTitle": "Função Premium",
@@ -2191,5 +2194,1003 @@
     "submitting": "Enviando…",
     "submit": "Enviar solicitação",
     "notAuthenticated": "Você não está autenticado."
+  },
+  "AccountProfile": {
+    "photoAlt": "Foto de perfil",
+    "changePhoto": "Alterar foto de perfil",
+    "userFallback": "Usuário",
+    "roleSuperadmin": "Superadmin",
+    "roleOrganizerPremium": "Organizador Premium",
+    "roleOrganizer": "Organizador",
+    "roleUser": "Usuário",
+    "publicProfile": "Ver perfil público",
+    "nameLabel": "Nome visível",
+    "phoneLabel": "Telefone",
+    "phonePlaceholder": "Ex.: 11 2345 6789",
+    "phoneHint": "Privado: usado apenas para combinar entregas.",
+    "addressTitle": "Endereço de recebimento",
+    "addressHint": "Obrigatório para todos. É privado: só o organizador vê se você ganhar um prêmio. Se você for organizador, deve ser igual ao endereço do seu documento.",
+    "addressLabel": "Endereço e número",
+    "addressPlaceholder": "Rua, número, complemento",
+    "cityLabel": "Cidade",
+    "provinceLabel": "Estado",
+    "postalLabel": "CEP",
+    "countryLabel": "País",
+    "locationLabel": "Localização",
+    "locationPlaceholder": "Cidade / região",
+    "instagramLabel": "Instagram",
+    "instagramPlaceholder": "@seuusuario",
+    "bioLabel": "Bio pública",
+    "bioPlaceholder": "Conte quem você é e o que sorteia.",
+    "bioCounter": "{count}/400",
+    "websiteLabel": "Site",
+    "websitePlaceholder": "https://seu-site.com",
+    "publicFieldsHint": "A bio, a localização, o Instagram e o site aparecem no seu perfil público. O telefone e o e-mail não.",
+    "saved": "Perfil atualizado.",
+    "saving": "Salvando…",
+    "save": "Salvar perfil",
+    "errors": {
+      "imageType": "A foto deve ser uma imagem.",
+      "imageSize": "A foto não pode passar de 5 MB.",
+      "upload": "Não conseguimos enviar a foto. Tente de novo.",
+      "save": "Não conseguimos salvar as alterações. Tente de novo."
+    }
+  },
+  "AccountDeletion": {
+    "title": "Exclusão da conta",
+    "status": {
+      "pending": "Pendente de revisão",
+      "approved": "Aprovada",
+      "rejected": "Recusada",
+      "cancelled": "Cancelada"
+    },
+    "pendingSince": "Sua solicitação está <strong>{status}</strong> desde {date}. Ela é resolvida em até 10 dias úteis.",
+    "cancelRequest": "Cancelar a solicitação",
+    "intro": "Se você pedir a exclusão, apagamos seus dados pessoais e seus documentos de identidade. Seus pagamentos e devoluções ficam registrados, sem o seu nome, por obrigação contábil.",
+    "request": "Pedir exclusão da minha conta",
+    "confirmRich": "<strong>Isso não pode ser desfeito.</strong> Você confirma que quer pedir a exclusão?",
+    "confirmYes": "Sim, pedir a exclusão",
+    "confirmNo": "Não, deixar como está",
+    "requestDone": "Solicitação registrada. Entraremos em contato para confirmá-la.",
+    "cancelDone": "A solicitação foi cancelada.",
+    "errors": {
+      "request": "Não conseguimos registrar a solicitação. Tente de novo.",
+      "cancel": "Não conseguimos cancelar a solicitação. Tente de novo."
+    },
+    "blockers": {
+      "sorteos_abiertos": "Você tem sorteios em aberto. Encerre-os ou sorteie-os antes de pedir a exclusão.",
+      "pagos_en_vuelo": "Você tem um pagamento em andamento. Espere ele ser resolvido para não deixar dinheiro sem dono.",
+      "devoluciones_pendientes": "Você tem uma devolução pendente de recebimento. Resolva antes da exclusão.",
+      "numeros_en_sorteos_abiertos": "Você participa de sorteios que continuam abertos. Espere eles terminarem.",
+      "unknown": "Não conseguimos verificar por que a exclusão não é possível. Tente de novo mais tarde."
+    }
+  },
+  "AccountRefunds": {
+    "title": "Suas devoluções",
+    "intro": "Se o organizador devolveu seu dinheiro, avise por aqui para ficar registrado.",
+    "raffleFallback": "Sorteio",
+    "statusPaid": "Paga",
+    "statusPending": "Pendente de pagamento",
+    "buyerConfirmed": "você avisou que recebeu",
+    "received": "Já recebi",
+    "error": "Não conseguimos confirmar a devolução. Tente de novo."
+  },
+  "RefundConfirm": {
+    "confirm": "Você confirma que recebeu a devolução?",
+    "received": "Já recebi a devolução",
+    "error": "Não conseguimos confirmar a devolução. Tente de novo."
+  },
+  "SecurityMfa": {
+    "title": "Segundo fator (app autenticador)",
+    "badgeVerified": "Verificado",
+    "badgePending": "Falta verificar",
+    "badgeOff": "Não ativado",
+    "intro": "Além de entrar com o Google, pedimos um código de 6 dígitos de um app como Google Authenticator, Authy ou 1Password. Se alguém conseguir sua conta do Google, sem esse código não entra.",
+    "requiredNotice": "O painel de administração exige esta etapa: até você verificá-la, não vai conseguir entrar em /admin.",
+    "enterCode": "Digite o código atual do seu app autenticador.",
+    "codeAria": "Código de 6 dígitos",
+    "verify": "Verificar",
+    "activate": "Ativar segundo fator",
+    "step1": "1. Escaneie o código com seu app autenticador",
+    "qrAlt": "Código QR para o app autenticador",
+    "manualSecret": "Não consegue escanear? Digite esta chave manualmente: <code>{secret}</code>",
+    "step2": "2. Digite o código que o app mostra",
+    "confirmActivate": "Ativar",
+    "cancel": "Cancelar",
+    "pendingCount": "Você tem {count, plural, one {# ativação pela metade.} other {# ativações pela metade.}}",
+    "discardPending": "Descartar a pendente",
+    "enrolledOn": "Data de ativação: {name}.",
+    "noName": "sem nome",
+    "disable": "Desativar segundo fator",
+    "noticeEnabled": "Segundo fator ativo nesta sessão.",
+    "noticeDisabled": "Segundo fator desativado.",
+    "errors": {
+      "enroll": "Não conseguimos gerar o código de ativação.",
+      "codeLength": "O código tem 6 dígitos.",
+      "cancelled": "Você cancelou a verificação. Tente de novo.",
+      "invalid": "O código não é válido. Confira o app autenticador e tente de novo.",
+      "expired": "O código expirou. Gere um novo no seu app autenticador.",
+      "notEnabled": "O projeto não tem o segundo fator habilitado. Ative no Supabase (Authentication → Multi-Factor Auth).",
+      "unknown": "Não conseguimos concluir a operação. Tente de novo."
+    }
+  },
+  "SecurityPasskeys": {
+    "title": "Chaves de acesso",
+    "badgeCount": "{count, plural, one {# registrada} other {# registradas}}",
+    "badgeOff": "Nenhuma registrada",
+    "intro": "Entre com a digital, o rosto ou o PIN deste dispositivo, sem digitar nada. As chaves não podem ser reutilizadas em um site falso, então o phishing deixa de funcionar.",
+    "unsupported": "Este navegador não aceita chaves de acesso. Você pode continuar entrando com o Google.",
+    "add": "Adicionar este dispositivo",
+    "loading": "Carregando…",
+    "deviceUnnamed": "Dispositivo sem nome",
+    "createdAt": "Cadastro: {date}",
+    "lastUsed": "Último uso: {date}",
+    "neverUsed": "Ainda sem uso",
+    "deleteAria": "Excluir {name}",
+    "passkeyFallback": "a chave",
+    "empty": "Você ainda não registrou nenhuma chave. O Google continua funcionando como forma de entrar e recuperar a conta.",
+    "noticeAdded": "Pronto: agora você pode entrar com este dispositivo.",
+    "noticeRemoved": "Chave excluída. Esse dispositivo não pode mais entrar.",
+    "errors": {
+      "cancelled": "Você cancelou o processo. Pode tentar de novo quando quiser.",
+      "timeout": "O tempo de espera esgotou. Tente de novo.",
+      "notEnabled": "As chaves de acesso ainda não estão habilitadas. Avise a equipe do Gadu.",
+      "already": "Esse dispositivo já tem uma chave registrada na sua conta.",
+      "unknown": "Não conseguimos concluir a operação. Tente de novo."
+    }
+  },
+  "AdminDesign": {
+    "eyebrow": "Fase 1 · Sistema de design",
+    "title": "Antes / depois em uma tela",
+    "subtitle": "Os mesmos fluxos, uma nova pele: tipografia, cor, raios, sombras e o padrão tabela→cartões. Nada da lógica de pagamentos ou sorteios mudou.",
+    "before": {
+      "label": "Antes",
+      "description": "Cartão com sombra forte, borda cinza e tipografia do sistema.",
+      "primaryAction": "Ação principal",
+      "secondaryAction": "Secundária",
+      "inputPlaceholder": "Campo sem foco da marca"
+    },
+    "after": {
+      "label": "Depois",
+      "description": "Sombra suave, borda do sistema e Space Grotesk no título.",
+      "primaryAction": "Ação principal",
+      "secondaryAction": "Secundária",
+      "paid": "Pagamento confirmado",
+      "inputPlaceholder": "Campo com foco âmbar"
+    },
+    "palette": {
+      "title": "Paleta"
+    },
+    "typography": {
+      "title": "Tipografia",
+      "body": "Inter para corpos de texto e formulários."
+    },
+    "states": {
+      "title": "Estados",
+      "active": "Ativo",
+      "paid": "Pago",
+      "pending": "Pendente",
+      "reserved": "Reservado",
+      "cancelled": "Cancelado"
+    },
+    "table": {
+      "title": "Tabela no desktop, cartões no celular",
+      "raffle": "Sorteio",
+      "sold": "Vendidos",
+      "status": "Status",
+      "emptyTitle": "Sem movimentações",
+      "emptyDescription": "Quando houver vendas, você vai vê-las aqui.",
+      "hint": "Diminua a janela para menos de 768 px para ver a versão em cartões."
+    },
+    "identity": {
+      "eyebrow": "Identidade",
+      "title": "Ferramentas, prêmios e sorteios que podem ser verificados.",
+      "description": "O desenho técnico e o amarelo de segurança são a base da marca; não é preciso outro degradê."
+    },
+    "samples": {
+      "tools": "Sorteio de ferramentas",
+      "keys": "Conjunto de chaves premium",
+      "drill": "Furadeira sem fio"
+    },
+    "status": {
+      "active": "Ativo",
+      "closed": "Encerrado",
+      "drawn": "Sorteado"
+    }
+  },
+  "AdminProfile": {
+    "loading": "Carregando…",
+    "title": "Meu perfil público",
+    "subtitle": "Estas informações aparecem nos seus sorteios para gerar confiança.",
+    "photoLabel": "Foto de perfil",
+    "nameLabel": "Nome",
+    "phoneLabel": "Telefone (WhatsApp)",
+    "phonePlaceholder": "+54 9 11 1234 5678",
+    "instagramLabel": "Instagram (usuário ou URL)",
+    "instagramPlaceholder": "@suaconta",
+    "locationLabel": "Cidade / Localização",
+    "locationPlaceholder": "Alta Gracia, Córdoba",
+    "notificationsTitle": "Mensagens de notificação",
+    "purchaseLabel": "Mensagem de confirmação de compra",
+    "purchasePlaceholder": "Ex.: Obrigado pela sua compra! Seus números ficaram confirmados…",
+    "prizeLabel": "Mensagem de prêmios",
+    "prizePlaceholder": "Ex.: Parabéns! Entraremos em contato para combinar a entrega…",
+    "saving": "Salvando…",
+    "save": "Salvar alterações",
+    "success": "Perfil atualizado com sucesso.",
+    "errorAuth": "Você não está autenticado.",
+    "errorSave": "Não foi possível salvar o perfil. Tente novamente.",
+    "errors": {
+      "nameMin": "Informe seu nome"
+    }
+  },
+  "AdminVerification": {
+    "loading": "Carregando…",
+    "title": "Verificação de identidade",
+    "subtitle": "É obrigatória para publicar sorteios. Você precisa de três imagens independentes: frente do DNI, verso do DNI e selfie.",
+    "banner": {
+      "approved": "Identidade verificada. Você já pode publicar sorteios.",
+      "pending": "Pendente de revisão pelo superadmin.",
+      "rejected": "Verificação rejeitada. Envie sua documentação novamente."
+    },
+    "personal": {
+      "title": "0. Dados pessoais",
+      "description": "O superadmin revisa estes dados junto com seu DNI. Eles ficam no seu perfil e não são exibidos publicamente.",
+      "fullName": "Nome completo",
+      "dniNumber": "Número do DNI",
+      "dniPlaceholder": "Sem pontos",
+      "phone": "Telefone",
+      "phonePlaceholder": "Ex.: 11 2345 6789",
+      "location": "Cidade / região",
+      "locationPlaceholder": "Ex.: Palermo, CABA",
+      "dniAddress": "Endereço que consta no seu DNI",
+      "dniAddressPlaceholder": "Ex.: Av. San Martín 1234, Capital Federal",
+      "dniAddressHint": "Copie-a como está impressa no DNI. <strong>Não</strong> precisa coincidir com seu endereço de entrega: o DNI é um dado legal e você pode receber o prêmio em outro endereço.",
+      "deliveryAddressLabel": "Seu endereço de entrega atual:",
+      "noDeliveryAddress": "você ainda não o cadastrou no seu perfil.",
+      "addressTooShort": "Escreva o endereço completo, com rua e número.",
+      "save": "Salvar dados",
+      "saving": "Salvando…",
+      "completeHint": "Preencha nome, DNI, telefone, localização, endereço de entrega e endereço do DNI para continuar."
+    },
+    "docs": {
+      "frontTitle": "1. Frente do DNI",
+      "backTitle": "2. Verso do DNI",
+      "selfieTitle": "3. Selfie ao vivo",
+      "noImage": "Sem imagem",
+      "changeFront": "Trocar frente",
+      "uploadFront": "Enviar frente",
+      "changeBack": "Trocar verso",
+      "uploadBack": "Enviar verso",
+      "connecting": "Conectando câmera…",
+      "selfieReadyHint": "Selfie capturada. Revise: se não gostar de como ficou, tire outra antes de enviar.",
+      "retake": "Tirar outra foto",
+      "takePhoto": "Tirar foto com a câmera",
+      "uploadPhoto": "Enviar foto",
+      "capture": "Tirar foto",
+      "cancel": "Cancelar",
+      "frontAlt": "Frente do DNI",
+      "backAlt": "Verso do DNI",
+      "selfieAlt": "Selfie",
+      "frontStatus": "Frente: {state}",
+      "backStatus": "Verso: {state}",
+      "selfieStatus": "Selfie: {state}",
+      "statusReady": "pronto ✓",
+      "statusMissing": "falta",
+      "submit": "Enviar solicitação de verificação",
+      "submitting": "Enviando…",
+      "docsRequiredHint": "As três imagens são obrigatórias para enviar.",
+      "alreadyVerified": "Sua identidade já está verificada."
+    },
+    "images": {
+      "type": "{label}: envie uma imagem JPG ou PNG.",
+      "empty": "{label}: o arquivo está vazio.",
+      "tooLarge": "{label}: a imagem não pode ultrapassar 5 MB."
+    },
+    "labels": {
+      "front": "Frente do DNI",
+      "back": "Verso do DNI",
+      "selfie": "Selfie"
+    },
+    "camera": {
+      "denied": "Você bloqueou o acesso à câmera. Habilite a permissão de câmera no navegador ou envie uma foto da sua selfie.",
+      "notFound": "Não encontramos uma câmera conectada. Envie uma foto da sua selfie pelo celular ou computador.",
+      "inUse": "A câmera está sendo usada por outro aplicativo. Feche esse app e tente de novo, ou envie uma foto.",
+      "overconstrained": "A câmera não aceita a configuração solicitada. Tente de novo ou envie uma foto da sua selfie.",
+      "openFailed": "Não foi possível abrir a câmera. Verifique as permissões do navegador ou envie uma foto da sua selfie.",
+      "playFailed": "A câmera abriu, mas não foi possível reproduzir. Tente de novo ou envie uma foto da sua selfie.",
+      "unsupported": "Este navegador não permite usar a câmera. Você pode enviar uma foto da sua selfie com o botão abaixo.",
+      "timeout": "A câmera demorou demais para responder. Tente de novo ou envie uma foto da sua selfie.",
+      "notReady": "A câmera ainda não está pronta. Espere um segundo e tente de novo.",
+      "canvas": "Não foi possível processar a imagem da câmera. Envie uma foto da sua selfie.",
+      "captureFailed": "Não foi possível capturar a selfie. Tente de novo ou envie uma foto."
+    },
+    "errors": {
+      "loadFailed": "Não foi possível carregar seus dados. Recarregue a página.",
+      "saveFailedGeneric": "Não foi possível salvar os dados. Tente novamente.",
+      "saveNetwork": "Não foi possível salvar os dados (sem conexão?). Tente novamente.",
+      "submitFailedGeneric": "Não foi possível enviar a solicitação. Tente novamente.",
+      "submitNetwork": "Não foi possível concluir o envio (sem conexão?). Sua seleção continua carregada: tente novamente.",
+      "incompleteData": "Preencha e salve seus dados pessoais antes de enviar a solicitação.",
+      "missingDocs": "Para enviar a solicitação você precisa da frente do DNI, do verso do DNI e da selfie."
+    },
+    "success": {
+      "saved": "Dados pessoais salvos.",
+      "submitted": "Solicitação enviada, pendente de revisão. O superadmin vai revisar as três imagens."
+    }
+  },
+  "AdminReviews": {
+    "title": "Avaliações",
+    "subtitle": "Só compradores com números pagos em sorteios finalizados podem avaliar você. Responder é público e gera confiança.",
+    "summary": "{count, plural, one {# avaliação} other {# avaliações}} · {answered, plural, one {# respondida} other {# respondidas}}",
+    "emptyTitle": "Você ainda não recebeu avaliações.",
+    "emptyDescription": "Quando você sortear e seus compradores avaliarem, você vai vê-las aqui para responder.",
+    "goToRaffles": "Ir para meus sorteios",
+    "buyerFallback": "Comprador"
+  },
+  "SuperDashboard": {
+    "filters": {
+      "all": "Todos",
+      "users": "Usuários",
+      "organizers": "Organizadores",
+      "superadmins": "Superadmins"
+    },
+    "roles": {
+      "user": "Usuário",
+      "admin": "Organizador",
+      "superadmin": "Superadmin",
+      "current": "Superadmin (atual)"
+    },
+    "searchPlaceholder": "Buscar em todos os usuários…",
+    "newOrganizer": "Novo organizador",
+    "columns": {
+      "user": "Usuário",
+      "email": "E-mail",
+      "currentRole": "Função atual",
+      "changeRole": "Alterar função",
+      "support": "Suporte",
+      "editorMode": "Modo editor"
+    },
+    "selectAll": "Selecionar todos",
+    "selectOne": "Selecionar {email}",
+    "searching": "Buscando…",
+    "noResults": "Sem resultados.",
+    "emptyHint": "Tente outra busca ou filtro de função.",
+    "badge": {
+      "pendingRequest": "Solicitação pendente",
+      "banned": "Suspenso"
+    },
+    "viewProfile": "Ver ficha",
+    "demoteAria": "Rebaixar a função de {email}",
+    "demoteTitle": "Um superadmin só pode ser rebaixado; o último não pode ser alterado",
+    "roleAria": "Função de {email}",
+    "thisUser": "este usuário",
+    "pagination": "Mostrando {from}–{to} de {total} usuários",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageOf": "Página {page} / {totalPages}",
+    "selected": "{count, plural, one {# selecionado} other {# selecionados}}",
+    "removeRole": "Remover função",
+    "block": "Bloquear",
+    "delete": "Excluir",
+    "clearSelection": "Limpar seleção",
+    "confirm": {
+      "changeRole": "Alterar a função de {name} para «{role}»?",
+      "removeRole": "Remover a função de organizador de {count, plural, one {# usuário} other {# usuários}}? Eles passarão a ser usuários comuns.",
+      "block": "Bloquear permanentemente {count, plural, one {# usuário} other {# usuários}}? Eles não poderão mais entrar.",
+      "delete": "Excluir {count, plural, one {# usuário} other {# usuários}}? Esta ação é irreversível."
+    },
+    "notice": {
+      "roleRemoved": "Função de organizador removida de {count}.",
+      "roleUpdated": "Função atualizada para {role}.",
+      "blocked": "Bloqueados: {count}.",
+      "deleted": "Excluídos: {count}.",
+      "created": "Organizador atribuído com sucesso."
+    },
+    "deleteForce": {
+      "blocked": "Não foi possível excluir: há atividade pendente.",
+      "forceConfirm": "Forçar a exclusão mesmo assim?",
+      "reasonPrompt": "Motivo da exclusão forçada (mínimo 10 caracteres, fica na auditoria):",
+      "reasonRequired": "O motivo é obrigatório e deve ter pelo menos 10 caracteres."
+    },
+    "error": {
+      "load": "Não foi possível carregar a lista de usuários.",
+      "batch": "A operação falhou. Tente de novo.",
+      "create": "Não foi possível atribuir o organizador. Tente de novo.",
+      "role": "Não foi possível alterar a função. Tente de novo."
+    },
+    "modal": {
+      "title": "Novo organizador",
+      "close": "Fechar",
+      "description": "Atribua a função a um usuário já registrado. Se o e-mail ainda não tem conta, peça que se cadastre e solicite ser organizador pelo perfil.",
+      "placeholder": "email@exemplo.com ou UUID",
+      "warning": "O usuário precisa estar registrado. Se não aparecer na lista, peça que se cadastre e solicite ser organizador pelo perfil.",
+      "submit": "Atribuir função de organizador",
+      "processing": "Processando…"
+    },
+    "notifications": {
+      "types": {
+        "reservationPending": "Reserva aguardando decisão",
+        "paymentApproved": "Pagamento confirmado",
+        "reservationExpired": "Reserva vencida e liberada",
+        "refundRequested": "Pedido de reembolso",
+        "refundConfirmed": "O comprador confirmou que recebeu o reembolso",
+        "winnerUnreachable": "O ganhador não tem e-mail: avise você",
+        "organizerReview": "Nova avaliação",
+        "organizerQuestion": "Nova pergunta",
+        "drawReady": "Sorteio pronto para sortear",
+        "reportPending": "Denúncia pendente"
+      },
+      "approve": "Aprovar",
+      "release": "Liberar",
+      "done": "Pronto",
+      "markRead": "Marcar como lida",
+      "expired": "vencida",
+      "expiresInDays": "{count, plural, one {vence em # dia} other {vence em # dias}}",
+      "expiresInHours": "vence em {hours} h {minutes} min",
+      "expiresInClock": "vence em {clock}",
+      "general": "Geral",
+      "raffleFallback": "Sorteio",
+      "buyerFallback": "Um comprador",
+      "numbersInline": "{count, plural, one {# número} other {# números}}",
+      "totalEstimated": "Total estimado: {amount}",
+      "info": {
+        "refundConfirmed": "O comprador avisou que recebeu o reembolso. A dívida é encerrada quando você marcar como paga no sorteio.",
+        "paymentApproved": "O Mercado Pago confirmou o pagamento: os números já estão vendidos.",
+        "winnerUnreachable": "O sorteio tem ganhador, mas não foi possível avisar por e-mail. Entre em contato manualmente com o número ganhador."
+      },
+      "notice": {
+        "approved": "Reserva aprovada: os números ficaram vendidos.",
+        "released": "Reserva liberada: os números voltaram a ficar disponíveis.",
+        "extended": "Reserva ampliada por 15 minutos.",
+        "markedRead": "Marcada como lida.",
+        "archived": "Aviso arquivado."
+      },
+      "requestReceipt": "Pedir comprovante",
+      "receiptTitle": "Abre o WhatsApp de {name} ({destination})",
+      "noPhone": "Sem telefone cadastrado: não é possível pedir pelo WhatsApp",
+      "notifyWhatsapp": "Avisar pelo WhatsApp",
+      "viewRaffle": "Ver sorteio",
+      "whatsappReceipt": "Olá {name}, recebemos sua reserva de {count, plural, one {# número} other {# números}} na Gadu. Envie o comprovante para confirmá-la.",
+      "whatsappWinner": "Olá {name}, você ganhou o sorteio com o número {number}. Escrevo para combinar a entrega do prêmio.",
+      "whatsappOpens": "A mensagem abre no WhatsApp de {name} ({destination}).",
+      "itemsCount": "{count, plural, one {# pendente} other {# pendentes}}",
+      "decisions": "Decisões",
+      "notices": "Avisos",
+      "emptyDecisions": "Não há decisões pendentes.",
+      "emptyNotices": "Não há avisos novos.",
+      "showHistory": "Ver histórico ({count})",
+      "hideHistory": "Ocultar histórico",
+      "noHistory": "Ainda não há histórico.",
+      "error": {
+        "generic": "Não foi possível concluir a ação. Tente de novo.",
+        "connection": "A ação falhou por um problema de conexão. Tente de novo."
+      }
+    },
+    "profile": {
+      "edit": "Editar",
+      "editAria": "Editar perfil de {name}",
+      "title": "Editar perfil",
+      "description": "O nome e o telefone são atualizados. A edição fica registrada na auditoria.",
+      "close": "Fechar",
+      "fullName": "Nome completo",
+      "fullNamePlaceholder": "Nome e sobrenome",
+      "phone": "Telefone",
+      "phonePlaceholder": "+54 9 11 2345-6789",
+      "phoneHelp": "Você pode deixar vazio para removê-lo do perfil.",
+      "nameTooShort": "O nome deve ter pelo menos 2 caracteres.",
+      "cancel": "Cancelar",
+      "save": "Salvar alterações",
+      "saving": "Salvando…",
+      "thisUser": "este usuário",
+      "error": {
+        "generic": "Não foi possível salvar o perfil. Tente de novo."
+      }
+    },
+    "impersonate": {
+      "enter": "Entrar como usuário",
+      "entering": "Entrando…",
+      "confirm": "Entrar no modo editor como {name}?\n\nVocê verá o app com a sessão dele. A entrada e a saída ficam registradas na auditoria. Para voltar à sua conta, use o botão «Sair do modo editor» no banner que aparece acima.",
+      "reasonPrompt": "Motivo (opcional, fica registrado na auditoria):",
+      "thisUser": "este usuário",
+      "error": {
+        "generic": "Não foi possível entrar como usuário. Tente de novo."
+      }
+    }
+  },
+  "SuperRoles": {
+    "approve": "Aprovar",
+    "approving": "Aprovando…",
+    "reject": "Rejeitar",
+    "error": {
+      "approve": "Não foi possível aprovar a solicitação. Tente de novo.",
+      "reject": "Não foi possível rejeitar a solicitação. Tente de novo."
+    }
+  },
+  "SuperVerification": {
+    "approve": "Aprovar identidade",
+    "reject": "Rejeitar",
+    "approveTitle": "Aprovar identidade",
+    "approveTitleMissingDocuments": "A solicitação ainda não tem frente, verso e selfie",
+    "missingDocuments": "Faltam imagens do KYC: ainda não é possível aprovar.",
+    "error": {
+      "approve": "Não foi possível aprovar a identidade. Tente de novo.",
+      "reject": "Não foi possível rejeitar a identidade. Tente de novo.",
+      "approveConnection": "Não foi possível aprovar (sem conexão?). Tente de novo.",
+      "rejectConnection": "Não foi possível rejeitar (sem conexão?). Tente de novo."
+    }
+  },
+  "SuperSupport": {
+    "reasonPlaceholder": "Motivo da suspensão",
+    "reasonAria": "Motivo da suspensão",
+    "suspend": "Suspender conta",
+    "unban": "Remover suspensão",
+    "confirmUnban": "Remover a suspensão de {email}?",
+    "confirmBan": "Suspender a conta de {email}? Não poderá entrar nem reservar números.",
+    "thisAccount": "esta conta",
+    "thisUser": "este usuário",
+    "error": {
+      "generic": "Não foi possível concluir a ação. Tente de novo.",
+      "reasonTooShort": "Escreva um motivo (mínimo 3 caracteres)."
+    }
+  },
+  "SuperPlans": {
+    "plan": {
+      "organizador": "Organizador",
+      "premium": "Premium",
+      "social": "Social / ONG"
+    },
+    "fields": {
+      "plan": "Plano",
+      "days": "Dias a somar",
+      "amount": "Valor (ARS)",
+      "method": "Meio",
+      "note": "Nota (opcional)",
+      "usdPrice": "Preço base (USD)",
+      "maxRaffles": "Sorteios ativos",
+      "maxNumbers": "Números",
+      "maxPrizes": "Prêmios",
+      "maxReferrals": "Indicações (0 = sem limite)"
+    },
+    "toggles": {
+      "referrals": "Indicações",
+      "landing": "Landing",
+      "mp": "Mercado Pago",
+      "autoDraw": "Sorteio automático"
+    },
+    "daysOption": "{count} dias",
+    "method": {
+      "transfer": "Transferência",
+      "cash": "Dinheiro",
+      "other": "Outro"
+    },
+    "notePlaceholder": "Ex.: transferência de 03/11, comprovante 123",
+    "submit": "Registrar pagamento e estender plano",
+    "success": "Plano estendido até {expiresAt}.",
+    "pricesIntro": "Preço mensal em pesos. Deixe 0 para a página mostrar «Consultar».",
+    "pricesSaved": "Preços atualizados. A página /planes já mostra a mudança.",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "rate": {
+      "line": "Cotação atual: 1 USD = {ars} ARS / {mxn} MXN / {cop} COP / {clp} CLP",
+      "note": "Atualiza sozinha com o cron de cotações. Os preços locais são somente leitura: saem da multiplicação do preço em USD pela cotação.",
+      "noteUpdated": "Atualiza sozinha com o cron de cotações · última execução: {date}. Os preços locais são somente leitura: saem da multiplicação do preço em USD pela cotação."
+    },
+    "editable": "Editável",
+    "localPrice": "Preço local ({currency})",
+    "auto": "Auto",
+    "autoTitle": "Calculado automaticamente a partir do preço em USD e da cotação do dia",
+    "localNote": "Os preços locais são recalculados automaticamente a partir do preço em USD e da cotação do dia (cron de cotações). Não são editados à mão.",
+    "configSaved": "Planos salvos.",
+    "saveConfig": "Salvar planos",
+    "error": {
+      "generic": "Não foi possível registrar o pagamento. Tente de novo.",
+      "prices": "Não foi possível salvar os preços. Tente de novo.",
+      "config": "Não foi possível salvar os planos. Tente de novo."
+    }
+  },
+  "SuperLicenses": {
+    "plan": {
+      "organizador": "Organizador",
+      "premium": "Premium"
+    },
+    "status": {
+      "active": "Disponível",
+      "redeemed": "Resgatado",
+      "revoked": "Revogado"
+    },
+    "generate": "Gerar código",
+    "charsNote": "25 caracteres: maiúsculas, minúsculas, números e símbolos.",
+    "generatedTitle": "Código gerado ({plan})",
+    "copied": "Copiado!",
+    "copy": "Copiar",
+    "saveNow": "Guarde agora: é mostrado apenas uma vez.",
+    "columns": {
+      "code": "Código",
+      "plan": "Plano",
+      "status": "Status",
+      "created": "Criado",
+      "redeemed": "Resgatado",
+      "action": "Ação"
+    },
+    "empty": "Ainda não há códigos. Gere o primeiro.",
+    "revoke": "Anular",
+    "revokeTitle": "Impede que seja resgatado de novo. Não remove benefícios já concedidos.",
+    "removeBenefit": "Remover benefício",
+    "removeBenefitTitle": "Remove o plano ou a função que este código concedeu a quem o resgatou.",
+    "confirmRevoke": "Anular este código? Não poderá ser resgatado de novo. NÃO remove o plano nem a função que já concedeu: para isso existe «Remover benefício».",
+    "confirmRevokeBenefit": "Remover o benefício deste código? Aplica-se a quem o resgatou: {effect}.\n\nNão restaura um estado anterior, e não distingue se esse plano ou função veio deste código ou de uma atribuição manual. Não fecha sorteios já publicados.",
+    "effect": {
+      "premium": "o plano volta a organizador",
+      "organizer": "a função de organizador volta a usuário"
+    },
+    "revokedNotice": "Código anulado: não pode mais ser resgatado.",
+    "benefitRemoved": "Benefício removido.",
+    "publicRoute": "Rota pública de resgate:",
+    "error": {
+      "generate": "Não foi possível gerar o código. Tente de novo.",
+      "revoke": "Não foi possível anular o código. Tente de novo.",
+      "benefit": "Não foi possível remover o benefício. Tente de novo."
+    }
+  },
+  "SuperReports": {
+    "reasons": {
+      "fraude": "Possível fraude",
+      "premio_falso": "Prêmio falso ou inexistente",
+      "contenido_inapropiado": "Conteúdo inapropriado",
+      "spam": "Spam",
+      "otro": "Outro"
+    },
+    "statuses": {
+      "pending": "Pendente",
+      "resolved": "Resolvida",
+      "dismissed": "Descartada"
+    },
+    "raffleStatus": {
+      "active": "Ativo",
+      "closed": "Fechado",
+      "drawn": "Sorteado",
+      "cancelled": "Cancelado",
+      "paused": "Pausado",
+      "draft": "Rascunho",
+      "pending": "Pendente"
+    },
+    "raffle": "Sorteio:",
+    "reporter": "Denunciante:",
+    "noEmail": "sem e-mail visível",
+    "resolve": "Resolver",
+    "dismiss": "Descartar",
+    "pause": "Pausar sorteio",
+    "delete": "Excluir",
+    "confirm": {
+      "resolve": "Marcar esta denúncia como resolvida?",
+      "dismiss": "Descartar esta denúncia?",
+      "pause": "Pausar o sorteio? As vendas de números são encerradas. Pagamentos, reservas e resultado não são alterados; os reembolsos continuam manuais.",
+      "delete": "Excluir esta denúncia? A ação não pode ser desfeita."
+    },
+    "pauseTitle": "Encerra a venda de números (não altera pagamentos nem reservas).",
+    "pauseDisabled": "O sorteio não está mais ativo.",
+    "done": "Pronto.",
+    "feature": {
+      "add": "Destacar",
+      "remove": "Remover destaque",
+      "saving": "Salvando…",
+      "onlyActive": "Só um sorteio ativo pode ser destacado"
+    },
+    "error": {
+      "generic": "Não foi possível concluir a ação. Tente de novo.",
+      "feature": "Não foi possível alterar o destaque. Tente de novo."
+    }
+  },
+  "SuperRefunds": {
+    "paid": "paga",
+    "pending": "pagamento pendente",
+    "receivedNote": "o comprador avisou que recebeu",
+    "copyError": "Não foi possível copiar: use o botão do WhatsApp ou copie o link à mão.",
+    "confirmPaid": "Marcar este reembolso como pago? Faça isso só se já devolveu o dinheiro.",
+    "markPaid": "Marcar como paga",
+    "copied": "Copiado",
+    "copyLink": "Copiar link",
+    "whatsappMessage": "Olá {name}, devolvemos o dinheiro da compra. Confirme que recebeu aqui: {link}",
+    "refunded": "Devolvido",
+    "markRefunded": "Marcar como devolvido",
+    "confirmMarkPaid": "Marcar este reembolso como pago?",
+    "error": {
+      "generic": "Não foi possível atualizar o reembolso. Tente de novo."
+    }
+  },
+  "SuperSales": {
+    "refund": "Devolver",
+    "registerPayment": "Registrar pagamento",
+    "confirmRefund": "Confirmar reembolso",
+    "chooseNumbers": "Escolha os números a devolver ({selected} de {total})",
+    "stillSold": "Continuam vendidos até você marcar o reembolso como pago.",
+    "all": "Todos",
+    "none": "Nenhum",
+    "reasonPlaceholder": "Motivo (mínimo 10 caracteres)",
+    "reasonAria": "Motivo do reembolso",
+    "confirm": {
+      "refund": "Será registrado um reembolso por estes números:\n\n{numbers}\n\nContinuam vendidos até você marcar o reembolso como pago.\n\nContinuar?"
+    },
+    "prompt": {
+      "payment": "Valor cobrado por {count, plural, one {# número} other {# números}} de {name}:"
+    },
+    "notice": {
+      "refund": "{count, plural, one {# número em reembolso} other {# números em reembolso}}. São liberados quando você marcar o reembolso como pago.",
+      "payment": "Pagamento registrado por {count, plural, one {# número} other {# números}}."
+    },
+    "notify": {
+      "resend": "Reenviar aviso ao ganhador",
+      "confirm": "Reenviar o aviso de prêmio ao ganhador por e-mail?",
+      "sent": "Aviso enviado ao ganhador.",
+      "whatsapp": "Avisar pelo WhatsApp",
+      "whatsappMessage": "Olá! Você ganhou o sorteio. Escreva para combinar a entrega do prêmio.",
+      "whatsappOpens": "O WhatsApp abre com {phone}.",
+      "error": "Não foi possível enviar o aviso. Tente de novo."
+    },
+    "error": {
+      "generic": "A operação falhou. Tente de novo.",
+      "noNumber": "Escolha pelo menos um número.",
+      "reasonShort": "O motivo deve ter pelo menos 10 caracteres.",
+      "amount": "O valor deve ser um número maior que zero."
+    }
+  },
+  "SuperCharts": {
+    "emptyTitle": "Ainda não há visitas registradas",
+    "emptyDescription": "Quando alguém entrar na home ou na página de um sorteio, você verá aqui a série diária dos últimos 30 dias.",
+    "views": "Visitas",
+    "uniqueVisitors": "Visitantes autenticados únicos",
+    "summary": "Tráfego dos últimos {days} dias: {views} visitas e {visitors} visitantes autenticados únicos.",
+    "totals": "{views} visitas · {visitors} visitantes",
+    "tooltip": {
+      "views": "Visitas",
+      "visitors": "Visitantes únicos"
+    },
+    "note": "Visitas: todas as visualizações registradas. Visitantes: contas autenticadas únicas do dia (as visitas anônimas não podem ser distinguidas sem guardar um identificador, e ele não é guardado).",
+    "metricSummary": "{label}: {value} nos últimos {days} dias."
+  },
+  "AdminRaffleActions": {
+    "close": "Encerrar sorteio",
+    "reopen": "Reabrir",
+    "cancel": "Cancelar sorteio",
+    "cancelling": "Cancelando…",
+    "publishing": "Publicando…",
+    "publish": "Publicar compromisso",
+    "publishError": "Não foi possível publicar o compromisso. Tente novamente.",
+    "publishCommitment": "🔒 Publicar o compromisso do sorteio",
+    "drawNow": "🎲 Sortear agora",
+    "drawWinner": "🎲 Sortear vencedor",
+    "drawAuto": "🤖 Sortear (automático)",
+    "drawScheduled": "🔒 Sortear (programado)",
+    "drawing": "Sorteando…",
+    "drawTitleReady": "Executar o sorteio",
+    "drawTitleLocked": "Liberado na data e hora programadas do sorteio",
+    "countdown": "Liberado em {date} · faltam",
+    "countdownAuto": "🤖 Sorteio automático em {date} · faltam",
+    "countdownDays": "{days}d {clock}",
+    "autoActive": "Modo automático ativo: o sorteio será executado sozinho na próxima verificação ou cron. Você também pode executá-lo agora.",
+    "dueNow": "Data programada alcançada: você já pode executar o sorteio.",
+    "invalidDate": "A data do sorteio é inválida. Edite-a antes de sortear.",
+    "noSold": "Você precisa de pelo menos um número vendido para sortear.",
+    "commitmentHint": "Publique o compromisso antes de sortear: é o hash de uma semente secreta que permite provar depois que o vencedor não foi escolhido a dedo. Depois de publicado, não pode ser alterado.",
+    "errorGeneric": "Não foi possível concluir a ação. Tente novamente.",
+    "cancelConfirm": "Cancelar o sorteio? Serão geradas devoluções pendentes para os compradores. Esta ação não pode ser desfeita.",
+    "cancelReasonPrompt": "Motivo do cancelamento (opcional). Ex.: não foi atingido o mínimo de vendas.",
+    "cancelExtremeConfirm": "Este sorteio já tem participantes ou compromisso publicado. Cancelar mesmo assim gera devoluções para os compradores e é irreversível. Continuar?",
+    "cancelForcedReasonPrompt": "Motivo do cancelamento forçado (mínimo de 10 caracteres, fica registrado no sorteio):",
+    "cancelForcedReasonError": "O motivo é obrigatório e deve ter pelo menos 10 caracteres.",
+    "cancelPhrasePrompt": "Para confirmar, digite exatamente: {phrase}",
+    "cancelPhraseError": "Confirmação incorreta: nada foi cancelado."
+  },
+  "AdminNumbers": {
+    "panel": {
+      "emptyTitle": "Sem reservas pendentes",
+      "emptyDescription": "Quando alguém reservar pela página do sorteio, vai aparecer aqui para você confirmar o comprovante.",
+      "statReservations": "Reservas",
+      "statNumbers": "Números reservados",
+      "statTotal": "Total estimado",
+      "searchPlaceholder": "Buscar por nome, telefone ou número…",
+      "searchAria": "Buscar reservas",
+      "filterLine": "{filtered} de {total} reservas",
+      "errorGeneric": "Não foi possível concluir a ação. Tente novamente.",
+      "markedPaid": "{count, plural, one {# número marcado como pago para {name}.} other {# números marcados como pagos para {name}.}}",
+      "undone": "{count, plural, one {# número revertido: volta para a reserva do comprador.} other {# números revertidos: voltam para a reserva do comprador.}}",
+      "bulkConfirm": "{numbers, plural, one {Marcar # número de {buyers, plural, one {# comprador} other {# compradores}} como pago? Você tem 10 minutos para desfazer.} other {Marcar # números de {buyers, plural, one {# comprador} other {# compradores}} como pagos? Você tem 10 minutos para desfazer.}}",
+      "bulkName": "as reservas selecionadas",
+      "numbersCount": "{count, plural, one {# número} other {# números}}",
+      "reserveUntil": "Reserva até {date}",
+      "receiptReceived": "Comprovante recebido",
+      "notePlaceholder": "Nota interna (opcional)",
+      "noteAria": "Nota interna para {name}",
+      "markPaid": "Marcar como pago",
+      "marking": "Marcando…",
+      "markPaidTitle": "Marcar como pago",
+      "markPaidTitleDisabled": "Confirme primeiro que recebeu o comprovante",
+      "markVerified": "Marcar verificadas ({count})",
+      "markVerifiedTitle": "Marque o comprovante de cada reserva que quiser validar",
+      "undo": "Desfazer",
+      "undoBanner": "Você marcou <strong>{name}</strong> como pago. Pode desfazer em {minutes}:{seconds}.",
+      "noResults": "Nenhuma reserva corresponde à busca."
+    },
+    "grid": {
+      "selectedCount": "{count, plural, one {# número selecionado} other {# números selecionados}}",
+      "release": "Liberar reservas",
+      "markSold": "Marcar como vendido",
+      "markedSold": "{count, plural, one {# número marcado como vendido.} other {# números marcados como vendidos.}}",
+      "released": "{count, plural, one {# número liberado.} other {# números liberados.}}",
+      "errorMarkSold": "Erro ao marcar como vendido. Tente novamente.",
+      "errorRelease": "Erro ao liberar reservas. Tente novamente.",
+      "legendAvailable": "Disponível",
+      "legendReserved": "Reservado",
+      "legendSold": "Vendido",
+      "legendSelected": "Sua seleção",
+      "loading": "Carregando números…",
+      "numberAria": "Número {number} - {status}",
+      "status": {
+        "available": "Disponível",
+        "reserved": "Reservado",
+        "sold": "Vendido"
+      }
+    }
+  },
+  "AdminUpload": {
+    "errorType": "O arquivo deve ser uma imagem.",
+    "errorSize": "A imagem não pode passar de 5 MB.",
+    "errorUpload": "Não foi possível enviar a imagem. Tente novamente.",
+    "preview": "Pré-visualização",
+    "empty": "Sem imagem",
+    "uploading": "Enviando…",
+    "change": "Trocar imagem",
+    "upload": "Enviar imagem",
+    "remove": "Remover"
+  },
+  "AdminInvite": {
+    "toggle": "Convidar os compradores a deixar uma avaliação",
+    "empty": "Ainda não há compradores com números vendidos neste sorteio.",
+    "copy": "Copiar mensagem para o grupo",
+    "copied": "Mensagem copiada",
+    "hint": "Enviado um por um: só os compradores deste sorteio podem avaliar, e a plataforma não envia mensagens por você. O texto já vem escrito.",
+    "numbersCount": "{count, plural, one {# número} other {# números}}",
+    "noPhone": "sem telefone",
+    "reviewNote": "Só quem comprou um número deste sorteio pode deixar a avaliação, e só depois que ele for sorteado. Link direto:",
+    "whatsappMessage": "Obrigado por participar de \"{title}\"! Se a experiência valeu a pena, você me deixaria uma avaliação? Ajuda outros a se animarem. É só para quem comprou um número."
+  },
+  "AdminDraw": {
+    "title": "Como este sorteio é executado?",
+    "description": "O modo escolhido aparece na página pública. A data e hora são as mesmas nos dois casos: {date}.",
+    "scheduledFallback": "a data programada",
+    "manual": "Manual",
+    "automatic": "Automático",
+    "chosen": "Escolhido",
+    "manualDescription": "Você aperta «Sortear vencedor» a partir da hora programada. Avisamos por e-mail quando estiver pronto.",
+    "automaticDescription": "É executado sozinho na hora. Se faltar algo ou falhar, avisamos por e-mail.",
+    "premium": "Premium",
+    "premiumNote": "O modo automático é um recurso Premium. <link>Melhorar plano</link>. O modo manual com aviso continua incluído.",
+    "missingCommitment": "Falta publicar o compromisso: o automático não pode sortear sem ele.",
+    "noSold": "Sem números vendidos não é possível sortear em nenhum modo.",
+    "errorGeneric": "Não foi possível mudar o modo. Tente novamente."
+  },
+  "AdminLanding": {
+    "title": "Blocos da landing: {title}",
+    "description": "Aparecem acima da grade na página pública. Máximo de 20 blocos. O texto é texto simples: HTML não é permitido.",
+    "addText": "Texto",
+    "addImage": "Imagem",
+    "addVideo": "Vídeo do YouTube ou Vimeo",
+    "empty": "Ainda não há blocos. Adicione um texto, uma imagem ou um vídeo.",
+    "blockHeader": "Bloco {index} · {type}",
+    "typeText": "Texto",
+    "typeImage": "Imagem",
+    "typeVideo": "Vídeo",
+    "moveUp": "Mover bloco para cima",
+    "moveDown": "Mover bloco para baixo",
+    "removeBlock": "Excluir bloco",
+    "titleLabel": "Título (opcional)",
+    "bodyLabel": "Parágrafo",
+    "imageLabel": "Imagem (máx. 5 MB)",
+    "altLabel": "Texto alternativo",
+    "captionLabel": "Legenda (opcional)",
+    "videoLabel": "Link do YouTube ou Vimeo",
+    "videoPlaceholder": "https://www.youtube.com/watch?v=… ou https://vimeo.com/…",
+    "videoPreviewTitle": "Pré-visualização do vídeo",
+    "videoHint": "Cole um link do YouTube (watch, youtu.be, shorts ou embed) ou do Vimeo (vimeo.com ou player.vimeo.com).",
+    "uploading": "Enviando…",
+    "imageAltFallback": "Imagem da landing",
+    "errorType": "O arquivo deve ser uma imagem.",
+    "errorSize": "A imagem não pode passar de 5 MB.",
+    "errorUpload": "Não foi possível enviar a imagem. Tente novamente.",
+    "errorInvalid": "Revise os blocos: há dados inválidos.",
+    "errorGeneric": "Não foi possível salvar a landing. Tente novamente.",
+    "saved": "{count, plural, one {Landing salva: # bloco.} other {Landing salva: # blocos.}}",
+    "save": "Salvar landing",
+    "saving": "Salvando…"
+  },
+  "AdminPlans": {
+    "currency": "Moeda",
+    "redeemLabel": "Código de ativação",
+    "redeemPlaceholder": "Ex.: G7#k9Xm2P!qZ8#v4Lw3Yx$p7A9",
+    "redeemHint": "25 caracteres. Diferencia maiúsculas, minúsculas, números e símbolos.",
+    "redeemSubmit": "Resgatar código",
+    "redeemSuccess": "Código resgatado. O plano já está ativo.",
+    "redeemError": "Não foi possível resgatar o código. Tente novamente.",
+    "redeemPlanActivated": "Plano ativado: {plan}",
+    "plan": {
+      "premium": "Premium",
+      "organizer": "Organizador"
+    }
+  },
+  "AdminVerify": {
+    "title": "Verificação de administrador",
+    "description": "Por segurança, informe a chave mestra de 25 caracteres. Ela é validada no servidor com hash SHA-256. A sessão do painel dura 30 minutos.",
+    "label": "Código de administrador",
+    "show": "Mostrar código",
+    "hide": "Ocultar código",
+    "submit": "Desbloquear painel",
+    "backHome": "Voltar ao início",
+    "errors": {
+      "invalid": "Código de administrador incorreto. Tente novamente.",
+      "forbidden": "Sua conta não tem permissões de superadministrador.",
+      "rate": "Muitas tentativas. Aguarde 15 minutos.",
+      "unconfigured": "A chave mestra não está configurada no servidor. Defina ADMIN_ACCESS_CODE_HASH e tente novamente.",
+      "generic": "Não foi possível verificar a sessão."
+    }
+  },
+  "Impersonation": {
+    "mode": "Modo Editor:",
+    "viewing": "você está vendo o app como {name}. As ações ficam auditadas.",
+    "from": "(entrou por {email})",
+    "login": "Ir para entrar",
+    "exiting": "Saindo…",
+    "exit": "Sair do modo editor",
+    "error": "Não foi possível sair do modo editor."
+  },
+  "CopyLanding": {
+    "copyAria": "Copiar link da landing",
+    "copied": "Copiado!",
+    "copy": "Copiar link",
+    "view": "Ver landing"
+  },
+  "OgImage": {
+    "official": "RESULTADO OFICIAL",
+    "winner": "Temos um ganhador!",
+    "won": "ganhou «{title}» com o número {number}",
+    "verified": "Resultado verificável · hash público",
+    "resultsOfficial": "RESULTADOS OFICIAIS",
+    "results": "Resultados",
+    "podium": "Pódio final · resultado verificável",
+    "participant": "um participante"
+  },
+  "HowItWorks": {
+    "eyebrow": "O protocolo",
+    "title": "Três passos, sem letras miúdas.",
+    "description": "Sem roletas ocultas nem resultados que mudam: compra, pagamento e sorteio com a mesma informação disponível para todos.",
+    "cta": "Ver a verificação completa",
+    "steps": {
+      "choose": {
+        "title": "Escolha seus números",
+        "desc": "Selecione na grade do sorteio. Os números escolhidos ficam reservados em seu nome enquanto você conclui o pagamento."
+      },
+      "pay": {
+        "title": "Transfira e avise",
+        "desc": "Transfira o total com os dados do organizador e envie o comprovante por WhatsApp. Quando ele confirma, seus números passam a vendidos."
+      },
+      "draw": {
+        "title": "Sorteio verificável",
+        "desc": "O ganhador é definido com uma semente comprometida antes do sorteio. Qualquer pessoa pode recalcular e comprovar que não foi escolhido depois."
+      }
+    },
+    "guarantees": {
+      "public": {
+        "title": "Resultados públicos",
+        "desc": "Números vendidos, ganhador, semente e hash ficam visíveis na página do sorteio."
+      },
+      "payment": {
+        "title": "Pagamento claro",
+        "desc": "Transferência e comprovante por WhatsApp. Sem cobranças automáticas nem surpresas."
+      },
+      "delivery": {
+        "title": "Entrega coordenada",
+        "desc": "O prêmio é entregue em qualquer ponto da Argentina, coordenado com o organizador."
+      }
+    }
   }
 }

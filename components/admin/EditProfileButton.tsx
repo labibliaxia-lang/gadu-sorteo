@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Loader2, Pencil, X } from "lucide-react";
 
 import { updateUserProfile } from "@/app/[locale]/admin/super/actions";
@@ -34,6 +35,7 @@ export function EditProfileButton({
   label,
   onSaved,
 }: Props) {
+  const t = useTranslations("SuperDashboard.profile");
   const router = useRouter();
   const dialogId = useId();
   const titleId = `${dialogId}-title`;
@@ -69,7 +71,7 @@ export function EditProfileButton({
 
     const trimmedName = fullName.trim();
     if (trimmedName.length < 2) {
-      setError("El nombre tiene que tener al menos 2 caracteres.");
+      setError(t("nameTooShort"));
       return;
     }
 
@@ -83,7 +85,7 @@ export function EditProfileButton({
     });
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.generic"));
       setSaving(false);
       return;
     }
@@ -101,10 +103,10 @@ export function EditProfileButton({
         size="sm"
         variant="ghost"
         onClick={() => setOpen(true)}
-        aria-label={`Editar perfil de ${label || "este usuario"}`}
+        aria-label={t("editAria", { name: label || t("thisUser") })}
       >
         <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-        Editar
+        {t("edit")}
       </Button>
 
       {open && (
@@ -128,20 +130,19 @@ export function EditProfileButton({
                   id={titleId}
                   className="font-display text-lg font-semibold leading-tight"
                 >
-                  Editar perfil
+                  {t("title")}
                 </h2>
                 <p
                   id={descriptionId}
                   className="mt-1 text-sm text-fg-subtle"
                 >
-                  Se actualizan el nombre y el teléfono. La edición queda
-                  registrada en la auditoría.
+                  {t("description")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={close}
-                aria-label="Cerrar"
+                aria-label={t("close")}
                 className="rounded-md p-1 text-fg-subtle transition-colors hover:bg-panel-2 hover:text-fg"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -150,13 +151,13 @@ export function EditProfileButton({
 
             <form onSubmit={(event) => void save(event)} className="mt-4 space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor={`${dialogId}-name`}>Nombre completo</Label>
+                <Label htmlFor={`${dialogId}-name`}>{t("fullName")}</Label>
                 <Input
                   id={`${dialogId}-name`}
                   name="fullName"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
-                  placeholder="Nombre y apellido"
+                  placeholder={t("fullNamePlaceholder")}
                   autoComplete="off"
                   maxLength={120}
                   required
@@ -165,7 +166,7 @@ export function EditProfileButton({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor={`${dialogId}-phone`}>Teléfono</Label>
+                <Label htmlFor={`${dialogId}-phone`}>{t("phone")}</Label>
                 <Input
                   id={`${dialogId}-phone`}
                   name="phone"
@@ -173,14 +174,12 @@ export function EditProfileButton({
                   inputMode="tel"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
-                  placeholder="+54 9 11 2345-6789"
+                  placeholder={t("phonePlaceholder")}
                   autoComplete="off"
                   maxLength={30}
                   disabled={saving}
                 />
-                <p className="text-xs text-fg-subtle">
-                  Podés dejarlo vacío para quitarlo del perfil.
-                </p>
+                <p className="text-xs text-fg-subtle">{t("phoneHelp")}</p>
               </div>
 
               {error && (
@@ -199,7 +198,7 @@ export function EditProfileButton({
                   onClick={close}
                   disabled={saving}
                 >
-                  Cancelar
+                  {t("cancel")}
                 </Button>
                 <Button type="submit" disabled={saving}>
                   {saving && (
@@ -208,7 +207,7 @@ export function EditProfileButton({
                       aria-hidden="true"
                     />
                   )}
-                  {saving ? "Guardando…" : "Guardar cambios"}
+                  {saving ? t("saving") : t("save")}
                 </Button>
               </div>
             </form>

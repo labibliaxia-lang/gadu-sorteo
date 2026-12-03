@@ -1,6 +1,9 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+
+import { useRouter } from "@/src/i18n/navigation";
 
 const MONEDAS = [
   { code: "USD", label: "USD" },
@@ -12,6 +15,7 @@ const MONEDAS = [
 
 /** Selector de moneda de la página pública de planes (query param). */
 export function PlanCurrencySelect({ actual }: { actual: string }) {
+  const t = useTranslations("AdminPlans");
   const router = useRouter();
   const params = useSearchParams();
 
@@ -25,7 +29,9 @@ export function PlanCurrencySelect({ actual }: { actual: string }) {
 
   return (
     <label className="inline-flex items-center gap-2 text-xs text-fg-subtle">
-      <span className="font-mono uppercase tracking-[0.08em]">Moneda</span>
+      <span className="font-mono uppercase tracking-[0.08em]">
+        {t("currency")}
+      </span>
       <select
         value={actual}
         onChange={(e) => cambiar(e.target.value)}

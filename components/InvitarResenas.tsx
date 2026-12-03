@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Copy, MessageCircle, Star } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,6 +40,7 @@ export function InvitarResenas({
   tituloSorteo: string;
   compradores: CompradorAResenar[];
 }) {
+  const t = useTranslations("AdminInvite");
   const [abierto, setAbierto] = useState(false);
   const [copiado, setCopiado] = useState(false);
 
@@ -46,7 +48,7 @@ export function InvitarResenas({
     ? `${window.location.origin}/organizador/${sorteoId}#resenas`
     : `/organizador/${sorteoId}#resenas`;
 
-  const mensaje = `¡Gracias por participar en "${tituloSorteo}"! Si te sirvió la experiencia, ¿me dejás una reseña? Ayuda a que otros se animen. Es sólo para quienes compraron un número.`;
+  const mensaje = t("whatsappMessage", { title: tituloSorteo });
 
   function enlaceWhatsApp(telefono: string | null): string | null {
     if (!telefono) return null;
@@ -76,7 +78,7 @@ export function InvitarResenas({
       >
         <span className="flex items-center gap-2 text-sm font-medium">
           <Star className="h-4 w-4 text-amber-500" aria-hidden="true" />
-          Invitar a los compradores a dejar su reseña
+          {t("toggle")}
         </span>
         <ChevronDown
           className={cn("h-4 w-4 shrink-0 transition-transform", abierto && "rotate-180")}
@@ -87,22 +89,17 @@ export function InvitarResenas({
       {abierto && (
         <div className="mt-3 space-y-3">
           {compradores.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Todavía no hay compradores con números vendidos en este sorteo.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("empty")}</p>
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => void copiar()}>
                   <Copy className="mr-1.5 h-4 w-4" />
-                  {copiado ? "Mensaje copiado" : "Copiar mensaje para el grupo"}
+                  {copiado ? t("copied") : t("copy")}
                 </Button>
               </div>
 
-              <p className="text-xs text-muted-foreground">
-                Se manda uno por uno: sólo los compradores de este sorteo pueden reseñar, y
-                la plataforma no envía mensajes por vos. El texto ya viene escrito.
-              </p>
+              <p className="text-xs text-muted-foreground">{t("hint")}</p>
 
               <ul className="space-y-1.5">
                 {compradores.map((c) => {
@@ -115,7 +112,7 @@ export function InvitarResenas({
                       <span className="text-sm">
                         <span className="font-medium">{c.nombre}</span>
                         <span className="ml-2 text-xs text-muted-foreground">
-                          {c.numeros} número{c.numeros === 1 ? "" : "s"}
+                          {t("numbersCount", { count: c.numeros })}
                         </span>
                       </span>
                       {href ? (
@@ -128,7 +125,9 @@ export function InvitarResenas({
                           <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp
                         </a>
                       ) : (
-                        <span className="text-xs text-muted-foreground">sin teléfono</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t("noPhone")}
+                        </span>
                       )}
                     </li>
                   );
@@ -138,8 +137,7 @@ export function InvitarResenas({
           )}
 
           <p className="text-xs text-muted-foreground">
-            La reseña sólo la puede dejar quien compró un número de este sorteo, y recién
-            cuando está sorteado. Enlace directo:{" "}
+            {t("reviewNote")}{" "}
             <span className="font-mono">{enlaceResena}</span>
           </p>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Check, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export function VerificationActions({
   /** Frente + dorso + selfie. Sin las tres no se puede aprobar. */
   hasAllDocuments?: boolean;
 }) {
+  const t = useTranslations("SuperVerification");
   const router = useRouter();
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,12 +30,12 @@ export function VerificationActions({
     try {
       const res = await approveVerification(userId);
       if (!res.ok) {
-        setError(res.error ?? "Error al aprobar");
+        setError(t("error.approve"));
         return;
       }
       router.refresh();
     } catch {
-      setError("No se pudo aprobar (¿sin conexión?). Probá de nuevo.");
+      setError(t("error.approveConnection"));
     } finally {
       setBusy(null);
     }
@@ -45,12 +47,12 @@ export function VerificationActions({
     try {
       const res = await rejectVerification(userId);
       if (!res.ok) {
-        setError(res.error ?? "Error al rechazar");
+        setError(t("error.reject"));
         return;
       }
       router.refresh();
     } catch {
-      setError("No se pudo rechazar (¿sin conexión?). Probá de nuevo.");
+      setError(t("error.rejectConnection"));
     } finally {
       setBusy(null);
     }
@@ -64,12 +66,12 @@ export function VerificationActions({
         disabled={busy !== null || !hasAllDocuments}
         title={
           hasAllDocuments
-            ? "Aprobar identidad"
-            : "La solicitud todavía no tiene frente, dorso y selfie"
+            ? t("approveTitle")
+            : t("approveTitleMissingDocuments")
         }
       >
         <Check className="mr-1.5 h-4 w-4" />
-        Aprobar identidad
+        {t("approve")}
       </Button>
       <Button
         size="sm"
@@ -78,11 +80,11 @@ export function VerificationActions({
         disabled={busy !== null}
       >
         <X className="mr-1.5 h-4 w-4" />
-        Rechazar
+        {t("reject")}
       </Button>
       {!hasAllDocuments && (
         <p className="basis-full text-xs text-muted-foreground">
-          Faltan imágenes del KYC: no se puede aprobar todavía.
+          {t("missingDocuments")}
         </p>
       )}
       {error && <p className="basis-full text-xs text-destructive">{error}</p>}

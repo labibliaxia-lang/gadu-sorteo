@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Fingerprint, Loader2, Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,15 +18,15 @@ interface PasskeyItem {
   lastUsedAt: string | null;
 }
 
-/** Mensajes claros para los errores habituales de WebAuthn. */
+/** Devuelve la clave de mensaje para los errores habituales de WebAuthn. */
 function passkeyErrorMessage(message: string): string {
   const m = message.toLowerCase();
 
   if (m.includes("cancel") || m.includes("abort") || m.includes("notallowed")) {
-    return "Cancelaste el proceso. Podés volver a intentar cuando quieras.";
+    return "errors.cancelled";
   }
   if (m.includes("timeout")) {
-    return "Se agotó el tiempo de espera. Probá de nuevo.";
+    return "errors.timeout";
   }
   if (
     m.includes("not enabled") ||
@@ -33,12 +34,12 @@ function passkeyErrorMessage(message: string): string {
     m.includes("not supported") ||
     m.includes("unsupported")
   ) {
-    return "Las llaves de acceso todavía no están habilitadas. Avisale al equipo de Gadu.";
+    return "errors.notEnabled";
   }
   if (m.includes("already") || m.includes("exists")) {
-    return "Ese dispositivo ya tiene una llave registrada en tu cuenta.";
+    return "errors.already";
   }
-  return message;
+  return "errors.unknown";
 }
 
 /**
@@ -49,6 +50,8 @@ function passkeyErrorMessage(message: string): string {
  * evita ofrecer un botón que el proyecto todavía no puede completar.
  */
 export function PasskeysPanel() {
+  const t = useTranslations("SecurityPasskeys");
+  const locale = useLocale();
   const supabase = createClient();
 
   const [supported, setSupported] = useState(false);
@@ -120,7 +123,7 @@ export function PasskeysPanel() {
         return;
       }
 
-      setNotice("Listo: ya podés entrar con este dispositivo.");
+      setNotice("noticeAdded");
       await refresh();
     } catch (unexpected) {
       setError(
@@ -149,7 +152,7 @@ export function PasskeysPanel() {
         return;
       }
 
-      setNotice("Llave eliminada. Ese dispositivo ya no puede entrar.");
+      setNotice("noticeRemoved");
       await refresh();
     } finally {
       setBusy(false);
@@ -163,26 +166,23 @@ export function PasskeysPanel() {
           <Fingerprint className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">Llaves de acceso</p>
+              <p className="font-semibold">{t("title")}</p>
               {items.length > 0 ? (
                 <Badge variant="success">
-                  {items.length} registrada{items.length === 1 ? "" : "s"}
+                  {t("badgeCount", { count: items.length })}
                 </Badge>
               ) : (
-                <Badge variant="outline">Sin registrar</Badge>
+                <Badge variant="outline">{t("badgeOff")}</Badge>
               )}
             </div>
 
             <p className="text-sm text-muted-foreground">
-              Entrá con la huella, la cara o el PIN de este dispositivo, sin
-              escribir nada. Las llaves no se pueden reutilizar en un sitio
-              falso, así que el phishing deja de funcionar.
+              {t("intro")}
             </p>
 
             {!supported && (
               <p className="rounded-md border border-amber-500/50 bg-amber-500/10 p-2 text-xs text-amber-900 dark:text-amber-200">
-                Este navegador no admite llaves de acceso. Podés seguir entrando
-                con Google.
+                {t("unsupported")}
               </p>
             )}
 
@@ -193,12 +193,12 @@ export function PasskeysPanel() {
                 ) : (
                   <Plus className="mr-1.5 h-4 w-4" />
                 )}
-                Agregar este dispositivo
+                {t("add")}
               </Button>
             )}
 
             {loading ? (
-              <p className="text-xs text-muted-foreground">Cargando…</p>
+              <p className="text-xs text-muted-foreground">{t("loading")}</p>
             ) : items.length > 0 ? (
               <ul className="space-y-2">
                 {items.map((item) => (
@@ -208,13 +208,17 @@ export function PasskeysPanel() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">
-                        {item.friendlyName ?? "Dispositivo sin nombre"}
+                        {item.friendlyName ?? t("deviceUnnamed")}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Alta: {formatDateTime(item.createdAt)}
+                        {t("createdAt", {
+                          date: formatDateTime(item.createdAt, locale),
+                        })}
                         {item.lastUsedAt
-                          ? ` · Último uso: ${formatDateTime(item.lastUsedAt)}`
-                          : " · Todavía sin usar"}
+                          ? ` · ${t("lastUsed", {
+                              date: formatDateTime(item.lastUsedAt, locale),
+                            })}`
+                          : ` · ${t("neverUsed")}`}
                       </p>
                     </div>
                     <Button
@@ -222,9 +226,9 @@ export function PasskeysPanel() {
                       variant="ghost"
                       onClick={() => void removePasskey(item.id)}
                       disabled={busy}
-                      aria-label={`Eliminar ${
-                        item.friendlyName ?? "la llave"
-                      }`}
+                      aria-label={t("deleteAria", {
+                        name: item.friendlyName ?? t("passkeyFallback"),
+                      })}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
@@ -232,20 +236,17 @@ export function PasskeysPanel() {
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-muted-foreground">
-                Todavía no registraste ninguna llave. Google sigue funcionando
-                como forma de entrar y de recuperar la cuenta.
-              </p>
+              <p className="text-xs text-muted-foreground">{t("empty")}</p>
             )}
 
             {notice && (
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                {notice}
+                {t(notice)}
               </p>
             )}
             {error && (
               <p role="alert" className="text-xs text-destructive">
-                {error}
+                {t(error)}
               </p>
             )}
           </div>

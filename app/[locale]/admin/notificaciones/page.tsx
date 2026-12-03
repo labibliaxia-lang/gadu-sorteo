@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { requireAdminSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
  * del usuario logueado; el superadmin ve todas.
  */
 export default async function NotificacionesPage() {
+  const t = await getTranslations("AdminNotifications");
   const actor = await requireAdminSession();
   if (!actor) notFound();
 
@@ -30,12 +32,9 @@ export default async function NotificacionesPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <p className="eyebrow">Panel del organizador</p>
-        <h1 className="text-2xl font-bold tracking-tight">Avisos</h1>
-        <p className="text-sm text-fg-subtle">
-          Cada aviso es una decisión: aprobar la reserva al ver el comprobante,
-          liberarla si no pagó, o darle más tiempo.
-        </p>
+        <p className="eyebrow">{t("eyebrow")}</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-fg-subtle">{t("subtitle")}</p>
       </header>
 
       <NotificationsPanel inicial={inicial} />

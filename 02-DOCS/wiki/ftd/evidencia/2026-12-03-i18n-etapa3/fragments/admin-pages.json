@@ -1,0 +1,596 @@
+{
+  "es": {
+    "AdminDesign": {
+      "eyebrow": "Fase 1 · Sistema de diseño",
+      "title": "Antes / después en una pantalla",
+      "subtitle": "Mismos flujos, nueva piel: tipografía, color, radios, sombras y el patrón tabla→tarjetas. Nada de lógica de pagos ni sorteos cambió.",
+      "before": {
+        "label": "Antes",
+        "description": "Tarjeta con sombra fuerte, borde gris y tipografía del sistema.",
+        "primaryAction": "Acción principal",
+        "secondaryAction": "Secundaria",
+        "inputPlaceholder": "Campo sin foco de marca"
+      },
+      "after": {
+        "label": "Después",
+        "description": "Sombra suave, borde de sistema y Space Grotesk en el título.",
+        "primaryAction": "Acción principal",
+        "secondaryAction": "Secundaria",
+        "paid": "Pago confirmado",
+        "inputPlaceholder": "Campo con foco ámbar"
+      },
+      "palette": {
+        "title": "Paleta"
+      },
+      "typography": {
+        "title": "Tipografía",
+        "body": "Inter para cuerpos y formularios."
+      },
+      "states": {
+        "title": "Estados",
+        "active": "Activo",
+        "paid": "Pagado",
+        "pending": "Pendiente",
+        "reserved": "Reservado",
+        "cancelled": "Cancelado"
+      },
+      "table": {
+        "title": "Tabla en desktop, tarjetas en móvil",
+        "raffle": "Sorteo",
+        "sold": "Vendidos",
+        "status": "Estado",
+        "emptyTitle": "Sin movimientos",
+        "emptyDescription": "Cuando haya ventas vas a verlas acá.",
+        "hint": "Achicá la ventana a menos de 768 px para ver la versión en tarjetas."
+      },
+      "identity": {
+        "eyebrow": "Identidad",
+        "title": "Herramientas, premios y sorteos que se pueden verificar.",
+        "description": "El plano técnico y el amarillo seguridad son la base de la marca; no hace falta otro degradé."
+      },
+      "samples": {
+        "tools": "Sorteo de herramientas",
+        "keys": "Set de llaves premium",
+        "drill": "Taladro inalámbrico"
+      },
+      "status": {
+        "active": "Activo",
+        "closed": "Cerrado",
+        "drawn": "Sorteado"
+      }
+    },
+    "AdminProfile": {
+      "loading": "Cargando…",
+      "title": "Mi perfil público",
+      "subtitle": "Esta información se muestra en tus sorteos para generar confianza.",
+      "photoLabel": "Foto de perfil",
+      "nameLabel": "Nombre",
+      "phoneLabel": "Teléfono (WhatsApp)",
+      "phonePlaceholder": "+54 9 11 1234 5678",
+      "instagramLabel": "Instagram (usuario o URL)",
+      "instagramPlaceholder": "@tucuenta",
+      "locationLabel": "Ciudad / Ubicación",
+      "locationPlaceholder": "Alta Gracia, Córdoba",
+      "notificationsTitle": "Mensajes de notificación",
+      "purchaseLabel": "Mensaje de confirmación de compra",
+      "purchasePlaceholder": "Ej: ¡Gracias por tu compra! Tus números quedaron confirmados…",
+      "prizeLabel": "Mensaje de premios",
+      "prizePlaceholder": "Ej: ¡Felicitaciones! Te contactaremos para coordinar la entrega…",
+      "saving": "Guardando…",
+      "save": "Guardar cambios",
+      "success": "Perfil actualizado correctamente.",
+      "errorAuth": "No estás autenticado.",
+      "errorSave": "No se pudo guardar el perfil. Probá de nuevo.",
+      "errors": {
+        "nameMin": "Ingresá tu nombre"
+      }
+    },
+    "AdminVerification": {
+      "loading": "Cargando…",
+      "title": "Verificación de identidad",
+      "subtitle": "Es obligatoria para publicar sorteos. Necesitás tres imágenes independientes: frente del DNI, dorso del DNI y selfie.",
+      "banner": {
+        "approved": "Identidad verificada. Ya podés publicar sorteos.",
+        "pending": "Pendiente de revisión por el superadmin.",
+        "rejected": "Verificación rechazada. Volvé a enviar tu documentación."
+      },
+      "personal": {
+        "title": "0. Datos personales",
+        "description": "Estos datos los revisa el superadmin junto con tu DNI. Se guardan en tu perfil y no se muestran públicamente.",
+        "fullName": "Nombre completo",
+        "dniNumber": "Número de DNI",
+        "dniPlaceholder": "Sin puntos",
+        "phone": "Teléfono",
+        "phonePlaceholder": "Ej: 11 2345 6789",
+        "location": "Ciudad / zona",
+        "locationPlaceholder": "Ej: Palermo, CABA",
+        "dniAddress": "Dirección que figura en tu DNI",
+        "dniAddressPlaceholder": "Ej: Av. San Martín 1234, Capital Federal",
+        "dniAddressHint": "Copiala como está impresa en el DNI. <strong>No</strong> hace falta que coincida con tu dirección de entrega: el DNI es un dato legal y podés recibir el premio en otro domicilio.",
+        "deliveryAddressLabel": "Tu dirección de entrega actual:",
+        "noDeliveryAddress": "todavía no la cargaste en tu perfil.",
+        "addressTooShort": "Escribí la dirección completa, con calle y número.",
+        "save": "Guardar datos",
+        "saving": "Guardando…",
+        "completeHint": "Completá nombre, DNI, teléfono, ubicación, dirección de entrega y dirección del DNI para continuar."
+      },
+      "docs": {
+        "frontTitle": "1. Frente del DNI",
+        "backTitle": "2. Dorso del DNI",
+        "selfieTitle": "3. Selfie en vivo",
+        "noImage": "Sin imagen",
+        "changeFront": "Cambiar frente",
+        "uploadFront": "Subir frente",
+        "changeBack": "Cambiar dorso",
+        "uploadBack": "Subir dorso",
+        "connecting": "Conectando cámara…",
+        "selfieReadyHint": "Selfie capturada. Revisala: si no te gusta cómo salió, repetila antes de enviar.",
+        "retake": "Repetir foto",
+        "takePhoto": "Tomar foto con la cámara",
+        "uploadPhoto": "Subir foto",
+        "capture": "Tomar foto",
+        "cancel": "Cancelar",
+        "frontAlt": "Frente del DNI",
+        "backAlt": "Dorso del DNI",
+        "selfieAlt": "Selfie",
+        "frontStatus": "Frente: {state}",
+        "backStatus": "Dorso: {state}",
+        "selfieStatus": "Selfie: {state}",
+        "statusReady": "listo ✓",
+        "statusMissing": "falta",
+        "submit": "Enviar solicitud de verificación",
+        "submitting": "Enviando…",
+        "docsRequiredHint": "Las tres imágenes son obligatorias para enviar.",
+        "alreadyVerified": "Tu identidad ya está verificada."
+      },
+      "images": {
+        "type": "{label}: subí una imagen JPG o PNG.",
+        "empty": "{label}: el archivo está vacío.",
+        "tooLarge": "{label}: la imagen no puede superar los 5 MB."
+      },
+      "labels": {
+        "front": "Frente del DNI",
+        "back": "Dorso del DNI",
+        "selfie": "Selfie"
+      },
+      "camera": {
+        "denied": "Bloqueaste el acceso a la cámara. Habilitá el permiso de cámara en el navegador o subí una foto de tu selfie.",
+        "notFound": "No encontramos una cámara conectada. Subí una foto de tu selfie desde el celular o la computadora.",
+        "inUse": "La cámara está siendo usada por otra aplicación. Cerrá esa app e intentá de nuevo, o subí una foto.",
+        "overconstrained": "La cámara no admite la configuración solicitada. Probá de nuevo o subí una foto de tu selfie.",
+        "openFailed": "No se pudo abrir la cámara. Revisá los permisos del navegador o subí una foto de tu selfie.",
+        "playFailed": "La cámara se abrió pero no se pudo reproducir. Probá de nuevo o subí una foto de tu selfie.",
+        "unsupported": "Este navegador no permite usar la cámara. Podés subir una foto de tu selfie con el botón de abajo.",
+        "timeout": "La cámara tardó demasiado en responder. Probá de nuevo o subí una foto de tu selfie.",
+        "notReady": "La cámara todavía no está lista. Esperá un segundo y volvé a intentar.",
+        "canvas": "No se pudo procesar la imagen de la cámara. Subí una foto de tu selfie.",
+        "captureFailed": "No se pudo capturar la selfie. Volvé a intentar o subí una foto de tu selfie."
+      },
+      "errors": {
+        "loadFailed": "No se pudieron cargar tus datos. Recargá la página.",
+        "saveFailedGeneric": "No se pudieron guardar los datos. Probá de nuevo.",
+        "saveNetwork": "No se pudieron guardar los datos (¿sin conexión?). Probá de nuevo.",
+        "submitFailedGeneric": "No se pudo enviar la solicitud. Probá de nuevo.",
+        "submitNetwork": "No se pudo completar el envío (¿sin conexión?). Tu selección sigue cargada: probá de nuevo.",
+        "incompleteData": "Completá y guardá tus datos personales antes de enviar la solicitud.",
+        "missingDocs": "Para enviar la solicitud necesitás el frente del DNI, el dorso del DNI y la selfie."
+      },
+      "success": {
+        "saved": "Datos personales guardados.",
+        "submitted": "Solicitud enviada, pendiente de revisión. El superadmin revisará las tres imágenes."
+      }
+    },
+    "AdminNotifications": {
+      "label": "Avisos",
+      "ariaCount": "Avisos: {count} decisiones pendientes",
+      "eyebrow": "Panel del organizador",
+      "title": "Avisos",
+      "subtitle": "Cada aviso es una decisión: aprobar la reserva al ver el comprobante, liberarla si no pagó, o darle más tiempo."
+    },
+    "AdminReviews": {
+      "title": "Reseñas",
+      "subtitle": "Solo compradores con números pagados en sorteos finalizados pueden calificarte. Responder es público y suma confianza.",
+      "summary": "{count, plural, one {# reseña} other {# reseñas}} · {answered, plural, one {# respondida} other {# respondidas}}",
+      "emptyTitle": "Todavía no recibiste reseñas.",
+      "emptyDescription": "Cuando sortees y tus compradores califiquen, las vas a ver acá para responder.",
+      "goToRaffles": "Ir a mis sorteos",
+      "buyerFallback": "Comprador"
+    }
+  },
+  "en": {
+    "AdminDesign": {
+      "eyebrow": "Phase 1 · Design system",
+      "title": "Before / after on one screen",
+      "subtitle": "Same flows, new skin: typography, color, radii, shadows and the table→cards pattern. No payment or raffle logic changed.",
+      "before": {
+        "label": "Before",
+        "description": "Card with a heavy shadow, gray border and system typography.",
+        "primaryAction": "Primary action",
+        "secondaryAction": "Secondary",
+        "inputPlaceholder": "Field without brand focus"
+      },
+      "after": {
+        "label": "After",
+        "description": "Soft shadow, system border and Space Grotesk in the title.",
+        "primaryAction": "Primary action",
+        "secondaryAction": "Secondary",
+        "paid": "Payment confirmed",
+        "inputPlaceholder": "Field with amber focus"
+      },
+      "palette": {
+        "title": "Palette"
+      },
+      "typography": {
+        "title": "Typography",
+        "body": "Inter for body text and forms."
+      },
+      "states": {
+        "title": "States",
+        "active": "Active",
+        "paid": "Paid",
+        "pending": "Pending",
+        "reserved": "Reserved",
+        "cancelled": "Cancelled"
+      },
+      "table": {
+        "title": "Table on desktop, cards on mobile",
+        "raffle": "Raffle",
+        "sold": "Sold",
+        "status": "Status",
+        "emptyTitle": "No activity yet",
+        "emptyDescription": "When there are sales, you will see them here.",
+        "hint": "Shrink the window below 768 px to see the card version."
+      },
+      "identity": {
+        "eyebrow": "Identity",
+        "title": "Tools, prizes and raffles that can be verified.",
+        "description": "The technical blueprint and safety yellow are the base of the brand; no other gradient is needed."
+      },
+      "samples": {
+        "tools": "Tool raffle",
+        "keys": "Premium key set",
+        "drill": "Cordless drill"
+      },
+      "status": {
+        "active": "Active",
+        "closed": "Closed",
+        "drawn": "Drawn"
+      }
+    },
+    "AdminProfile": {
+      "loading": "Loading…",
+      "title": "My public profile",
+      "subtitle": "This information appears in your raffles to build trust.",
+      "photoLabel": "Profile photo",
+      "nameLabel": "Name",
+      "phoneLabel": "Phone (WhatsApp)",
+      "phonePlaceholder": "+54 9 11 1234 5678",
+      "instagramLabel": "Instagram (username or URL)",
+      "instagramPlaceholder": "@yourhandle",
+      "locationLabel": "City / Location",
+      "locationPlaceholder": "Alta Gracia, Córdoba",
+      "notificationsTitle": "Notification messages",
+      "purchaseLabel": "Purchase confirmation message",
+      "purchasePlaceholder": "E.g.: Thanks for your purchase! Your numbers are confirmed…",
+      "prizeLabel": "Prize message",
+      "prizePlaceholder": "E.g.: Congratulations! We will contact you to arrange delivery…",
+      "saving": "Saving…",
+      "save": "Save changes",
+      "success": "Profile updated successfully.",
+      "errorAuth": "You are not signed in.",
+      "errorSave": "Your profile could not be saved. Please try again.",
+      "errors": {
+        "nameMin": "Enter your name"
+      }
+    },
+    "AdminVerification": {
+      "loading": "Loading…",
+      "title": "Identity verification",
+      "subtitle": "It is required to publish raffles. You need three separate images: the front of your ID, the back of your ID and a selfie.",
+      "banner": {
+        "approved": "Identity verified. You can publish raffles now.",
+        "pending": "Pending review by the superadmin.",
+        "rejected": "Verification rejected. Submit your documents again."
+      },
+      "personal": {
+        "title": "0. Personal details",
+        "description": "The superadmin reviews these details together with your ID. They are stored in your profile and are not shown publicly.",
+        "fullName": "Full name",
+        "dniNumber": "ID number",
+        "dniPlaceholder": "No dots",
+        "phone": "Phone",
+        "phonePlaceholder": "E.g.: 11 2345 6789",
+        "location": "City / area",
+        "locationPlaceholder": "E.g.: Palermo, CABA",
+        "dniAddress": "Address printed on your ID",
+        "dniAddressPlaceholder": "E.g.: Av. San Martín 1234, Capital Federal",
+        "dniAddressHint": "Copy it exactly as printed on your ID. It does <strong>not</strong> have to match your delivery address: the ID is a legal record and you can receive the prize at another address.",
+        "deliveryAddressLabel": "Your current delivery address:",
+        "noDeliveryAddress": "you have not added it to your profile yet.",
+        "addressTooShort": "Enter the full address, with street and number.",
+        "save": "Save details",
+        "saving": "Saving…",
+        "completeHint": "Complete name, ID, phone, location, delivery address and ID address to continue."
+      },
+      "docs": {
+        "frontTitle": "1. Front of your ID",
+        "backTitle": "2. Back of your ID",
+        "selfieTitle": "3. Live selfie",
+        "noImage": "No image",
+        "changeFront": "Change front",
+        "uploadFront": "Upload front",
+        "changeBack": "Change back",
+        "uploadBack": "Upload back",
+        "connecting": "Connecting camera…",
+        "selfieReadyHint": "Selfie captured. Review it: if you do not like how it turned out, retake it before submitting.",
+        "retake": "Retake photo",
+        "takePhoto": "Take photo with camera",
+        "uploadPhoto": "Upload photo",
+        "capture": "Take photo",
+        "cancel": "Cancel",
+        "frontAlt": "Front of your ID",
+        "backAlt": "Back of your ID",
+        "selfieAlt": "Selfie",
+        "frontStatus": "Front: {state}",
+        "backStatus": "Back: {state}",
+        "selfieStatus": "Selfie: {state}",
+        "statusReady": "ready ✓",
+        "statusMissing": "missing",
+        "submit": "Submit verification request",
+        "submitting": "Submitting…",
+        "docsRequiredHint": "All three images are required to submit.",
+        "alreadyVerified": "Your identity is already verified."
+      },
+      "images": {
+        "type": "{label}: upload a JPG or PNG image.",
+        "empty": "{label}: the file is empty.",
+        "tooLarge": "{label}: the image cannot exceed 5 MB."
+      },
+      "labels": {
+        "front": "Front of your ID",
+        "back": "Back of your ID",
+        "selfie": "Selfie"
+      },
+      "camera": {
+        "denied": "You blocked camera access. Allow the camera permission in your browser or upload a photo of your selfie.",
+        "notFound": "We could not find a connected camera. Upload a photo of your selfie from your phone or computer.",
+        "inUse": "The camera is being used by another app. Close that app and try again, or upload a photo.",
+        "overconstrained": "The camera does not support the requested settings. Try again or upload a photo of your selfie.",
+        "openFailed": "The camera could not be opened. Check your browser permissions or upload a photo of your selfie.",
+        "playFailed": "The camera opened but could not play. Try again or upload a photo of your selfie.",
+        "unsupported": "This browser cannot use the camera. You can upload a photo of your selfie with the button below.",
+        "timeout": "The camera took too long to respond. Try again or upload a photo of your selfie.",
+        "notReady": "The camera is not ready yet. Wait a second and try again.",
+        "canvas": "The camera image could not be processed. Upload a photo of your selfie.",
+        "captureFailed": "The selfie could not be captured. Try again or upload a photo of your selfie."
+      },
+      "errors": {
+        "loadFailed": "Your details could not be loaded. Reload the page.",
+        "saveFailedGeneric": "Your details could not be saved. Please try again.",
+        "saveNetwork": "Your details could not be saved (no connection?). Please try again.",
+        "submitFailedGeneric": "The request could not be submitted. Please try again.",
+        "submitNetwork": "The submission could not be completed (no connection?). Your selection is still loaded: try again.",
+        "incompleteData": "Complete and save your personal details before submitting the request.",
+        "missingDocs": "To submit the request you need the front of your ID, the back of your ID and the selfie."
+      },
+      "success": {
+        "saved": "Personal details saved.",
+        "submitted": "Request submitted, pending review. The superadmin will review the three images."
+      }
+    },
+    "AdminNotifications": {
+      "label": "Alerts",
+      "ariaCount": "Alerts: {count} pending decisions",
+      "eyebrow": "Organizer panel",
+      "title": "Alerts",
+      "subtitle": "Each alert is a decision: approve the reservation after reviewing the receipt, release it if the buyer did not pay, or give them more time."
+    },
+    "AdminReviews": {
+      "title": "Reviews",
+      "subtitle": "Only buyers with paid numbers in finished raffles can rate you. Replying is public and builds trust.",
+      "summary": "{count, plural, one {# review} other {# reviews}} · {answered, plural, one {# answered} other {# answered}}",
+      "emptyTitle": "You have not received reviews yet.",
+      "emptyDescription": "When you run a draw and your buyers rate you, you will see them here to reply.",
+      "goToRaffles": "Go to my raffles",
+      "buyerFallback": "Buyer"
+    }
+  },
+  "pt": {
+    "AdminDesign": {
+      "eyebrow": "Fase 1 · Sistema de design",
+      "title": "Antes / depois em uma tela",
+      "subtitle": "Os mesmos fluxos, uma nova pele: tipografia, cor, raios, sombras e o padrão tabela→cartões. Nada da lógica de pagamentos ou sorteios mudou.",
+      "before": {
+        "label": "Antes",
+        "description": "Cartão com sombra forte, borda cinza e tipografia do sistema.",
+        "primaryAction": "Ação principal",
+        "secondaryAction": "Secundária",
+        "inputPlaceholder": "Campo sem foco da marca"
+      },
+      "after": {
+        "label": "Depois",
+        "description": "Sombra suave, borda do sistema e Space Grotesk no título.",
+        "primaryAction": "Ação principal",
+        "secondaryAction": "Secundária",
+        "paid": "Pagamento confirmado",
+        "inputPlaceholder": "Campo com foco âmbar"
+      },
+      "palette": {
+        "title": "Paleta"
+      },
+      "typography": {
+        "title": "Tipografia",
+        "body": "Inter para corpos de texto e formulários."
+      },
+      "states": {
+        "title": "Estados",
+        "active": "Ativo",
+        "paid": "Pago",
+        "pending": "Pendente",
+        "reserved": "Reservado",
+        "cancelled": "Cancelado"
+      },
+      "table": {
+        "title": "Tabela no desktop, cartões no celular",
+        "raffle": "Sorteio",
+        "sold": "Vendidos",
+        "status": "Status",
+        "emptyTitle": "Sem movimentações",
+        "emptyDescription": "Quando houver vendas, você vai vê-las aqui.",
+        "hint": "Diminua a janela para menos de 768 px para ver a versão em cartões."
+      },
+      "identity": {
+        "eyebrow": "Identidade",
+        "title": "Ferramentas, prêmios e sorteios que podem ser verificados.",
+        "description": "O desenho técnico e o amarelo de segurança são a base da marca; não é preciso outro degradê."
+      },
+      "samples": {
+        "tools": "Sorteio de ferramentas",
+        "keys": "Conjunto de chaves premium",
+        "drill": "Furadeira sem fio"
+      },
+      "status": {
+        "active": "Ativo",
+        "closed": "Encerrado",
+        "drawn": "Sorteado"
+      }
+    },
+    "AdminProfile": {
+      "loading": "Carregando…",
+      "title": "Meu perfil público",
+      "subtitle": "Estas informações aparecem nos seus sorteios para gerar confiança.",
+      "photoLabel": "Foto de perfil",
+      "nameLabel": "Nome",
+      "phoneLabel": "Telefone (WhatsApp)",
+      "phonePlaceholder": "+54 9 11 1234 5678",
+      "instagramLabel": "Instagram (usuário ou URL)",
+      "instagramPlaceholder": "@suaconta",
+      "locationLabel": "Cidade / Localização",
+      "locationPlaceholder": "Alta Gracia, Córdoba",
+      "notificationsTitle": "Mensagens de notificação",
+      "purchaseLabel": "Mensagem de confirmação de compra",
+      "purchasePlaceholder": "Ex.: Obrigado pela sua compra! Seus números ficaram confirmados…",
+      "prizeLabel": "Mensagem de prêmios",
+      "prizePlaceholder": "Ex.: Parabéns! Entraremos em contato para combinar a entrega…",
+      "saving": "Salvando…",
+      "save": "Salvar alterações",
+      "success": "Perfil atualizado com sucesso.",
+      "errorAuth": "Você não está autenticado.",
+      "errorSave": "Não foi possível salvar o perfil. Tente novamente.",
+      "errors": {
+        "nameMin": "Informe seu nome"
+      }
+    },
+    "AdminVerification": {
+      "loading": "Carregando…",
+      "title": "Verificação de identidade",
+      "subtitle": "É obrigatória para publicar sorteios. Você precisa de três imagens independentes: frente do DNI, verso do DNI e selfie.",
+      "banner": {
+        "approved": "Identidade verificada. Você já pode publicar sorteios.",
+        "pending": "Pendente de revisão pelo superadmin.",
+        "rejected": "Verificação rejeitada. Envie sua documentação novamente."
+      },
+      "personal": {
+        "title": "0. Dados pessoais",
+        "description": "O superadmin revisa estes dados junto com seu DNI. Eles ficam no seu perfil e não são exibidos publicamente.",
+        "fullName": "Nome completo",
+        "dniNumber": "Número do DNI",
+        "dniPlaceholder": "Sem pontos",
+        "phone": "Telefone",
+        "phonePlaceholder": "Ex.: 11 2345 6789",
+        "location": "Cidade / região",
+        "locationPlaceholder": "Ex.: Palermo, CABA",
+        "dniAddress": "Endereço que consta no seu DNI",
+        "dniAddressPlaceholder": "Ex.: Av. San Martín 1234, Capital Federal",
+        "dniAddressHint": "Copie-a como está impressa no DNI. <strong>Não</strong> precisa coincidir com seu endereço de entrega: o DNI é um dado legal e você pode receber o prêmio em outro endereço.",
+        "deliveryAddressLabel": "Seu endereço de entrega atual:",
+        "noDeliveryAddress": "você ainda não o cadastrou no seu perfil.",
+        "addressTooShort": "Escreva o endereço completo, com rua e número.",
+        "save": "Salvar dados",
+        "saving": "Salvando…",
+        "completeHint": "Preencha nome, DNI, telefone, localização, endereço de entrega e endereço do DNI para continuar."
+      },
+      "docs": {
+        "frontTitle": "1. Frente do DNI",
+        "backTitle": "2. Verso do DNI",
+        "selfieTitle": "3. Selfie ao vivo",
+        "noImage": "Sem imagem",
+        "changeFront": "Trocar frente",
+        "uploadFront": "Enviar frente",
+        "changeBack": "Trocar verso",
+        "uploadBack": "Enviar verso",
+        "connecting": "Conectando câmera…",
+        "selfieReadyHint": "Selfie capturada. Revise: se não gostar de como ficou, tire outra antes de enviar.",
+        "retake": "Tirar outra foto",
+        "takePhoto": "Tirar foto com a câmera",
+        "uploadPhoto": "Enviar foto",
+        "capture": "Tirar foto",
+        "cancel": "Cancelar",
+        "frontAlt": "Frente do DNI",
+        "backAlt": "Verso do DNI",
+        "selfieAlt": "Selfie",
+        "frontStatus": "Frente: {state}",
+        "backStatus": "Verso: {state}",
+        "selfieStatus": "Selfie: {state}",
+        "statusReady": "pronto ✓",
+        "statusMissing": "falta",
+        "submit": "Enviar solicitação de verificação",
+        "submitting": "Enviando…",
+        "docsRequiredHint": "As três imagens são obrigatórias para enviar.",
+        "alreadyVerified": "Sua identidade já está verificada."
+      },
+      "images": {
+        "type": "{label}: envie uma imagem JPG ou PNG.",
+        "empty": "{label}: o arquivo está vazio.",
+        "tooLarge": "{label}: a imagem não pode ultrapassar 5 MB."
+      },
+      "labels": {
+        "front": "Frente do DNI",
+        "back": "Verso do DNI",
+        "selfie": "Selfie"
+      },
+      "camera": {
+        "denied": "Você bloqueou o acesso à câmera. Habilite a permissão de câmera no navegador ou envie uma foto da sua selfie.",
+        "notFound": "Não encontramos uma câmera conectada. Envie uma foto da sua selfie pelo celular ou computador.",
+        "inUse": "A câmera está sendo usada por outro aplicativo. Feche esse app e tente de novo, ou envie uma foto.",
+        "overconstrained": "A câmera não aceita a configuração solicitada. Tente de novo ou envie uma foto da sua selfie.",
+        "openFailed": "Não foi possível abrir a câmera. Verifique as permissões do navegador ou envie uma foto da sua selfie.",
+        "playFailed": "A câmera abriu, mas não foi possível reproduzir. Tente de novo ou envie uma foto da sua selfie.",
+        "unsupported": "Este navegador não permite usar a câmera. Você pode enviar uma foto da sua selfie com o botão abaixo.",
+        "timeout": "A câmera demorou demais para responder. Tente de novo ou envie uma foto da sua selfie.",
+        "notReady": "A câmera ainda não está pronta. Espere um segundo e tente de novo.",
+        "canvas": "Não foi possível processar a imagem da câmera. Envie uma foto da sua selfie.",
+        "captureFailed": "Não foi possível capturar a selfie. Tente de novo ou envie uma foto."
+      },
+      "errors": {
+        "loadFailed": "Não foi possível carregar seus dados. Recarregue a página.",
+        "saveFailedGeneric": "Não foi possível salvar os dados. Tente novamente.",
+        "saveNetwork": "Não foi possível salvar os dados (sem conexão?). Tente novamente.",
+        "submitFailedGeneric": "Não foi possível enviar a solicitação. Tente novamente.",
+        "submitNetwork": "Não foi possível concluir o envio (sem conexão?). Sua seleção continua carregada: tente novamente.",
+        "incompleteData": "Preencha e salve seus dados pessoais antes de enviar a solicitação.",
+        "missingDocs": "Para enviar a solicitação você precisa da frente do DNI, do verso do DNI e da selfie."
+      },
+      "success": {
+        "saved": "Dados pessoais salvos.",
+        "submitted": "Solicitação enviada, pendente de revisão. O superadmin vai revisar as três imagens."
+      }
+    },
+    "AdminNotifications": {
+      "label": "Avisos",
+      "ariaCount": "Avisos: {count} decisões pendentes",
+      "eyebrow": "Painel do organizador",
+      "title": "Avisos",
+      "subtitle": "Cada aviso é uma decisão: aprovar a reserva ao ver o comprovante, liberá-la se não pagou, ou dar mais tempo."
+    },
+    "AdminReviews": {
+      "title": "Avaliações",
+      "subtitle": "Só compradores com números pagos em sorteios finalizados podem avaliar você. Responder é público e gera confiança.",
+      "summary": "{count, plural, one {# avaliação} other {# avaliações}} · {answered, plural, one {# respondida} other {# respondidas}}",
+      "emptyTitle": "Você ainda não recebeu avaliações.",
+      "emptyDescription": "Quando você sortear e seus compradores avaliarem, você vai vê-las aqui para responder.",
+      "goToRaffles": "Ir para meus sorteios",
+      "buyerFallback": "Comprador"
+    }
+  }
+}

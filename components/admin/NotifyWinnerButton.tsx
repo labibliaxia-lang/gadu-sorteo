@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import { Loader2, Mail, MessageCircle } from "lucide-react";
 
 import { notifyWinnerManually } from "@/app/[locale]/admin/sorteos/[id]/actions";
@@ -13,6 +14,7 @@ import { telefonoLegible, waLink } from "@/lib/whatsapp";
  * el teléfono del perfil para que el organizador no quede sin salida.
  */
 export function NotifyWinnerButton({ raffleId }: { raffleId: string }) {
+  const t = useTranslations("SuperSales");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -20,11 +22,7 @@ export function NotifyWinnerButton({ raffleId }: { raffleId: string }) {
   const [telefono, setTelefono] = useState<string | null>(null);
 
   function enviar() {
-    if (
-      !window.confirm(
-        "¿Reenviar el aviso de premio al ganador por email?",
-      )
-    ) {
+    if (!window.confirm(t("notify.confirm"))) {
       return;
     }
 
@@ -35,21 +33,16 @@ export function NotifyWinnerButton({ raffleId }: { raffleId: string }) {
     startTransition(async () => {
       const res = await notifyWinnerManually(raffleId);
       if (!res.ok) {
-        setError(res.error);
+        setError(t("notify.error"));
         setTelefono(res.phone ?? null);
         return;
       }
-      setMensaje("Aviso enviado al ganador.");
+      setMensaje(t("notify.sent"));
       router.refresh();
     });
   }
 
-  const wa = telefono
-    ? waLink(
-        telefono,
-        "¡Hola! Saliste ganador del sorteo. Escribime para coordinar la entrega del premio.",
-      )
-    : null;
+  const wa = telefono ? waLink(telefono, t("notify.whatsappMessage")) : null;
   const destino = telefonoLegible(telefono);
 
   return (
@@ -61,7 +54,7 @@ export function NotifyWinnerButton({ raffleId }: { raffleId: string }) {
           ) : (
             <Mail className="mr-1.5 h-4 w-4" />
           )}
-          Reenviar aviso al ganador
+          {t("notify.resend")}
         </Button>
 
         {wa && (
@@ -72,14 +65,14 @@ export function NotifyWinnerButton({ raffleId }: { raffleId: string }) {
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             <MessageCircle className="mr-1.5 h-4 w-4" />
-            Avisarle por WhatsApp
+            {t("notify.whatsapp")}
           </a>
         )}
       </div>
 
       {destino && (
         <p className="text-[11px] text-fg-subtle">
-          El WhatsApp se abre con {destino}.
+          {t("notify.whatsappOpens", { phone: destino })}
         </p>
       )}
 

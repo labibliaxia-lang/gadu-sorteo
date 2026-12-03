@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 import {
   Ban,
   Check,
@@ -30,14 +31,14 @@ interface LicenseCode {
 }
 
 const PLANS = [
-  { value: "organizador", label: "Organizador" },
-  { value: "premium", label: "Premium" },
+  { value: "organizador", labelKey: "plan.organizador" },
+  { value: "premium", labelKey: "plan.premium" },
 ] as const;
 
-const STATUS_LABEL: Record<string, string> = {
-  active: "Disponible",
-  redeemed: "Canjeado",
-  revoked: "Revocado",
+const STATUS_KEY: Record<string, string> = {
+  active: "status.active",
+  redeemed: "status.redeemed",
+  revoked: "status.revoked",
 };
 
 const STATUS_VARIANT: Record<
@@ -49,9 +50,15 @@ const STATUS_VARIANT: Record<
   revoked: "destructive",
 };
 
-function formatDate(value: string | null): string {
+const INTL_LOCALES: Record<string, string> = {
+  es: "es-AR",
+  en: "en-US",
+  pt: "pt-BR",
+};
+
+function formatDate(value: string | null, locale: string): string {
   if (!value) return "—";
-  return new Date(value).toLocaleString("es-AR", {
+  return new Date(value).toLocaleString(INTL_LOCALES[locale] ?? locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -61,18 +68,22 @@ function formatDate(value: string | null): string {
 }
 
 function PlanBadge({ plan }: { plan: string }) {
+  const t = useTranslations("SuperLicenses");
+
   if (plan === "premium") {
     return (
       <Badge className="border-transparent bg-brand-500 text-ink">
         <Crown className="mr-1 h-3 w-3" />
-        Premium
+        {t("plan.premium")}
       </Badge>
     );
   }
-  return <Badge variant="secondary">Organizador</Badge>;
+  return <Badge variant="secondary">{t("plan.organizador")}</Badge>;
 }
 
 export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
+  const t = useTranslations("SuperLicenses");
+  const locale = useLocale();
   const router = useRouter();
 
   const [plan, setPlan] = useState<string>("organizador");
@@ -94,7 +105,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
     const res = await generateLicenseCode(plan);
 
     if (!res.ok) {
-      setError(res.error ?? "Error al generar el código");
+      setError(t("error.generate"));
     } else {
       setGenerated(res.code ?? null);
       router.refresh();
@@ -103,11 +114,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
   }
 
   async function handleRevoke(code: string) {
-    if (
-      !window.confirm(
-        "¿Anular este código? No podrá volver a canjearse. NO quita el plan ni el rol que ya otorgó: para eso está «Quitar beneficio».",
-      )
-    ) {
+    if (!window.confirm(t("confirmRevoke"))) {
       return;
     }
 
@@ -118,9 +125,9 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
     const res = await revokeLicenseCode(code);
 
     if (!res.ok) {
-      setError(res.error ?? "Error al anular el código");
+      setError(t("error.revoke"));
     } else {
-      setNotice("Código anulado: ya no se puede canjear.");
+      setNotice(t("revokedNotice"));
       router.refresh();
     }
     setRevoking(null);
@@ -128,16 +135,9 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
 
   async function handleRevokeBenefit(code: string, plan: string) {
     const efecto =
-      plan === "premium"
-        ? "el plan vuelve a organizador"
-        : "el rol de organizador vuelve a usuario";
+      plan === "premium" ? t("effect.premium") : t("effect.organizer");
 
-    if (
-      !window.confirm(
-        `¿Quitar el beneficio de este código? Se aplica sobre quien lo canjeó: ${efecto}.\n\n` +
-          "No restaura un estado anterior, y no distingue si ese plan o rol lo dio este código o una asignación manual. No cierra sorteos ya publicados.",
-      )
-    ) {
+    if (!window.confirm(t("confirmRevokeBenefit", { effect: efecto }))) {
       return;
     }
 
@@ -148,9 +148,9 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
     const res = await revokeLicenseBenefit(code);
 
     if (!res.ok) {
-      setError(res.error ?? "Error al quitar el beneficio");
+      setError(t("error.benefit"));
     } else {
-      setNotice(res.message ?? "Beneficio retirado.");
+      setNotice(t("benefitRemoved"));
       router.refresh();
     }
     setRevokingBenefit(null);
@@ -175,7 +175,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
           ) : (
             <Sparkles className="mr-1.5 h-4 w-4" />
           )}
-          Generar código
+          {t("generate")}
         </Button>
 
         <div className="inline-flex rounded-lg border p-0.5">
@@ -191,14 +191,12 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
                   : "rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground"
               }
             >
-              {p.label}
+              {t(p.labelKey)}
             </button>
           ))}
         </div>
 
-        <p className="text-sm text-muted-foreground">
-          25 caracteres: mayúsculas, minúsculas, números y símbolos.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("charsNote")}</p>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -211,7 +209,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
       {generated && (
         <div className="rounded-xl border bg-muted/40 p-4">
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Código generado ({plan})
+            {t("generatedTitle", { plan })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="break-all rounded-lg border bg-background px-3 py-2 font-mono text-base font-bold tracking-wide">
@@ -227,12 +225,10 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
               ) : (
                 <Copy className="mr-1.5 h-4 w-4" />
               )}
-              {copied ? "¡Copiado!" : "Copiar"}
+              {copied ? t("copied") : t("copy")}
             </Button>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Guardalo ahora: se muestra una sola vez.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("saveNow")}</p>
         </div>
       )}
 
@@ -240,12 +236,12 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
-              <th className="p-3">Código</th>
-              <th className="p-3">Plan</th>
-              <th className="p-3">Estado</th>
-              <th className="p-3">Creado</th>
-              <th className="p-3">Canjeado</th>
-              <th className="p-3 text-right">Acción</th>
+              <th className="p-3">{t("columns.code")}</th>
+              <th className="p-3">{t("columns.plan")}</th>
+              <th className="p-3">{t("columns.status")}</th>
+              <th className="p-3">{t("columns.created")}</th>
+              <th className="p-3">{t("columns.redeemed")}</th>
+              <th className="p-3 text-right">{t("columns.action")}</th>
             </tr>
           </thead>
           <tbody>
@@ -255,7 +251,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
                   colSpan={6}
                   className="p-6 text-center text-muted-foreground"
                 >
-                  Todavía no hay códigos. Generá el primero.
+                  {t("empty")}
                 </td>
               </tr>
             ) : (
@@ -273,14 +269,16 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
                     <Badge
                       variant={STATUS_VARIANT[c.status] ?? "secondary"}
                     >
-                      {STATUS_LABEL[c.status] ?? c.status}
+                      {STATUS_KEY[c.status]
+                        ? t(STATUS_KEY[c.status])
+                        : c.status}
                     </Badge>
                   </td>
                   <td className="p-3 text-muted-foreground">
-                    {formatDate(c.created_at)}
+                    {formatDate(c.created_at, locale)}
                   </td>
                   <td className="p-3 text-muted-foreground">
-                    {formatDate(c.redeemed_at)}
+                    {formatDate(c.redeemed_at, locale)}
                   </td>
                   <td className="p-3 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -290,10 +288,10 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
                           variant="outline"
                           onClick={() => handleRevoke(c.code)}
                           disabled={revoking === c.code}
-                          title="Impide volver a canjearlo. No quita beneficios ya otorgados."
+                          title={t("revokeTitle")}
                         >
                           <Ban className="mr-1.5 h-4 w-4" />
-                          Anular
+                          {t("revoke")}
                         </Button>
                       )}
                       {c.status === "redeemed" && (
@@ -302,10 +300,10 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
                           variant="outline"
                           onClick={() => handleRevokeBenefit(c.code, c.plan)}
                           disabled={revokingBenefit === c.code}
-                          title="Quita el plan o rol que este código otorgó a quien lo canjeó."
+                          title={t("removeBenefitTitle")}
                         >
                           <UserMinus className="mr-1.5 h-4 w-4" />
-                          Quitar beneficio
+                          {t("removeBenefit")}
                         </Button>
                       )}
                       {c.status === "revoked" && (
@@ -322,7 +320,7 @@ export function LicenseCodesPanel({ codes }: { codes: LicenseCode[] }) {
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <KeyRound className="h-3.5 w-3.5" />
-        Ruta pública de canje: <code className="font-mono">/planes</code>
+        {t("publicRoute")} <code className="font-mono">/planes</code>
       </p>
     </div>
   );

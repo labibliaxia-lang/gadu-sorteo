@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { updatePlanPrice } from "@/app/[locale]/admin/super/actions";
 import { Button } from "@/components/ui/button";
@@ -8,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const PLANS = [
-  { plan: "organizador", label: "Plan Organizador" },
-  { plan: "premium", label: "Plan Premium" },
+  { plan: "organizador", labelKey: "plan.organizador" },
+  { plan: "premium", labelKey: "plan.premium" },
 ] as const;
 
 interface PlanPricesPanelProps {
@@ -21,6 +22,8 @@ interface PlanPricesPanelProps {
  * pública los lee de la base (migración 0032): no hace falta redeploy.
  */
 export function PlanPricesPanel({ prices }: PlanPricesPanelProps) {
+  const t = useTranslations("SuperPlans");
+
   const initial = Object.fromEntries(
     PLANS.map(({ plan }) => {
       const row = prices.find((p) => p.plan === plan);
@@ -41,9 +44,9 @@ export function PlanPricesPanel({ prices }: PlanPricesPanelProps) {
     const result = await updatePlanPrice(plan, values[plan]);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("error.prices"));
     } else {
-      setMessage("Precios actualizados. La página /planes ya muestra el cambio.");
+      setMessage(t("pricesSaved"));
     }
 
     setBusy(null);
@@ -51,9 +54,7 @@ export function PlanPricesPanel({ prices }: PlanPricesPanelProps) {
 
   return (
     <div className="space-y-3 rounded-xl border p-4">
-      <p className="text-sm text-muted-foreground">
-        Precio mensual en pesos. Dejá 0 para que la página diga «Consultar».
-      </p>
+      <p className="text-sm text-muted-foreground">{t("pricesIntro")}</p>
 
       {error && (
         <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -67,9 +68,9 @@ export function PlanPricesPanel({ prices }: PlanPricesPanelProps) {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {PLANS.map(({ plan, label }) => (
+        {PLANS.map(({ plan, labelKey }) => (
           <div key={plan} className="space-y-2">
-            <Label htmlFor={`price-${plan}`}>{label}</Label>
+            <Label htmlFor={`price-${plan}`}>{t(labelKey)}</Label>
             <div className="flex flex-wrap gap-2">
               <Input
                 id={`price-${plan}`}
@@ -87,7 +88,7 @@ export function PlanPricesPanel({ prices }: PlanPricesPanelProps) {
                 disabled={busy !== null}
                 onClick={() => save(plan)}
               >
-                {busy === plan ? "Guardando…" : "Guardar"}
+                {busy === plan ? t("saving") : t("save")}
               </Button>
             </div>
           </div>

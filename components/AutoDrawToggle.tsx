@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Bot, Hand } from "lucide-react";
 
-import { Link } from "@/src/i18n/navigation";
-import { Bot, Hand, Loader2 } from "lucide-react";
-
+import { Link, useRouter } from "@/src/i18n/navigation";
 import { setAutoDraw } from "@/app/[locale]/admin/sorteos/[id]/actions";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 /**
  * Elección del modo de ejecución por sorteo:
@@ -31,6 +30,8 @@ export function AutoDrawToggle({
   soldCount: number;
   disabled?: boolean;
 }) {
+  const t = useTranslations("AdminDraw");
+  const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,27 +46,22 @@ export function AutoDrawToggle({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("errorGeneric"));
       return;
     }
     router.refresh();
   }
 
   const when = drawDate
-    ? new Date(drawDate).toLocaleString("es-AR", {
-        timeZone: "America/Argentina/Buenos_Aires",
-        dateStyle: "short",
-        timeStyle: "short",
-      })
-    : "la fecha programada";
+    ? formatDateTime(drawDate, locale)
+    : t("scheduledFallback");
 
   return (
     <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
       <div>
-        <p className="text-sm font-medium">¿Cómo se ejecuta este sorteo?</p>
+        <p className="text-sm font-medium">{t("title")}</p>
         <p className="text-xs text-muted-foreground">
-          El modo elegido se muestra en la página pública. La fecha y hora son
-          las mismas en ambos casos: {when}.
+          {t("description", { date: when })}
         </p>
       </div>
 
@@ -85,16 +81,15 @@ export function AutoDrawToggle({
         >
           <span className="flex items-center gap-1.5 text-sm font-semibold">
             <Hand className="h-4 w-4" />
-            Manual
+            {t("manual")}
             {!enabled && (
               <span className="ml-auto text-[10px] uppercase tracking-wide text-amber-800 dark:text-amber-300">
-                Elegido
+                {t("chosen")}
               </span>
             )}
           </span>
           <span className="mt-1 block text-xs text-muted-foreground">
-            Vos tocás «Sortear ganador» desde la hora programada. Te avisamos
-            por email cuando esté listo.
+            {t("manualDescription")}
           </span>
         </button>
 
@@ -114,46 +109,45 @@ export function AutoDrawToggle({
         >
           <span className="flex items-center gap-1.5 text-sm font-semibold">
             <Bot className="h-4 w-4" />
-            Automático
+            {t("automatic")}
             {enabled ? (
               <span className="ml-auto text-[10px] uppercase tracking-wide text-amber-800 dark:text-amber-300">
-                Elegido
+                {t("chosen")}
               </span>
             ) : (
               <span className="ml-auto rounded-full border px-1.5 py-0.5 text-[10px] font-medium">
-                Premium
+                {t("premium")}
               </span>
             )}
           </span>
           <span className="mt-1 block text-xs text-muted-foreground">
-            Se ejecuta solo a la hora. Si falta algo o falla, te avisamos por
-            email.
+            {t("automaticDescription")}
           </span>
         </button>
       </div>
 
       {!canAutoDraw && (
         <p className="text-xs text-muted-foreground">
-          El modo automático es una función Premium.{" "}
-          <Link
-            href="/planes"
-            className="text-amber-800 underline-offset-4 hover:underline dark:text-amber-300"
-          >
-            Mejorar plan
-          </Link>
-          . El modo manual con aviso sigue incluido.
+          {t.rich("premiumNote", {
+            link: (chunks) => (
+              <Link
+                href="/planes"
+                className="text-amber-800 underline-offset-4 hover:underline dark:text-amber-300"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
       {!hasCommitment && (
         <p className="text-xs text-amber-800 dark:text-amber-300">
-          Falta publicar el compromiso: el automático no puede sortear sin él.
+          {t("missingCommitment")}
         </p>
       )}
       {soldCount === 0 && (
-        <p className="text-xs text-muted-foreground">
-          Sin números vendidos no se puede sortear en ningún modo.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("noSold")}</p>
       )}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>

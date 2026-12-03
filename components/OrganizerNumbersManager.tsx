@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 import { createClient } from "@/lib/supabase/client";
@@ -33,6 +34,7 @@ function useColumnCount() {
  * marcarlos como vendidos (aprobar comprobante) o liberar reservas.
  */
 export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
+  const t = useTranslations("AdminNumbers");
   const supabase = useMemo(() => createClient(), []);
   const cols = useColumnCount();
   const parentRef = useRef<HTMLDivElement>(null);
@@ -102,9 +104,9 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
 
     const res = await markNumbersSold(raffleId, nums);
     if (!res.ok) {
-      setError(res.error ?? "Error al marcar vendido");
+      setError(t("grid.errorMarkSold"));
     } else {
-      setMessage(`${res.count ?? nums.length} número(s) marcado(s) como vendido(s).`);
+      setMessage(t("grid.markedSold", { count: res.count ?? nums.length }));
       setSelected(new Set());
       await load();
     }
@@ -120,9 +122,9 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
 
     const res = await releaseNumbers(raffleId, nums);
     if (!res.ok) {
-      setError(res.error ?? "Error al liberar reservas");
+      setError(t("grid.errorRelease"));
     } else {
-      setMessage(`${res.count ?? nums.length} número(s) liberado(s).`);
+      setMessage(t("grid.released", { count: res.count ?? nums.length }));
       setSelected(new Set());
       await load();
     }
@@ -136,8 +138,7 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {selected.size} número{selected.size === 1 ? "" : "s"} seleccionado
-          {selected.size === 1 ? "" : "s"}
+          {t("grid.selectedCount", { count: selected.size })}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -146,14 +147,14 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
             onClick={handleRelease}
             disabled={busy || selected.size === 0}
           >
-            Liberar reservas
+            {t("grid.release")}
           </Button>
           <Button
             size="sm"
             onClick={handleMarkSold}
             disabled={busy || selected.size === 0}
           >
-            Marcar vendido
+            {t("grid.markSold")}
           </Button>
         </div>
       </div>
@@ -171,22 +172,26 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
 
       <div className="mb-2 flex flex-wrap gap-3 text-xs">
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-emerald-500" /> Disponible
+          <span className="h-3 w-3 rounded bg-emerald-500" />{" "}
+          {t("grid.legendAvailable")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-amber-500" /> Reservado
+          <span className="h-3 w-3 rounded-full bg-amber-500" />{" "}
+          {t("grid.legendReserved")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-rose-500" /> Vendido
+          <span className="h-3 w-3 rounded-full bg-rose-500" />{" "}
+          {t("grid.legendSold")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-blue-500" /> Tu selección
+          <span className="h-3 w-3 rounded-full bg-blue-500" />{" "}
+          {t("grid.legendSelected")}
         </span>
       </div>
 
       {loading ? (
         <p className="py-16 text-center text-muted-foreground">
-          Cargando números…
+          {t("grid.loading")}
         </p>
       ) : (
         <div
@@ -222,13 +227,22 @@ export function OrganizerNumbersManager({ raffleId }: { raffleId: string }) {
                     const n = numbers.get(num);
                     const status = n?.status ?? "available";
                     const isSelected = selected.has(num);
+                    const statusLabel =
+                      status === "sold"
+                        ? t("grid.status.sold")
+                        : status === "reserved"
+                          ? t("grid.status.reserved")
+                          : t("grid.status.available");
 
                     return (
                       <button
                         key={num}
                         type="button"
                         onClick={() => toggle(num)}
-                        aria-label={`Número ${fmtNum(num)} - ${status}`}
+                        aria-label={t("grid.numberAria", {
+                          number: fmtNum(num),
+                          status: statusLabel,
+                        })}
                         className={cn(
                           "relative flex h-9 items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-card text-xs font-semibold leading-none text-foreground transition-all duration-150 hover:border-slate-400 hover:shadow-sm active:scale-95 dark:border-slate-700 sm:h-10 sm:text-sm",
                           status === "sold" &&

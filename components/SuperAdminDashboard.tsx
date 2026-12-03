@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Link } from "@/src/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/src/i18n/navigation";
 import {
   Ban,
   ChevronLeft,
@@ -23,8 +23,6 @@ import { EditProfileButton } from "@/components/admin/EditProfileButton";
 import { ImpersonateButton } from "@/components/admin/ImpersonateButton";
 import {
   ASSIGNABLE_ROLES,
-  ROLE_OPTIONS,
-  roleLabel,
   type AssignableRole,
 } from "@/lib/superadmin";
 import {
@@ -50,11 +48,26 @@ interface Props {
   counts: { user: number; admin: number; superadmin: number };
 }
 
-const ROLE_FILTERS: { value: RoleFilter; label: string; countKey?: keyof Props["counts"] }[] = [
-  { value: "all", label: "Todos" },
-  { value: "user", label: "Usuarios", countKey: "user" },
-  { value: "admin", label: "Organizadores", countKey: "admin" },
-  { value: "superadmin", label: "Superadmins", countKey: "superadmin" },
+/** Rol -> clave de traducción. `roleLabel` en español ya no se usa acá. */
+function roleKey(role: string): string {
+  if (role === "superadmin") return "roles.superadmin";
+  if (role === "admin") return "roles.admin";
+  return "roles.user";
+}
+
+const ROLE_FILTERS: {
+  value: RoleFilter;
+  labelKey: string;
+  countKey?: keyof Props["counts"];
+}[] = [
+  { value: "all", labelKey: "filters.all" },
+  { value: "user", labelKey: "filters.users", countKey: "user" },
+  { value: "admin", labelKey: "filters.organizers", countKey: "admin" },
+  {
+    value: "superadmin",
+    labelKey: "filters.superadmins",
+    countKey: "superadmin",
+  },
 ];
 
 export function SuperAdminDashboard({
@@ -66,6 +79,7 @@ export function SuperAdminDashboard({
   initialRole,
   counts,
 }: Props) {
+  const t = useTranslations("SuperDashboard");
   const router = useRouter();
 
   const [users, setUsers] = useState<SuperAdminUserRow[]>(initialUsers);
@@ -97,7 +111,7 @@ export function SuperAdminDashboard({
         role: opts.nextRole === "all" ? undefined : opts.nextRole,
       });
       if (!res.ok) {
-        setError(res.error ?? "No se pudo cargar la lista de usuarios");
+        setError(t("error.load"));
       } else {
         setUsers(res.users);
         setTotal(res.total);
@@ -106,7 +120,7 @@ export function SuperAdminDashboard({
       }
       setLoading(false);
     },
-    [],
+    [t],
   );
 
   // Búsqueda con retardo; la primera carga ya vino del servidor.
@@ -199,10 +213,13 @@ export function SuperAdminDashboard({
 
   async function changeRole(user: SuperAdminUserRow, next: AssignableRole) {
     if (next === user.role) return;
-    const label = roleLabel(next);
+    const label = t(roleKey(next));
     if (
       !window.confirm(
-        `¿Cambiar el rol de ${user.full_name || user.email || "este usuario"} a "${label}"?`,
+        t("confirm.changeRole", {
+          name: user.full_name || user.email || t("thisUser"),
+          role: label,
+        }),
       )
     ) {
       return;
@@ -211,8 +228,8 @@ export function SuperAdminDashboard({
     setError(null);
     setNotice(null);
     const res = await setUserRole(user.id, next);
-    if (!res.ok) setError(res.error);
-    else setNotice(res.message ?? `Rol actualizado a ${label}.`);
+    if (!res.ok) setError(t("error.role"));
+    else setNotice(t("notice.roleUpdated", { role: label }));
     setRowBusy(null);
     await refreshAll();
   }
@@ -229,7 +246,7 @@ export function SuperAdminDashboard({
     setError(null);
     setNotice(null);
     const res = await action(Array.from(selected));
-    if (!res.ok) setError(res.error ?? "La operación falló");
+    if (!res.ok) setError(t("error.batch"));
     else {
       setNotice(okText(res.count ?? 0));
       setSelected(new Set());
@@ -242,7 +259,7 @@ export function SuperAdminDashboard({
     if (selected.size === 0) return;
     if (
       !window.confirm(
-        `¿Eliminar ${selected.size} usuario(s)? Esta acción es irreversible.`,
+        t("confirm.delete", { count: selected.size }),
       )
     ) {
       return;
@@ -258,21 +275,17 @@ export function SuperAdminDashboard({
       // El servidor bloquea si hay actividad pendiente. El escape existe, pero
       // exige un motivo escrito que queda en la auditoría.
       const forzar = window.confirm(
-        `${res.error ?? "No se pudo eliminar"}\n\n¿Forzar el borrado igual?`,
+        `${t("deleteForce.blocked")}\n\n${t("deleteForce.forceConfirm")}`,
       );
       if (!forzar) {
-        setError(res.error ?? "La operación falló");
+        setError(t("error.batch"));
         setBusy(false);
         return;
       }
 
-      const motivo = window.prompt(
-        "Motivo del borrado forzado (mínimo 10 caracteres, queda en la auditoría):",
-      );
+      const motivo = window.prompt(t("deleteForce.reasonPrompt"));
       if (!motivo || motivo.trim().length < 10) {
-        setError(
-          "El motivo del forzado es obligatorio y debe tener al menos 10 caracteres.",
-        );
+        setError(t("deleteForce.reasonRequired"));
         setBusy(false);
         return;
       }
@@ -283,9 +296,9 @@ export function SuperAdminDashboard({
       });
     }
 
-    if (!res.ok) setError(res.error ?? "La operación falló");
+    if (!res.ok) setError(t("error.batch"));
     else {
-      setNotice(`Eliminados: ${res.count ?? 0}.`);
+      setNotice(t("notice.deleted", { count: res.count ?? 0 }));
       setSelected(new Set());
     }
     setBusy(false);
@@ -299,12 +312,12 @@ export function SuperAdminDashboard({
     setNotice(null);
     const res = await createOrganizer(newOrgInput);
     if (!res.ok) {
-      setError(res.error ?? "Error al asignar organizador");
+      setError(t("error.create"));
       setBusy(false);
       return;
     }
 
-    setNotice("Organizador asignado correctamente.");
+    setNotice(t("notice.created"));
     closeModal();
     setBusy(false);
     await refreshAll();
@@ -313,6 +326,11 @@ export function SuperAdminDashboard({
   const trimmed = newOrgInput.trim();
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
+
+  const roleOptions = ASSIGNABLE_ROLES.map((value) => ({
+    value,
+    label: t(roleKey(value)),
+  }));
 
   return (
     <div className="space-y-3">
@@ -333,7 +351,7 @@ export function SuperAdminDashboard({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Buscar en todos los usuarios…"
+            placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -358,7 +376,7 @@ export function SuperAdminDashboard({
                     : "rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground"
                 }
               >
-                {f.label}
+                {t(f.labelKey)}
                 {f.countKey ? ` (${counts[f.countKey]})` : ""}
               </button>
             ))}
@@ -366,7 +384,7 @@ export function SuperAdminDashboard({
 
           <Button onClick={() => setModalOpen(true)} disabled={busy}>
             <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo Organizador
+            {t("newOrganizer")}
           </Button>
         </div>
       </div>
@@ -378,19 +396,19 @@ export function SuperAdminDashboard({
               <th className="w-10 p-3">
                 <input
                   type="checkbox"
-                  aria-label="Seleccionar todos"
+                  aria-label={t("selectAll")}
                   className="h-4 w-4 cursor-pointer accent-amber-500"
                   checked={allSelected}
                   onChange={toggleAll}
                   disabled={selectableIds.length === 0}
                 />
               </th>
-              <th className="p-3">Usuario</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Rol actual</th>
-              <th className="p-3">Cambiar rol</th>
-              <th className="p-3">Soporte</th>
-              <th className="p-3">Modo editor</th>
+              <th className="p-3">{t("columns.user")}</th>
+              <th className="p-3">{t("columns.email")}</th>
+              <th className="p-3">{t("columns.currentRole")}</th>
+              <th className="p-3">{t("columns.changeRole")}</th>
+              <th className="p-3">{t("columns.support")}</th>
+              <th className="p-3">{t("columns.editorMode")}</th>
             </tr>
           </thead>
           <tbody>
@@ -400,7 +418,7 @@ export function SuperAdminDashboard({
                   colSpan={7}
                   className="p-6 text-center text-muted-foreground"
                 >
-                  {loading ? "Buscando…" : "Sin resultados."}
+                  {loading ? t("searching") : t("noResults")}
                 </td>
               </tr>
             ) : (
@@ -411,7 +429,7 @@ export function SuperAdminDashboard({
                     <td className="p-3">
                       <input
                         type="checkbox"
-                        aria-label={`Seleccionar ${u.email ?? u.id}`}
+                        aria-label={t("selectOne", { email: u.email ?? u.id })}
                         className="h-4 w-4 cursor-pointer accent-amber-500 disabled:cursor-not-allowed"
                         checked={selected.has(u.id)}
                         onChange={() => toggle(u.id)}
@@ -422,12 +440,12 @@ export function SuperAdminDashboard({
                       <p className="font-medium">{u.full_name || "—"}</p>
                       {u.admin_request_status === "pending" && (
                         <Badge variant="warning" className="mt-1">
-                          Solicitud pendiente
+                          {t("badge.pendingRequest")}
                         </Badge>
                       )}
                       {u.is_banned && (
                         <Badge variant="destructive" className="mt-1">
-                          Suspendido
+                          {t("badge.banned")}
                         </Badge>
                       )}
                     </td>
@@ -449,7 +467,7 @@ export function SuperAdminDashboard({
                               : "secondary"
                         }
                       >
-                        {roleLabel(u.role)}
+                        {t(roleKey(u.role))}
                       </Badge>
                     </td>
                     <td className="p-3">
@@ -459,8 +477,10 @@ export function SuperAdminDashboard({
                         // puede degradar, nunca ascender desde aquí, y el
                         // servidor rechaza degradar al último.
                         <select
-                          aria-label={`Degradar el rol de ${u.email ?? u.id}`}
-                          title="Un superadmin sólo se puede degradar; el último no se puede tocar"
+                          aria-label={t("demoteAria", {
+                            email: u.email ?? u.id,
+                          })}
+                          title={t("demoteTitle")}
                           className="rounded-md border bg-background px-2 py-1 text-xs disabled:opacity-60"
                           value="superadmin"
                           disabled={rowBusy === u.id || busy}
@@ -469,18 +489,18 @@ export function SuperAdminDashboard({
                             if (next !== "superadmin") void changeRole(u, next);
                           }}
                         >
-                          <option value="superadmin">Superadmin (actual)</option>
-                          {ROLE_OPTIONS.filter(
-                            (option) => option.value !== "superadmin",
-                          ).map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
+                          <option value="superadmin">{t("roles.current")}</option>
+                          {roleOptions
+                            .filter((option) => option.value !== "superadmin")
+                            .map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
                         </select>
                       ) : (
                         <select
-                          aria-label={`Rol de ${u.email ?? u.id}`}
+                          aria-label={t("roleAria", { email: u.email ?? u.id })}
                           className="rounded-md border bg-background px-2 py-1 text-xs disabled:opacity-60"
                           value={
                             ASSIGNABLE_ROLES.includes(u.role as AssignableRole)
@@ -492,7 +512,7 @@ export function SuperAdminDashboard({
                             void changeRole(u, e.target.value as AssignableRole)
                           }
                         >
-                          {ROLE_OPTIONS.map((option) => (
+                          {roleOptions.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
                             </option>
@@ -505,7 +525,7 @@ export function SuperAdminDashboard({
                         href={`/admin/super/usuarios/${u.id}`}
                         className="text-xs font-medium text-amber-800 dark:text-amber-300 hover:underline"
                       >
-                        Ver ficha
+                        {t("viewProfile")}
                       </Link>
                     </td>
                     <td className="p-3">
@@ -537,8 +557,8 @@ export function SuperAdminDashboard({
       <div className="space-y-2 md:hidden">
         {users.length === 0 ? (
           <EmptyState
-            title={loading ? "Buscando…" : "Sin resultados"}
-            description="Probá con otra búsqueda o filtro de rol."
+            title={loading ? t("searching") : t("noResults")}
+            description={t("emptyHint")}
           />
         ) : (
           users.map((u) => {
@@ -551,7 +571,7 @@ export function SuperAdminDashboard({
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
-                    aria-label={`Seleccionar ${u.email ?? u.id}`}
+                    aria-label={t("selectOne", { email: u.email ?? u.id })}
                     className="mt-1 h-4 w-4 cursor-pointer accent-brand-500 disabled:cursor-not-allowed"
                     checked={selected.has(u.id)}
                     onChange={() => toggle(u.id)}
@@ -579,13 +599,13 @@ export function SuperAdminDashboard({
                               : "secondary"
                         }
                       >
-                        {roleLabel(u.role)}
+                        {t(roleKey(u.role))}
                       </Badge>
                       {u.admin_request_status === "pending" && (
-                        <Badge variant="warning">Solicitud pendiente</Badge>
+                        <Badge variant="warning">{t("badge.pendingRequest")}</Badge>
                       )}
                       {u.is_banned && (
-                        <Badge variant="destructive">Suspendido</Badge>
+                        <Badge variant="destructive">{t("badge.banned")}</Badge>
                       )}
                     </div>
                   </div>
@@ -594,7 +614,7 @@ export function SuperAdminDashboard({
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                   {isSuper ? (
                     <select
-                      aria-label={`Degradar el rol de ${u.email ?? u.id}`}
+                      aria-label={t("demoteAria", { email: u.email ?? u.id })}
                       className="rounded-md border bg-background px-2 py-1 text-xs disabled:opacity-60"
                       value="superadmin"
                       disabled={rowBusy === u.id || busy}
@@ -603,18 +623,18 @@ export function SuperAdminDashboard({
                         if (next !== "superadmin") void changeRole(u, next);
                       }}
                     >
-                      <option value="superadmin">Superadmin (actual)</option>
-                      {ROLE_OPTIONS.filter(
-                        (option) => option.value !== "superadmin",
-                      ).map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
+                      <option value="superadmin">{t("roles.current")}</option>
+                      {roleOptions
+                        .filter((option) => option.value !== "superadmin")
+                        .map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
                     </select>
                   ) : (
                     <select
-                      aria-label={`Rol de ${u.email ?? u.id}`}
+                      aria-label={t("roleAria", { email: u.email ?? u.id })}
                       className="rounded-md border bg-background px-2 py-1 text-xs disabled:opacity-60"
                       value={
                         ASSIGNABLE_ROLES.includes(u.role as AssignableRole)
@@ -626,7 +646,7 @@ export function SuperAdminDashboard({
                         void changeRole(u, e.target.value as AssignableRole)
                       }
                     >
-                      {ROLE_OPTIONS.map((option) => (
+                      {roleOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
@@ -637,7 +657,7 @@ export function SuperAdminDashboard({
                     href={`/admin/super/usuarios/${u.id}`}
                     className="text-xs font-medium text-brand-800 hover:underline dark:text-brand-300"
                   >
-                    Ver ficha
+                    {t("viewProfile")}
                   </Link>
                 </div>
 
@@ -665,7 +685,7 @@ export function SuperAdminDashboard({
       {/* Paginación */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
-          Mostrando {from}–{to} de {total} usuarios
+          {t("pagination", { from, to, total })}
         </span>
         <div className="flex items-center gap-2">
           <Button
@@ -675,10 +695,10 @@ export function SuperAdminDashboard({
             onClick={() => void load({ q: query, nextPage: page - 1, nextRole: role })}
           >
             <ChevronLeft className="mr-1 h-4 w-4" />
-            Anterior
+            {t("previous")}
           </Button>
           <span className="text-xs">
-            Página {page} / {totalPages}
+            {t("pageOf", { page, totalPages })}
           </span>
           <Button
             size="sm"
@@ -686,7 +706,7 @@ export function SuperAdminDashboard({
             disabled={loading || page >= totalPages}
             onClick={() => void load({ q: query, nextPage: page + 1, nextRole: role })}
           >
-            Siguiente
+            {t("next")}
             <ChevronRight className="ml-1 h-4 w-4" />
           </Button>
         </div>
@@ -696,7 +716,7 @@ export function SuperAdminDashboard({
       {selected.size > 0 && (
         <div className="fixed bottom-6 left-1/2 z-50 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border bg-background px-4 py-2 shadow-2xl">
           <span className="text-sm font-medium">
-            {selected.size} seleccionado{selected.size === 1 ? "" : "s"}
+            {t("selected", { count: selected.size })}
           </span>
           <Button
             size="sm"
@@ -704,14 +724,14 @@ export function SuperAdminDashboard({
             onClick={() =>
               void runBatch(
                 demoteOrganizers,
-                `¿Quitar el rol de organizador a ${selected.size} usuario(s)? Pasarán a ser usuarios comunes.`,
-                (count) => `Rol de organizador revocado a ${count}.`,
+                t("confirm.removeRole", { count: selected.size }),
+                (count) => t("notice.roleRemoved", { count }),
               )
             }
             disabled={busy}
           >
             <UserMinus className="mr-1.5 h-4 w-4" />
-            Quitar rol
+            {t("removeRole")}
           </Button>
           <Button
             size="sm"
@@ -719,14 +739,14 @@ export function SuperAdminDashboard({
             onClick={() =>
               void runBatch(
                 blockUsers,
-                `¿Bloquear permanentemente a ${selected.size} usuario(s)? No podrán volver a iniciar sesión.`,
-                (count) => `Bloqueados: ${count}.`,
+                t("confirm.block", { count: selected.size }),
+                (count) => t("notice.blocked", { count }),
               )
             }
             disabled={busy}
           >
             <Ban className="mr-1.5 h-4 w-4" />
-            Bloquear
+            {t("block")}
           </Button>
           <Button
             size="sm"
@@ -735,11 +755,11 @@ export function SuperAdminDashboard({
             disabled={busy}
           >
             <Trash2 className="mr-1.5 h-4 w-4" />
-            Eliminar
+            {t("delete")}
           </Button>
           <button
             type="button"
-            aria-label="Limpiar selección"
+            aria-label={t("clearSelection")}
             className="rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground"
             onClick={() => setSelected(new Set())}
           >
@@ -760,17 +780,15 @@ export function SuperAdminDashboard({
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-semibold">Nuevo Organizador</h3>
+                <h3 className="text-lg font-semibold">{t("modal.title")}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Asigná el rol a un usuario ya registrado. Si el email todavía
-                  no tiene cuenta, pedile que se registre y solicite ser
-                  organizador desde su perfil.
+                  {t("modal.description")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
-                aria-label="Cerrar"
+                aria-label={t("modal.close")}
                 className="rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -781,16 +799,14 @@ export function SuperAdminDashboard({
               <Input
                 value={newOrgInput}
                 onChange={(e) => setNewOrgInput(e.target.value)}
-                placeholder="email@ejemplo.com o UUID"
+                placeholder={t("modal.placeholder")}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void handleCreate();
                 }}
               />
 
               <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">
-                El usuario debe estar registrado. Si no figura en la lista,
-                pedile que se registre y solicite ser organizador desde su
-                perfil.
+                {t("modal.warning")}
               </p>
 
               <Button
@@ -798,7 +814,7 @@ export function SuperAdminDashboard({
                 onClick={() => void handleCreate()}
                 disabled={busy || !trimmed}
               >
-                {busy ? "Procesando…" : "Asignar rol de organizador"}
+                {busy ? t("modal.processing") : t("modal.submit")}
               </Button>
             </div>
           </div>

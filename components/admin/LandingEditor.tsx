@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   ArrowDown,
   ArrowUp,
   Image as ImageIcon,
   Loader2,
-  Plus,
   Save,
   Trash2,
   Type,
@@ -26,6 +25,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/src/i18n/navigation";
 
 function newId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -43,6 +43,7 @@ export function LandingEditor({
   raffleTitle: string;
   initialBlocks: LandingBlock[];
 }) {
+  const t = useTranslations("AdminLanding");
   const router = useRouter();
   const supabase = createClient();
   const [blocks, setBlocks] = useState<LandingBlock[]>(initialBlocks);
@@ -82,11 +83,11 @@ export function LandingEditor({
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("El archivo debe ser una imagen.");
+      setError(t("errorType"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("La imagen no puede superar los 5 MB.");
+      setError(t("errorSize"));
       return;
     }
 
@@ -103,7 +104,7 @@ export function LandingEditor({
       .upload(path, file);
 
     if (uploadError) {
-      setError(uploadError.message);
+      setError(t("errorUpload"));
       setUploadingId(null);
       return;
     }
@@ -123,10 +124,7 @@ export function LandingEditor({
 
     const parsed = landingContentSchema.safeParse(blocks);
     if (!parsed.success) {
-      setError(
-        parsed.error.issues[0]?.message ??
-          "Revisá los bloques: hay datos inválidos.",
-      );
+      setError(t("errorInvalid"));
       setBusy(false);
       return;
     }
@@ -135,13 +133,11 @@ export function LandingEditor({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(t("errorGeneric"));
       return;
     }
 
-    setMessage(
-      `Landing guardada: ${result.count} bloque${result.count === 1 ? "" : "s"}.`,
-    );
+    setMessage(t("saved", { count: result.count }));
     router.refresh();
   }
 
@@ -151,12 +147,9 @@ export function LandingEditor({
         <CardContent className="space-y-3 p-5">
           <div>
             <p className="text-sm font-semibold">
-              Bloques de la landing: {raffleTitle}
+              {t("title", { title: raffleTitle })}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Se muestran arriba del grid en la página pública. Máximo 20
-              bloques. El texto es texto plano: no se permite HTML.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("description")}</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -175,7 +168,7 @@ export function LandingEditor({
               }
             >
               <Type className="mr-1.5 h-4 w-4" />
-              Texto
+              {t("addText")}
             </Button>
             <Button
               type="button"
@@ -193,7 +186,7 @@ export function LandingEditor({
               }
             >
               <ImageIcon className="mr-1.5 h-4 w-4" />
-              Imagen
+              {t("addImage")}
             </Button>
             <Button
               type="button"
@@ -209,7 +202,7 @@ export function LandingEditor({
               }
             >
               <Youtube className="mr-1.5 h-4 w-4" />
-              Video de YouTube o Vimeo
+              {t("addVideo")}
             </Button>
           </div>
         </CardContent>
@@ -217,7 +210,7 @@ export function LandingEditor({
 
       {blocks.length === 0 ? (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Todavía no hay bloques. Agregá un texto, una imagen o un video.
+          {t("empty")}
         </p>
       ) : (
         <div className="space-y-4">
@@ -226,19 +219,22 @@ export function LandingEditor({
               <CardContent className="space-y-3 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Bloque {index + 1} ·{" "}
-                    {block.type === "text"
-                      ? "Texto"
-                      : block.type === "image"
-                        ? "Imagen"
-                        : "Video"}
+                    {t("blockHeader", {
+                      index: index + 1,
+                      type:
+                        block.type === "text"
+                          ? t("typeText")
+                          : block.type === "image"
+                            ? t("typeImage")
+                            : t("typeVideo"),
+                    })}
                   </p>
                   <div className="flex items-center gap-1">
                     <Button
                       type="button"
                       size="icon"
                       variant="ghost"
-                      aria-label="Subir bloque"
+                      aria-label={t("moveUp")}
                       disabled={index === 0}
                       onClick={() => moveBlock(block.id, -1)}
                     >
@@ -248,7 +244,7 @@ export function LandingEditor({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      aria-label="Bajar bloque"
+                      aria-label={t("moveDown")}
                       disabled={index === blocks.length - 1}
                       onClick={() => moveBlock(block.id, 1)}
                     >
@@ -258,7 +254,7 @@ export function LandingEditor({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      aria-label="Eliminar bloque"
+                      aria-label={t("removeBlock")}
                       onClick={() => removeBlock(block.id)}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -268,9 +264,7 @@ export function LandingEditor({
 
                 {block.type === "text" && (
                   <div className="space-y-2">
-                    <Label htmlFor={`title-${block.id}`}>
-                      Título (opcional)
-                    </Label>
+                    <Label htmlFor={`title-${block.id}`}>{t("titleLabel")}</Label>
                     <Input
                       id={`title-${block.id}`}
                       value={block.title ?? ""}
@@ -279,7 +273,7 @@ export function LandingEditor({
                         patchBlock(block.id, { title: event.target.value })
                       }
                     />
-                    <Label htmlFor={`body-${block.id}`}>Párrafo</Label>
+                    <Label htmlFor={`body-${block.id}`}>{t("bodyLabel")}</Label>
                     <Textarea
                       id={`body-${block.id}`}
                       value={block.body}
@@ -294,9 +288,7 @@ export function LandingEditor({
 
                 {block.type === "image" && (
                   <div className="space-y-2">
-                    <Label htmlFor={`img-${block.id}`}>
-                      Imagen (máx. 5 MB)
-                    </Label>
+                    <Label htmlFor={`img-${block.id}`}>{t("imageLabel")}</Label>
                     <Input
                       id={`img-${block.id}`}
                       type="file"
@@ -308,20 +300,18 @@ export function LandingEditor({
                     {uploadingId === block.id && (
                       <p className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        Subiendo…
+                        {t("uploading")}
                       </p>
                     )}
                     {block.url && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={block.url}
-                        alt={block.alt || "Imagen de la landing"}
+                        alt={block.alt || t("imageAltFallback")}
                         className="max-h-56 w-full rounded-lg object-cover"
                       />
                     )}
-                    <Label htmlFor={`alt-${block.id}`}>
-                      Texto alternativo
-                    </Label>
+                    <Label htmlFor={`alt-${block.id}`}>{t("altLabel")}</Label>
                     <Input
                       id={`alt-${block.id}`}
                       value={block.alt ?? ""}
@@ -331,7 +321,7 @@ export function LandingEditor({
                       }
                     />
                     <Label htmlFor={`caption-${block.id}`}>
-                      Epígrafe (opcional)
+                      {t("captionLabel")}
                     </Label>
                     <Input
                       id={`caption-${block.id}`}
@@ -347,12 +337,12 @@ export function LandingEditor({
                 {block.type === "video" && (
                   <div className="space-y-2">
                     <Label htmlFor={`video-${block.id}`}>
-                      Enlace de YouTube o Vimeo
+                      {t("videoLabel")}
                     </Label>
                     <Input
                       id={`video-${block.id}`}
                       value={block.url}
-                      placeholder="https://www.youtube.com/watch?v=… o https://vimeo.com/…"
+                      placeholder={t("videoPlaceholder")}
                       onChange={(event) =>
                         patchBlock(block.id, { url: event.target.value })
                       }
@@ -360,7 +350,7 @@ export function LandingEditor({
                     {videoEmbedUrl(block.url) ? (
                       <iframe
                         src={videoEmbedUrl(block.url) ?? ""}
-                        title="Vista previa del video"
+                        title={t("videoPreviewTitle")}
                         className="aspect-video w-full rounded-lg border"
                         loading="lazy"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -368,8 +358,7 @@ export function LandingEditor({
                       />
                     ) : (
                       <p className="text-xs text-muted-foreground">
-                        Pegá un enlace de YouTube (watch, youtu.be, shorts o
-                        embed) o de Vimeo (vimeo.com o player.vimeo.com).
+                        {t("videoHint")}
                       </p>
                     )}
                   </div>
@@ -397,7 +386,7 @@ export function LandingEditor({
         ) : (
           <Save className="mr-1.5 h-4 w-4" />
         )}
-        {busy ? "Guardando…" : "Guardar landing"}
+        {busy ? t("saving") : t("save")}
       </Button>
     </div>
   );
