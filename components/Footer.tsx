@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+// eslint-disable-next-line no-restricted-imports -- rutas aún no migradas; Etapa 1 las mueve a [locale]
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";

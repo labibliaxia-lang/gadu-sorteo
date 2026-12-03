@@ -43,7 +43,8 @@
     "language": "Idioma",
     "localeEs": "Español",
     "localeEn": "English",
-    "localePt": "Português"
+    "localePt": "Português",
+    "switchTo": "Cambiar a {language}"
   },
   "Footer": {
     "tagline": "Sorteos transparentes con premios de todo tipo. Elegí tus números, participá y ganá.",

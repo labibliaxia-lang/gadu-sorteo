@@ -43,7 +43,8 @@
     "language": "Language",
     "localeEs": "Español",
     "localeEn": "English",
-    "localePt": "Português"
+    "localePt": "Português",
+    "switchTo": "Switch to {language}"
   },
   "Footer": {
     "tagline": "Transparent raffles with prizes of every kind. Choose your numbers, enter, and win.",

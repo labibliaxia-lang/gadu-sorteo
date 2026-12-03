@@ -1,3 +1,48 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "next/link",
+            "message": "Usá Link de @/src/i18n/navigation para rutas internas. next/link queda solo para rutas no localizadas o externas."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "app/*/admin/layout.tsx",
+        "app/*/admin/resenas/page.tsx",
+        "app/*/admin/verify/page.tsx",
+        "app/*/page.tsx",
+        "app/*/planes/page.tsx",
+        "app/ayuda/page.tsx",
+        "app/mis-numeros/page.tsx",
+        "app/mis-pagos/page.tsx",
+        "app/organizador/*/page.tsx",
+        "app/pago/exitoso/page.tsx",
+        "app/pago/fallido/page.tsx",
+        "app/pago/pendiente/page.tsx",
+        "app/perfil/page.tsx",
+        "app/seguridad/page.tsx",
+        "components/BarraConfianza.tsx",
+        "components/CopyLandingLink.tsx",
+        "components/HowItWorks.tsx",
+        "components/LiveDrawAnimation.tsx",
+        "components/NotificationBell.tsx",
+        "components/NumbersGrid.tsx",
+        "components/OrganizerCard.tsx",
+        "components/ProfileEditor.tsx",
+        "components/ReportRaffleButton.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

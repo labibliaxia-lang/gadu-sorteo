@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+// eslint-disable-next-line no-restricted-imports -- rutas aún no migradas; Etapa 1 las mueve a [locale]
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
   LogOut,
@@ -26,6 +27,7 @@ import {
 } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { NotificationBell } from "@/components/NotificationBell";
 import { RequestAdminButton } from "@/components/RequestAdminButton";
 import { cn } from "@/lib/utils";
@@ -38,32 +40,6 @@ const NAV_LINKS = [
   { href: "/planes", key: "plans" },
 ] as const;
 
-const LOCALES = [
-  { code: "es", key: "localeEs" },
-  { code: "en", key: "localeEn" },
-  { code: "pt", key: "localePt" },
-] as const;
-
-const LOCALIZED_ROOTS = [
-  "/sorteos",
-  "/como-funciona",
-  "/ganadores",
-  "/planes",
-  "/login",
-  "/register",
-  "/terminos",
-  "/privacidad",
-  "/admin",
-];
-
-/** Solo las rutas migradas tienen versión en otro idioma. */
-function supportsLocale(pathname: string): boolean {
-  if (pathname === "/") return true;
-  return LOCALIZED_ROOTS.some(
-    (root) => pathname === root || pathname.startsWith(`${root}/`),
-  );
-}
-
 type InitialUser = {
   id: string;
   email: string | null;
@@ -72,7 +48,6 @@ type InitialUser = {
 
 export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
   const t = useTranslations("Navbar");
-  const locale = useLocale();
   const router = useLocaleRouter();
   const pathname = usePathname();
   // Se calcula desde el pathname real para que el selector no desaparezca
@@ -80,7 +55,6 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
   const localePathname =
     pathname.replace(/^\/(?:es|en|pt)(?=\/|$)/, "") || "/";
   const inPanel = localePathname.startsWith("/admin");
-  const showLocaleSwitcher = supportsLocale(localePathname);
   const supabase = createClient();
   const [userId, setUserId] = useState<string | null>(initialUser?.id ?? null);
   const [email, setEmail] = useState<string | null>(initialUser?.email ?? null);
@@ -179,7 +153,7 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
             alt="Gadu Sorteos"
             width={200}
             height={100}
-            className="h-10 w-auto dark:hidden"
+            className="h-8 w-auto sm:h-10 dark:hidden"
             priority
           />
           <Image
@@ -188,7 +162,7 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
             aria-hidden="true"
             width={200}
             height={100}
-            className="hidden h-10 w-auto dark:block"
+            className="hidden h-8 w-auto sm:h-10 dark:block"
             priority
           />
         </LocaleLink>
@@ -217,14 +191,14 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
           {userId ? (
             <>
               {isAdmin && (
-                <NextLink
+                <LocaleLink
                   href="/admin"
                   title={t("organizerPanel")}
                   className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >
                   <LayoutDashboard className="h-4 w-4 2xl:mr-1.5" />
                   <span className="hidden 2xl:inline">{t("organizer")}</span>
-                </NextLink>
+                </LocaleLink>
               )}
               <NextLink
                 href="/mis-pagos"
@@ -298,35 +272,12 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          {showLocaleSwitcher && (
-            <div
-              className="flex items-center gap-0.5 rounded-md border border-hairline p-0.5"
-              role="group"
-              aria-label={t("language")}
-            >
-              {LOCALES.map((item) => (
-                <LocaleLink
-                  key={item.code}
-                  href={localePathname}
-                  locale={item.code}
-                  aria-current={locale === item.code ? "true" : undefined}
-                  className={cn(
-                    "rounded px-1.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors",
-                    locale === item.code
-                      ? "bg-panel-3 text-fg"
-                      : "text-fg-subtle hover:text-fg",
-                  )}
-                >
-                  {item.code}
-                </LocaleLink>
-              ))}
-            </div>
-          )}
+          <LocaleSwitcher />
           <NotificationBell userId={userId} />
           {!userId && (
             <LocaleLink
               href="/login"
-              className="rounded-md px-2 py-2 text-[13px] font-medium text-fg-muted transition-colors hover:bg-panel-2 hover:text-fg xl:hidden"
+              className="hidden rounded-md px-2 py-2 text-[13px] font-medium text-fg-muted transition-colors hover:bg-panel-2 hover:text-fg sm:inline xl:hidden"
             >
               {t("login")}
             </LocaleLink>
@@ -377,31 +328,11 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
                 </LocaleLink>
               ))}
 
-            {showLocaleSwitcher && (
-              <div
-                className="mt-2 flex items-center gap-1 rounded-md border border-hairline p-1"
-                role="group"
-                aria-label={t("language")}
-              >
-                {LOCALES.map((item) => (
-                  <LocaleLink
-                    key={item.code}
-                    href={localePathname}
-                    locale={item.code}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={locale === item.code ? "true" : undefined}
-                    className={cn(
-                      "flex-1 rounded px-2 py-1.5 text-center font-mono text-[11px] uppercase tracking-[0.06em]",
-                      locale === item.code
-                        ? "bg-panel-3 text-fg"
-                        : "text-fg-subtle hover:text-fg",
-                    )}
-                  >
-                    {t(item.key)}
-                  </LocaleLink>
-                ))}
-              </div>
-            )}
+            <LocaleSwitcher
+              variant="full"
+              onNavigate={() => setMobileOpen(false)}
+              className="mt-2"
+            />
 
             <div className="my-2 border-t border-hairline" />
 
@@ -431,13 +362,13 @@ export function Navbar({ initialUser }: { initialUser?: InitialUser }) {
                   </div>
                 </div>
                 {isAdmin && (
-                  <NextLink
+                  <LocaleLink
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-fg-muted hover:bg-panel-2 hover:text-fg"
                   >
                     <LayoutDashboard className="h-4 w-4" /> {t("organizer")}
-                  </NextLink>
+                  </LocaleLink>
                 )}
                 <NextLink
                   href="/mis-pagos"
