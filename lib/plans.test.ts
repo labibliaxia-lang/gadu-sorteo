@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { canUsePrizes, getPlanContext, PLAN_LIMITS } from "./plans";
+import {
+  canUseAutoDraw,
+  canUseLanding,
+  canUsePrizes,
+  canUseReferrals,
+  getPlanContext,
+  normalizePlan,
+  PLAN_LIMITS,
+} from "./plans";
 
 /**
  * Los topes de premios tienen que espejar `enforce_raffle_rules` (0059:33-52).
@@ -16,7 +24,7 @@ const superadmin = getPlanContext({ plan: "organizador", role: "superadmin" });
 describe("límite de premios por plan", () => {
   it("replica los números de la base", () => {
     expect(PLAN_LIMITS.organizador.maxPrizesPerRaffle).toBe(3);
-    expect(PLAN_LIMITS.premium.maxPrizesPerRaffle).toBe(30);
+    expect(PLAN_LIMITS.premium.maxPrizesPerRaffle).toBe(20);
   });
 
   it("el organizador llega a 3 y no a 4", () => {
@@ -25,8 +33,9 @@ describe("límite de premios por plan", () => {
     expect(canUsePrizes(organizador, 4)).toBe(false);
   });
 
-  it("premium y superadmin llegan a 30", () => {
-    expect(canUsePrizes(premium, 30)).toBe(true);
+  it("premium llega a 20 y superadmin a 30", () => {
+    expect(canUsePrizes(premium, 20)).toBe(true);
+    expect(canUsePrizes(premium, 21)).toBe(false);
     expect(canUsePrizes(superadmin, 30)).toBe(true);
   });
 
@@ -44,5 +53,57 @@ describe("límite de premios por plan", () => {
     expect(canUsePrizes(premium, 0)).toBe(false);
     expect(canUsePrizes(premium, -1)).toBe(false);
     expect(canUsePrizes(premium, 2.5)).toBe(false);
+  });
+});
+
+describe("límites comerciales alineados con plan_configs", () => {
+  it("usa Free como fallback seguro", () => {
+    expect(normalizePlan(null)).toBe("free");
+    expect(normalizePlan("desconocido")).toBe("free");
+  });
+
+  it("replica los límites actuales de la base", () => {
+    expect(PLAN_LIMITS.free).toMatchObject({
+      maxActiveRaffles: 1,
+      maxNumbersPerRaffle: 100,
+      maxPrizesPerRaffle: 1,
+    });
+    expect(PLAN_LIMITS.organizador).toMatchObject({
+      maxActiveRaffles: 2,
+      maxNumbersPerRaffle: 200,
+      maxPrizesPerRaffle: 3,
+    });
+    expect(PLAN_LIMITS.pro).toMatchObject({
+      maxActiveRaffles: 4,
+      maxNumbersPerRaffle: 500,
+      maxPrizesPerRaffle: 3,
+    });
+    expect(PLAN_LIMITS.premium).toMatchObject({
+      maxActiveRaffles: 20,
+      maxNumbersPerRaffle: 10000,
+      maxPrizesPerRaffle: 20,
+    });
+    expect(PLAN_LIMITS.social).toMatchObject({
+      maxActiveRaffles: 20,
+      maxNumbersPerRaffle: 10000,
+      maxPrizesPerRaffle: 30,
+    });
+  });
+
+  it("alinea los entitlements de planes con allow_* de la base", () => {
+    expect(canUseAutoDraw(organizador)).toBe(false);
+    expect(canUseReferrals(organizador)).toBe(false);
+    expect(canUseLanding(organizador)).toBe(false);
+
+    const pro = getPlanContext({ plan: "pro", role: "admin" });
+    expect(canUseAutoDraw(pro)).toBe(true);
+    expect(canUseReferrals(pro)).toBe(true);
+    expect(canUseLanding(pro)).toBe(true);
+
+    const social = getPlanContext({ plan: "social", role: "admin" });
+    expect(canUseAutoDraw(social)).toBe(true);
+    expect(canUseReferrals(social)).toBe(true);
+    expect(canUseLanding(social)).toBe(true);
+    expect(PLAN_LIMITS.social.analytics).toBe(true);
   });
 });

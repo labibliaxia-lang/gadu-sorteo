@@ -31,7 +31,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PremiumGate } from "@/components/admin/PremiumGate";
-import { getPlanContext } from "@/lib/plans";
+import {
+  PLAN_LIMITS,
+  canUseReferrals,
+  getPlanContext,
+} from "@/lib/plans";
 import { generarBasesLegales } from "@/lib/raffle-terms";
 import { datosPersonalesCompletos } from "@/lib/kyc";
 import { cn, formatDateTime, formatPrice } from "@/lib/utils";
@@ -214,7 +218,7 @@ export default function NuevoSorteoPage() {
         .limit(50);
 
       if (active) {
-        const userPlan = (data?.plan as string | null) ?? "organizador";
+        const userPlan = (data?.plan as string | null) ?? "free";
         const userRole = (data?.role as string | null) ?? null;
         const ctx = getPlanContext({ plan: userPlan, role: userRole });
 
@@ -251,6 +255,7 @@ export default function NuevoSorteoPage() {
   }, [supabase, setValue]);
 
   const planContext = getPlanContext({ plan, role });
+  const canUseReferralFeature = canUseReferrals(planContext);
   const numbersLimit = planContext.isSuperadmin
     ? 10000
     : planContext.limits.maxNumbersPerRaffle;
@@ -751,7 +756,9 @@ export default function NuevoSorteoPage() {
                   {errors.max_numbers.message}
                 </p>
               )}
-              {!planContext.isPremium && !planContext.isSuperadmin && (
+              {planContext.limits.maxNumbersPerRaffle <
+                PLAN_LIMITS.premium.maxNumbersPerRaffle &&
+                !planContext.isSuperadmin && (
                 <PremiumGate
                   compact
                   plan={plan}
@@ -1061,6 +1068,13 @@ export default function NuevoSorteoPage() {
 
             {/* 0118: «Invitá y Ganá» se configura también al crear; antes sólo
                 existía al editar. El sorteo bonus lista los activos propios. */}
+            <PremiumGate
+              compact
+              isPremium={canUseReferralFeature}
+              plan={plan}
+              feature={t("referral.title")}
+              description={t("referral.description")}
+            >
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
@@ -1143,6 +1157,7 @@ export default function NuevoSorteoPage() {
                 )}
               </CardContent>
             </Card>
+            </PremiumGate>
             {/* 0079: visible u oculto de los listados. No es privacidad: el
                 enlace sigue funcionando, así se puede probar sin anunciarlo. */}
             <div className="rounded-xl border bg-muted/30 p-4">

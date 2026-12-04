@@ -14,7 +14,7 @@ import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdminSession } from "@/lib/auth";
-import { getPlanContext } from "@/lib/plans";
+import { canUseAutoDraw, getPlanContext } from "@/lib/plans";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { AutoDrawToggle } from "@/components/AutoDrawToggle";
@@ -64,7 +64,7 @@ export default async function AdminRaffleDetailPage({
     .maybeSingle();
 
   const planContext = getPlanContext(actorProfile);
-  const canAutoDraw = planContext.isPremium || planContext.isSuperadmin;
+  const canAutoDraw = canUseAutoDraw(planContext);
 
   const { data: raffle } = await supabase
     .from("raffles")

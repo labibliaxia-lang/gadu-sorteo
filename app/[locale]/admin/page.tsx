@@ -26,7 +26,7 @@ import { OrganizerOnboarding } from "@/components/OrganizerOnboarding";
 import { AdvancedAnalytics } from "@/components/admin/AdvancedAnalytics";
 import { PremiumGate } from "@/components/admin/PremiumGate";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getPlanContext } from "@/lib/plans";
+import { getPlanContext, hasAnalytics } from "@/lib/plans";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 import type { Raffle } from "@/lib/types";
 
@@ -171,12 +171,13 @@ export default async function AdminDashboardPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             {t("analytics.title")}
           </h2>
-          <Badge variant={planContext.isPremium ? "success" : "secondary"}>
+          <Badge variant={hasAnalytics(planContext) ? "success" : "secondary"}>
             {t("plan", { name: planContext.limits.label })}
           </Badge>
         </div>
 
         <PremiumGate
+          isPremium={hasAnalytics(planContext)}
           plan={planContext.plan}
           feature={t("analytics.feature")}
           description={t("analytics.description")}

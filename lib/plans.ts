@@ -1,11 +1,13 @@
 import type { Plan } from "@/lib/types";
 
 /**
- * Matriz única de entitlements por plan.
- * Fuente de verdad de la UI; la base de datos replica estos límites
- * (migraciones 0023 / 0024) para que no se puedan saltar por API.
+ * Matriz única de entitlements de UI.
  *
- *   organizador: 2 sorteos activos · 100 números por sorteo · sin analíticas
+ * La fuente de verdad es `public.plan_configs` + los triggers 0107/0108. Esta
+ * matriz es el fallback de UI y debe espejar esos valores; la migración 0121
+ * los alinea para instalaciones nuevas.
+ *
+ *   organizador: 2 sorteos activos · 200 números por sorteo · sin analíticas
  *   premium    : 20 sorteos activos · 10.000 números por sorteo · analíticas
  */
 export interface PlanLimits {
@@ -20,7 +22,7 @@ export interface PlanLimits {
    * Tope de premios por sorteo.
    *
    * La base lo impone en `enforce_raffle_rules` (0059:33-52): organizador 3,
-   * premium 30, superadmin 30. Si acá dijera otra cosa, el organizador podría
+   * premium 20, superadmin 30. Si acá dijera otra cosa, el organizador podría
    * configurar 10 premios, completar el wizard y que la base le rechace el alta
    * al final.
    */
@@ -29,6 +31,12 @@ export interface PlanLimits {
   analytics: boolean;
   /** Funciones exclusivas premium (marketing, branding, etc.). */
   exclusiveFeatures: boolean;
+  /** Sorteo automático habilitado en la base (`allow_auto_draw`). */
+  autoDraw: boolean;
+  /** Invitá y Ganá habilitado en la base (`allow_referrals`). */
+  referrals: boolean;
+  /** Landing promocional habilitada en la base (`allow_landing`). */
+  landing: boolean;
   /** Métodos de pago habilitados. */
   paymentMethods: readonly ("transferencia" | "mercadopago")[];
 }
@@ -43,6 +51,9 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     maxPrizesPerRaffle: 1,
     analytics: false,
     exclusiveFeatures: false,
+    autoDraw: false,
+    referrals: false,
+    landing: false,
     paymentMethods: ["transferencia"],
   },
   organizador: {
@@ -50,21 +61,27 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     label: "Starter",
     description: "Plan base para publicar tus primeros sorteos.",
     maxActiveRaffles: 2,
-    maxNumbersPerRaffle: 100,
+    maxNumbersPerRaffle: 200,
     maxPrizesPerRaffle: 3,
     analytics: false,
     exclusiveFeatures: false,
+    autoDraw: false,
+    referrals: false,
+    landing: false,
     paymentMethods: ["transferencia"],
   },
   pro: {
     id: "pro",
     label: "Pro",
     description: "Para organizadores que ya crecieron.",
-    maxActiveRaffles: 6,
-    maxNumbersPerRaffle: 1000,
-    maxPrizesPerRaffle: 10,
+    maxActiveRaffles: 4,
+    maxNumbersPerRaffle: 500,
+    maxPrizesPerRaffle: 3,
     analytics: true,
     exclusiveFeatures: true,
+    autoDraw: true,
+    referrals: true,
+    landing: true,
     paymentMethods: ["transferencia"],
   },
   premium: {
@@ -74,20 +91,26 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
       "Límites ampliados, analíticas y todas las herramientas de crecimiento.",
     maxActiveRaffles: 20,
     maxNumbersPerRaffle: 10_000,
-    maxPrizesPerRaffle: 30,
+    maxPrizesPerRaffle: 20,
     analytics: true,
     exclusiveFeatures: true,
+    autoDraw: true,
+    referrals: true,
+    landing: true,
     paymentMethods: ["transferencia", "mercadopago"],
   },
   social: {
     id: "social",
     label: "Social / ONG",
     description: "Precio solidario con herramientas de crecimiento.",
-    maxActiveRaffles: 5,
-    maxNumbersPerRaffle: 1000,
-    maxPrizesPerRaffle: 5,
-    analytics: false,
+    maxActiveRaffles: 20,
+    maxNumbersPerRaffle: 10_000,
+    maxPrizesPerRaffle: 30,
+    analytics: true,
     exclusiveFeatures: true,
+    autoDraw: true,
+    referrals: true,
+    landing: true,
     paymentMethods: ["transferencia"],
   },
 };
@@ -113,21 +136,23 @@ export const PLAN_BENEFITS: Record<Plan, string[]> = {
   pro: [
     `Hasta ${PLAN_LIMITS.pro.maxActiveRaffles} sorteos activos a la vez`,
     `${PLAN_LIMITS.pro.maxNumbersPerRaffle.toLocaleString("es-AR")} números por sorteo`,
-    "Invitá y ganá + landing promocional",
+    "Invitá y ganá + landing promocional + sorteo automático",
     "Analíticas y exportación a CSV",
   ],
   premium: [
     `Hasta ${PLAN_LIMITS.premium.maxActiveRaffles} sorteos activos a la vez`,
     `${PLAN_LIMITS.premium.maxNumbersPerRaffle.toLocaleString("es-AR")} números por sorteo`,
     "Analíticas avanzadas y exportación a CSV",
-    "Mercado Pago y sorteo automático",
+    "Hasta 20 premios por sorteo y sorteo automático",
+    "Mercado Pago",
     "Todo lo del plan Pro",
   ],
   social: [
     `Hasta ${PLAN_LIMITS.social.maxActiveRaffles} sorteos activos a la vez`,
     `${PLAN_LIMITS.social.maxNumbersPerRaffle.toLocaleString("es-AR")} números por sorteo`,
-    "Invitá y ganá + landing promocional",
-    "Precio solidario para ONG",
+    "Hasta 30 premios, invitá y ganá + landing",
+    "Sorteo automático",
+    "Precio solidario para ONG · sin Mercado Pago",
   ],
 };
 
@@ -144,11 +169,15 @@ export interface PlanContext {
   isSuperadmin: boolean;
 }
 
-/** Normaliza un valor desconocido al plan canónico (común por defecto). */
+/** Normaliza un valor desconocido al plan canónico (Free por defecto). */
 export function normalizePlan(value: unknown): Plan {
-  return value === "premium" || value === "pro" || value === "social" || value === "free"
+  return value === "premium" ||
+    value === "pro" ||
+    value === "social" ||
+    value === "free" ||
+    value === "organizador"
     ? value
-    : "organizador";
+    : "free";
 }
 
 /** Contexto de plan a partir del perfil (o `null` si no hay sesión). */
@@ -192,11 +221,27 @@ export function canUseNumbers(
  * ¿Puede configurar esta cantidad de premios?
  *
  * Espeja `enforce_raffle_rules` (0059): 1..30 siempre, y además el tope del plan
- * (organizador 3, premium 30). El superadmin no tiene tope distinto de 30.
+ * (organizador 3, premium 20, superadmin 30). El superadmin no tiene tope
+ * distinto de 30.
  */
 export function canUsePrizes(context: PlanContext, prizes: number): boolean {
   if (!Number.isInteger(prizes) || prizes < 1 || prizes > 30) return false;
   return context.isSuperadmin || prizes <= context.limits.maxPrizesPerRaffle;
+}
+
+/** ¿Puede activar el sorteo automático? */
+export function canUseAutoDraw(context: PlanContext): boolean {
+  return context.isSuperadmin || context.limits.autoDraw;
+}
+
+/** ¿Puede activar «Invitá y Ganá»? */
+export function canUseReferrals(context: PlanContext): boolean {
+  return context.isSuperadmin || context.limits.referrals;
+}
+
+/** ¿Puede publicar una landing promocional? */
+export function canUseLanding(context: PlanContext): boolean {
+  return context.isSuperadmin || context.limits.landing;
 }
 
 /** ¿Tiene habilitadas las analíticas avanzadas? (superadmin siempre). */
