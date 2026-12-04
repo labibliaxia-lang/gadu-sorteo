@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Lock, Plus, ShieldCheck } from "lucide-react";
+import { Crown, Lock, Plus, ShieldCheck } from "lucide-react";
 
 import { Link as LocaleLink } from "@/src/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -12,6 +13,7 @@ import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { adminMfaRequired } from "@/lib/flags";
 import { resolveAdminNextPath } from "@/lib/admin-access";
 import { evaluateAdminMfaGate } from "@/lib/mfa";
+import { getPlanContext } from "@/lib/plans";
 import { lockAdminSession } from "@/app/[locale]/admin/verify/actions";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,7 @@ export default async function AdminLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, is_banned")
+    .select("role, is_banned, plan")
     .eq("id", user.id)
     .single();
 
@@ -43,6 +45,8 @@ export default async function AdminLayout({
   if (profile?.role !== "admin" && profile?.role !== "superadmin") {
     redirect(home);
   }
+
+  const planContext = getPlanContext(profile);
 
   // Segundo factor. Con ADMIN_MFA_REQUIRED=true una sesión `aal1` no entra al
   // panel, aunque el rol sea correcto: el rol dice «qué puede hacer», el nivel
@@ -83,6 +87,15 @@ export default async function AdminLayout({
             <p className="text-[13px] text-fg-subtle">{t("subtitle")}</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <Badge
+              variant={planContext.isPremium ? "success" : "secondary"}
+              className="w-fit gap-1.5 self-start sm:self-auto"
+            >
+              {planContext.isPremium && (
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {planContext.limits.label}
+            </Badge>
             {profile?.role === "superadmin" && (
               <form action={lockAdminSession}>
                 <button
