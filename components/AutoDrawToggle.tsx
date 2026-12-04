@@ -11,7 +11,7 @@ import { cn, formatDateTime } from "@/lib/utils";
 /**
  * Elección del modo de ejecución por sorteo:
  * - Manual (incluido): el organizador ejecuta a la hora; le llega un aviso.
- * - Automático (Premium): se ejecuta solo a la hora, con fallback y cron.
+ * - Automático (Pro+): se ejecuta solo a la hora, con fallback y cron.
  */
 export function AutoDrawToggle({
   raffleId,

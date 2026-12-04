@@ -37,6 +37,7 @@ const PLAN_KEYS: Record<
       "planFreeBenefit2",
       "planFreeBenefit3",
       "planFreeBenefit4",
+      "planFreeBenefit5",
     ],
   },
   organizador: {
@@ -47,6 +48,7 @@ const PLAN_KEYS: Record<
       "planStarterBenefit2",
       "planStarterBenefit3",
       "planStarterBenefit4",
+      "planStarterBenefit5",
     ],
   },
   pro: {
@@ -57,6 +59,7 @@ const PLAN_KEYS: Record<
       "planProBenefit2",
       "planProBenefit3",
       "planProBenefit4",
+      "planProBenefit5",
     ],
   },
   premium: {
@@ -68,6 +71,7 @@ const PLAN_KEYS: Record<
       "planPremiumBenefit3",
       "planPremiumBenefit4",
       "planPremiumBenefit5",
+      "planPremiumBenefit6",
     ],
   },
   social: {
@@ -78,6 +82,8 @@ const PLAN_KEYS: Record<
       "planSocialBenefit2",
       "planSocialBenefit3",
       "planSocialBenefit4",
+      "planSocialBenefit5",
+      "planSocialBenefit6",
     ],
   },
 };
